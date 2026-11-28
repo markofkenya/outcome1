@@ -2235,7 +2235,7 @@ body.focus .ag-eye{color:var(--text)}
 .wr-in::-webkit-scrollbar{display:none}
 /* the blocks a card is built from */
 .wr-t{margin:0;font:800 30px/1.05 var(--font);letter-spacing:-.035em}
-.wr-head{margin:0;font:800 clamp(46px,7.6vh,62px)/.92 var(--font);letter-spacing:-.055em;white-space:pre-line;overflow-wrap:anywhere}
+.wr-head{margin:0;font:800 clamp(46px,7.6vh,62px)/.92 var(--font);letter-spacing:-.055em;white-space:pre-line;overflow-wrap:normal;hyphens:manual}
 .wr-head.long{font-size:clamp(38px,6vh,48px)}
 .wr-head.huge{font-size:min(78px,9.5vh,calc((100vw - 84px)/3.8));line-height:.88;overflow-wrap:normal}
 .wr-big{display:flex;flex-direction:column;gap:10px}
@@ -2281,7 +2281,7 @@ body.focus .ag-eye{color:var(--text)}
 .wr-tile.row{flex-direction:row;align-items:center;gap:14px;padding:14px 16px}
 .wr-tt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .wr-tt small{font:800 14px/1.2 var(--font);color:#57544E}
-.wr-tt b{font:800 21px/1.15 var(--font);letter-spacing:-.025em;overflow-wrap:anywhere}
+.wr-tt b{font:800 21px/1.15 var(--font);letter-spacing:-.025em}
 .wr-tt span{font:600 15px/1.3 var(--font);color:#57544E}
 .wr-tile.dark{background:#1E1E1E;color:#F4F3EE;padding:18px 20px}
 .wr-tile.dark small,.wr-tile.dark span{color:rgba(244,243,238,.72)}
@@ -2382,6 +2382,41 @@ button.wr-pill:focus-visible{outline:3px solid #1E1E1E;outline-offset:2px}
   .wr-story{height:calc(100% - 164px)}
 }
 @media (prefers-reduced-motion:reduce){#wrapped-overlay{animation:none}#wrapped-overlay .wr-card,#wrapped-overlay .wr-card[data-pos],.wr-seg .f,.wr-sw,.wr-sw::after{transition:none!important}}
+/* phones on their side: a wider card with its content in two columns, the fan beside the words, the share picture beside its buttons */
+@media (orientation:landscape) and (max-height:520px){
+  .wr-screen{max-width:920px}
+  .wr-segments{top:8px;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right))}
+  .wr-top{top:16px;left:calc(20px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right))}
+  .wr-card{top:76px;bottom:calc(10px + env(safe-area-inset-bottom));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));border-radius:30px}
+  .wr-card[data-pos="1"]{transform:translateY(-9px) scale(.97)}
+  .wr-card[data-pos="2"],.wr-card[data-pos="3"]{transform:translateY(-18px) scale(.94)}
+  .wr-card{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .wr-card::-webkit-scrollbar{display:none}
+  .wr-in{display:block;height:auto;overflow:visible;columns:2;column-gap:40px;padding:20px 26px}   /* balanced columns; a long card scrolls rather than spilling sideways */
+  .k-intro .wr-in,.k-share .wr-in{height:100%}
+  .wr-in>*{break-inside:avoid;margin:0 0 14px}
+  .wr-in>.wr-rows,.wr-in>.wr-lgrp{break-inside:auto}
+  .wr-row,.wr-list li,.wr-lh,.wr-in>.wr-lgrp.mix{break-inside:avoid}
+  .wr-t{font-size:26px}
+  .wr-head{font-size:clamp(36px,11vh,52px)}
+  .wr-head.huge{font-size:clamp(52px,16vh,72px)}
+  .wr-big b{font-size:clamp(72px,24vh,112px)}
+  .wr-row{padding:9px 0}
+  .wr-trophy{padding:8px 0 18px}
+  .wr-trophy .w-bd-st{width:120px;height:120px}
+  .wr-efan{width:160px}
+  .wr-acts{flex-direction:row;flex-wrap:wrap}.wr-act{flex:1 1 180px}
+  .wr-card.k-intro{left:0;right:0;bottom:0;top:64px}
+  .k-intro .wr-in{display:flex;columns:auto;max-width:56%;padding:16px 0 0 calc(28px + env(safe-area-inset-left))}
+  .k-intro .wr-in>*{margin:0}
+  .k-intro .wr-head{font-size:clamp(48px,15vh,72px)}
+  .wr-ifan{left:auto;right:calc(4% + env(safe-area-inset-right));bottom:-36px;transform:none;width:min(400px,40vw,92vh)}
+  .k-share .wr-in{display:grid;columns:auto;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:32px;padding:0 0 0 8px}
+  .k-share .wr-in>*{margin:0}
+  .wr-story{grid-column:1;grid-row:1 / -1;height:100%;max-height:none}
+  .wr-swrow{grid-column:2;grid-row:2}.wr-share{grid-column:2;grid-row:3;margin-top:12px}.wr-save{grid-column:2;grid-row:4;margin-top:4px}
+  .wr-nav{display:none}
+}
 /* Home: last month's Wrapped on top of the stack for the first week of a month */
 .w-wrcard{margin-top:0}
 .w-wrcard+.w-stack{margin-top:-38px}
@@ -8251,7 +8286,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(c.segs) h+=`<div class="wr-segs" style="--n:${c.segs.length}" aria-hidden="true">${c.segs.map(x=>`<i class="${x}"></i>`).join('')}</div>`;
     if(c.list) h+=`<div class="wr-lgrp">${c.lh?`<p class="wr-lh">${e(c.lh)}</p>`:''}<ul class="wr-list">${c.list.map(t=>`<li>${c.fresh?WR_NEW:WR_TICK(hex)}<span>${e(t)}</span></li>`).join('')}</ul></div>`;
     if(c.todo?.length) h+=`<div class="wr-lgrp">${c.todoH?`<p class="wr-lh">${e(c.todoH)}</p>`:''}<ul class="wr-list todo">${c.todo.map(t=>`<li>${WR_TODO}<span>${e(t)}</span></li>`).join('')}</ul></div>`;
-    if(c.mix) h+=`<div class="wr-lgrp"><p class="wr-lh">${e(c.mixLab)}</p><div class="wr-mix" role="img" aria-label="${e(c.mix.map(x=>`${x.l} ${x.n}`).join(', '))}">${c.mix.map(x=>`<i style="flex:${x.n};background:${x.c}"></i>`).join('')}</div><div class="wr-lg" aria-hidden="true">${c.mix.map(x=>`<span><i style="background:${x.c}"></i>${e(x.l)} ${x.n}</span>`).join('')}</div></div>`;
+    if(c.mix) h+=`<div class="wr-lgrp mix"><p class="wr-lh">${e(c.mixLab)}</p><div class="wr-mix" role="img" aria-label="${e(c.mix.map(x=>`${x.l} ${x.n}`).join(', '))}">${c.mix.map(x=>`<i style="flex:${x.n};background:${x.c}"></i>`).join('')}</div><div class="wr-lg" aria-hidden="true">${c.mix.map(x=>`<span><i style="background:${x.c}"></i>${e(x.l)} ${x.n}</span>`).join('')}</div></div>`;
     if(c.levels) h+=`<div class="wr-tile wr-tbl">${c.levels.map(x=>`<div class="wr-lvr"><b>${e(x.p)}</b><span class="wr-chips">${x.from?`<span class="wr-chip">${e(x.from)}</span><svg width="18" height="12" viewBox="0 0 18 12" aria-label="to" role="img"><path d="M1 6h15M11 1.5L16 6l-5 4.5" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}<span class="wr-chip on">${e(x.to)}</span></span></div>`).join('')}</div>`;
     if(c.table) h+=`<div class="wr-tile wr-tbl">${c.table.map(x=>`<div class="wr-tr ${x.hi?'hi':''} ${x.on?'':'off'}">${x.on?WR_TICK(hex):WR_TODO}<b>${e(x.n)}</b><span>${e(x.d||(x.on?'Passed':'Not yet'))}</span></div>`).join('')}</div>`;
     if(c.bars?.length) h+=`<div class="wr-bars">${c.bars.map(b=>`<div class="wr-bar"><div><span>${e(b.l)}</span><span>${e(b.v)}</span></div><i><u style="width:${Math.max(0,Math.min(100,b.p||0))}%"></u></i></div>`).join('')}</div>`;
@@ -8334,6 +8369,17 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(c.type==='share' && (!wrImg || wrImg.on!==wrNameOn())) wrPrepare();
   }
   WrappedUI._show=wrShow;
+  function wrFit(){
+    const ov=document.getElementById('wrapped-overlay'); if(!ov) return;
+    ov.querySelectorAll('.wr-head,.wr-tname b,.wr-big b,.wr-tile b,.wr-sh b,.wr-sp b').forEach(el=>{
+      el.style.fontSize=''; el.style.overflowWrap='';
+      const box=el.matches('.wr-big b')?el.parentElement:el, over=()=>box.scrollWidth>box.clientWidth+1;
+      let fs=parseFloat(getComputedStyle(el).fontSize), n=0;
+      while(over() && fs>14 && n++<60){ fs-=fs>40?2:1; el.style.fontSize=fs+'px'; }
+      if(over()) el.style.overflowWrap='anywhere';   // last resort, for a word that can't fit at any size
+    });
+  }
+  let wrFitT=null; const wrOnResize=()=>{ clearTimeout(wrFitT); wrFitT=setTimeout(wrFit,120); };
   WrappedUI.open=function(deck){
     WrappedUI.close(true);
     wrDeck=deck; wrIdx=0; wrPrevFocus=document.activeElement;
@@ -8346,6 +8392,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       <p class="wr-live" aria-live="polite"></p></div>
       ${N>1?`<button class="wr-nav prev" aria-label="Previous card">${I('chev',24)}</button><button class="wr-nav next" aria-label="Next card">${I('chev',24)}</button>`:''}`;
     document.body.appendChild(ov);
+    wrFit(); try{ document.fonts?.ready?.then(()=>wrFit()); }catch(e){}
+    window.addEventListener('resize', wrOnResize);
     const deckEl=ov.querySelector('.wr-deck');
     ov.querySelector('.wr-close').addEventListener('click', ()=>WrappedUI.close());
     ov.querySelector('.wr-nav.prev')?.addEventListener('click', ()=>wrShow(wrIdx-1));
@@ -8373,11 +8421,12 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     wrShow(0);
     try{ ov.querySelector('.wr-close').focus({preventScroll:true}); }catch(e){}
     let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-    if(!still) ov.querySelector('.wr-ifan')?.animate?.([{transform:'translate(-50%,110px)',opacity:0},{transform:'translate(-50%,0)',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.8,.2,1)',delay:120,fill:'backwards'});
+    if(!still) ov.querySelector('.wr-ifan')?.animate?.([{translate:'0 110px',opacity:0},{translate:'0 0',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.8,.2,1)',delay:120,fill:'backwards'});   // works whichever way the fan is placed
   };
   WrappedUI.close=function(quiet){
     const ov=document.getElementById('wrapped-overlay'); if(ov) ov.remove();
     if(wrKeyH){ window.removeEventListener('keydown', wrKeyH, true); wrKeyH=null; }
+    window.removeEventListener('resize', wrOnResize);
     wrImg=null;
     if(ov && wrThemeWas!==null){ const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content', wrThemeWas); wrThemeWas=null; try{ window.setTheme&&window.setTheme(); }catch(e){} }
     if(ov && !quiet){ try{ wrPrevFocus&&wrPrevFocus.isConnected&&wrPrevFocus.focus({preventScroll:true}); }catch(e){} }
