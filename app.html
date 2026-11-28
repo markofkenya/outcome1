@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Outcome1 — Portfolio Tracker</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Outcome1 is a free, independent portfolio tracker for UK physician registrars: ePortfolio requirements, a training logbook and ARCP preparation in one place.">
+<meta name="description" content="Outcome1 is a free, independent portfolio tracker for UK physician trainees: ePortfolio requirements, a training logbook and ARCP preparation in one place.">
 <link rel="privacy-policy" href="privacy.html">
 <meta name="theme-color" content="#F7F4F2" />
 <script>try{if(localStorage.getItem('arcp_v2_dark')==='1'){document.documentElement.classList.add('dark-boot');document.querySelector('meta[name="theme-color"]').setAttribute('content','#121212');}}catch(e){}</script>
@@ -945,9 +945,6 @@ body.w-detail #main{padding-top:0!important}
 #o1-splash .o1-word{font-family:var(--font)!important;font-weight:800!important;letter-spacing:-.04em!important}
 #o1-splash .o1-word b{font-family:var(--font)!important;font-weight:800!important;font-size:.82em!important;color:#1E1E1E!important;background:var(--c-quick);border:2px solid #1E1E1E;border-radius:14px;padding:.02em .2em!important;margin:0 0 0 .1em!important;line-height:1.1!important;vertical-align:.08em}
 .gate-card{border:2px solid var(--line-ink);border-radius:32px;box-shadow:0 30px 60px -40px rgba(0,0,0,.45)}
-.gate-links{margin:18px 0 0;text-align:center;font:600 13.5px var(--font);color:var(--dim)}
-.gate-links a{display:inline-block;padding:12px 4px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
-.gate-links a:hover{color:var(--text)}
 #gate,#auth-gate{background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .beta-banner{border-radius:999px;font-family:var(--font)}
 
@@ -2173,6 +2170,62 @@ body.focus .w-bd-st.on.hid{border-color:#F4F3EE}
 @media (max-width:380px){.w-rt-t b{font-size:19px}}
 .w-rd-v{display:flex;gap:6px;align-items:center;font:700 15px var(--font);margin:2px 0 10px;color:var(--dim)}.w-rd-v.ok{color:#27500A}.focus .w-rd-v.ok{color:#97C459}
 .w-pl-h{margin:14px 0 6px}.w-ent-r.w-pl-now span,.w-ent-r.w-pl-now b{color:var(--text)}.w-ent-r.w-pl-now span{font-weight:800}
+/* ═══ Sign-in (Nov 2026): a computer gets the logo's fan beside a card; a phone gets a lime panel (lilac when creating
+   an account) with the form in a sheet underneath ═══ */
+#auth-gate{padding:0;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;align-items:stretch;justify-content:stretch;overflow-y:auto}
+#auth-gate .ag{flex:1 0 auto;width:100%;display:flex;flex-direction:column;color:var(--text);font-family:var(--font)}
+.ag-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(16px,env(safe-area-inset-top)) clamp(20px,4vw,56px) 0;min-height:44px}
+.ag-word{font:800 22px var(--font);letter-spacing:-.05em}
+.ag-what{display:inline-flex;align-items:center;min-height:44px;font:700 15px var(--font);color:var(--dim);text-decoration:none}
+.ag-what:hover{color:var(--text)}
+.ag-body{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(32px,6vw,96px);padding:12px clamp(20px,4vw,56px) 48px;max-width:1180px;width:100%;margin:0 auto;box-sizing:border-box}
+.ag-art{flex:1 1 360px;min-width:0;display:flex;justify-content:center}
+.ag-fan{width:min(480px,92%);height:auto;transform:rotate(-4deg)}
+.ag-one{display:none}
+.ag-sheet{flex:1 1 360px;max-width:420px;min-width:0;box-sizing:border-box;background:var(--bg2);border:3px solid #1E1E1E;border-radius:32px;padding:36px 32px 14px;display:flex;flex-direction:column}
+body.focus .ag-sheet{border-color:var(--line-strong)}
+.ag h1{margin:0;font:800 48px/.95 var(--font);letter-spacing:-.045em;color:var(--text)}
+.ag-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px;border:2px solid var(--text);border-radius:999px;margin-top:20px}
+.ag-seg button{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--text);font:700 15px var(--font);cursor:pointer}
+.ag-seg button[aria-pressed="true"]{background:var(--ink);color:var(--ink-fg)}
+.ag form{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.ag label{font:700 15px var(--font);color:var(--text);letter-spacing:0;text-transform:none}
+.ag-pwrow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;min-height:30px}
+.ag-forgot{display:inline-flex;align-items:center;min-height:44px;margin:-7px 0;padding:0;border:0;background:none;font:700 14px var(--font);color:var(--dim);cursor:pointer}
+.ag input{width:100%;height:52px;box-sizing:border-box;border:2px solid #D3CFC3;border-radius:16px;background:#FFFFFF;padding:0 16px;font:500 17px var(--font);color:#1E1E1E;outline:none;box-shadow:none}
+.ag input::placeholder{color:#7A766D}
+.ag input:focus{border-color:var(--text)}
+body.focus .ag input{background:var(--bg3);border-color:var(--line-strong);color:var(--text)}
+body.focus .ag input::placeholder{color:var(--dim)}
+.ag-pw{position:relative}.ag-pw input{padding-right:52px}
+.ag-eye{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:#1E1E1E;display:flex;align-items:center;justify-content:center;cursor:pointer}
+body.focus .ag-eye{color:var(--text)}
+.ag-eye .ag-slash{display:none}.ag-eye[aria-pressed="true"] .ag-slash{display:inline}
+.ag-hint{margin:-2px 0 4px;font:500 14px/1.35 var(--font);color:var(--dim)}
+#auth-error{display:none;margin-top:8px;padding:10px 12px;border-radius:14px;font:600 14px/1.45 var(--font);color:var(--red);background:var(--red-soft)}
+#auth-error[data-tone="ok"]{color:var(--green);background:var(--green-soft)}
+.ag-go{margin-top:12px;width:100%;min-height:54px;border:0;border-radius:999px;background:var(--ink);color:var(--ink-fg);font:700 17px var(--font);cursor:pointer}
+.ag-go:disabled{opacity:.6;cursor:default}
+.ag-foot{margin:8px 0 0;display:flex;justify-content:center;align-items:center;gap:6px;font:500 14px var(--font);color:var(--dim)}
+.ag-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-weight:700}
+.ag button:focus-visible,.ag a:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.ag[data-mode="signin"] .ag-up-only,.ag[data-mode="signup"] .ag-in-only{display:none}
+@media (max-width:760px){
+  #auth-gate,#auth-gate .ag{background:#D3F69C}
+  #auth-gate:has(.ag[data-mode="signup"]),#auth-gate .ag[data-mode="signup"]{background:#C8BFF1}
+  .ag-top{padding:max(16px,env(safe-area-inset-top)) 24px 0}
+  .ag-word,.ag-what,.ag-what:hover{color:#1E1E1E}
+  .ag-body{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;padding:0;max-width:none}
+  .ag-art{flex:none;height:clamp(140px,26vh,226px);align-items:center}
+  .ag-fan{width:auto;height:76%;transform:rotate(4deg)}
+  .ag[data-mode="signin"] .ag-fan{display:none}
+  .ag[data-mode="signin"] .ag-one{display:block;width:auto;height:80%}
+  .ag-sheet{flex:1 0 auto;max-width:none;background:var(--bg);border:3px solid #1E1E1E;border-bottom:0;border-radius:32px 32px 0 0;margin:0 -3px;padding:26px 27px max(8px,env(safe-area-inset-bottom))}
+  body.focus .ag-sheet{border-color:#1E1E1E}
+  .ag h1{font-size:40px}
+  .ag-seg,.ag form{margin-top:16px}
+  .ag-foot{margin-top:auto;padding-top:8px}
+}
 </style>
 
 </head>
@@ -2188,40 +2241,38 @@ body.focus .w-bd-st.on.hid{border-color:#F4F3EE}
   <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#888;font-family:'IBM Plex Mono',ui-monospace,monospace">Loading…</div>
 </div>
 <div id="auth-gate" class="show">
-  <div class="gate-card">
-    <div class="gate-title">
-      <svg width="32" height="32" viewBox="0 0 78 78" aria-hidden="true"><path d="M 14 56 A 28 28 0 1 1 64 38" stroke="#2F6B4C" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="64" cy="38" r="7" fill="#2F7A50"/></svg>
-      <span>Outcome<span style="color:var(--primary);font-weight:600">1</span></span>
-    </div>
-    <h2 id="auth-heading" style="font-size:24px;font-weight:500;letter-spacing:-.015em;margin:24px 0 6px;color:var(--text)">Sign in</h2>
-    <p id="auth-subtitle" class="hint" style="margin-bottom:20px;font-family:var(--font);font-size:13px;letter-spacing:0">Use the email and password you signed up with. Your data follows you across devices.</p>
-
-    <div class="form-grid" style="grid-template-columns:1fr">
-      <div class="field">
-        <label>Email</label>
-        <input id="auth-email" class="input" type="email" autocomplete="email" placeholder="anything@anywhere.com">
+  <!-- Sign-in (Nov 2026): on a computer the logo's fan sits beside a card; on a phone a lime panel (lilac when creating
+       an account) sits above the form in a sheet. data-mode switches the words and which art shows. -->
+  <div class="ag" data-mode="signin">
+    <header class="ag-top">
+      <span class="ag-word">Outcome1</span>
+      <a class="ag-what" href="./?home">What is Outcome1?</a>
+    </header>
+    <div class="ag-body">
+      <div class="ag-art" aria-hidden="true">
+        <svg class="ag-fan" viewBox="20 78 472 366" focusable="false"><rect x="148" y="104" width="216" height="284" rx="48" fill="#C8BFF1" stroke="#1E1E1E" stroke-width="11" transform="rotate(-24 256 420)"/><rect x="148" y="104" width="216" height="284" rx="48" fill="#EE9F98" stroke="#1E1E1E" stroke-width="11" transform="rotate(24 256 420)"/><rect x="148" y="104" width="216" height="284" rx="48" fill="#F4B683" stroke="#1E1E1E" stroke-width="11" transform="rotate(-12 256 420)"/><rect x="148" y="104" width="216" height="284" rx="48" fill="#A3EEF2" stroke="#1E1E1E" stroke-width="11" transform="rotate(12 256 420)"/><g transform="translate(-4 8) rotate(3 256 420)"><rect x="148" y="104" width="216" height="284" rx="48" fill="#D3F69C" stroke="#1E1E1E" stroke-width="11"/><path d="M214 196 L268 158 V334" fill="none" stroke="#1E1E1E" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/><path d="M326 150 q3.5 22 25 25 q-21.5 3.5 -25 25 q-3.5 -21.5 -25 -25 q21.5 -3 25 -25z" fill="#1E1E1E"/><path d="M318 226 q2 12 14 14 q-12 2 -14 14 q-2 -12 -14 -14 q12 -2 14 -14z" fill="#1E1E1E"/></g></svg>
+        <svg class="ag-one" viewBox="148 104 216 284" focusable="false"><path d="M214 196 L268 158 V334" fill="none" stroke="#1E1E1E" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/><path d="M326 150 q3.5 22 25 25 q-21.5 3.5 -25 25 q-3.5 -21.5 -25 -25 q21.5 -3 25 -25z" fill="#1E1E1E"/><path d="M318 226 q2 12 14 14 q-12 2 -14 14 q-2 -12 -14 -14 q12 -2 14 -14z" fill="#1E1E1E"/></svg>
       </div>
-      <div class="field">
-        <label>Password</label>
-        <input id="auth-password" class="input" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+      <div class="ag-sheet">
+        <h1 id="auth-heading">Welcome back.</h1>
+        <div class="ag-seg" role="group" aria-label="Sign in or create an account">
+          <button type="button" id="ag-in" aria-pressed="true" onclick="authSetMode('signin')">Sign in</button>
+          <button type="button" id="ag-up" aria-pressed="false" onclick="authSetMode('signup')">Create account</button>
+        </div>
+        <form id="auth-form" novalidate onsubmit="event.preventDefault(); authSubmit();">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@nhs.net" aria-describedby="auth-hint">
+          <p id="auth-hint" class="ag-hint ag-up-only">One you can open: it’s how you reset your password.</p>
+          <div class="ag-pwrow"><label for="auth-password">Password</label><button type="button" class="ag-forgot ag-in-only" onclick="authReset()">Forgot it?</button></div>
+          <div class="ag-pw">
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="Your password">
+            <button type="button" class="ag-eye" aria-label="Show password" aria-pressed="false" onclick="authEye(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="ag-slash" d="M4 4l16 16"/></svg></button>
+          </div>
+          <div id="auth-error" role="alert"></div>
+          <button id="auth-submit" type="submit" class="ag-go">Sign in</button>
+        </form>
+        <p class="ag-foot"><span class="ag-up-only">Free during the beta.</span><a href="privacy.html">Privacy</a></p>
       </div>
-    </div>
-
-    <div id="auth-error" style="display:none;color:var(--red);background:var(--red-soft);border:1px solid rgba(248,113,113,.3);border-radius:var(--radius-sm);padding:10px 12px;font-size:12.5px;margin-top:12px;line-height:1.5"></div>
-
-    <div class="row" style="margin-top:18px;gap:10px">
-      <button id="auth-submit" class="btn primary" onclick="authSubmit()" style="flex:1">Sign in</button>
-    </div>
-
-    <div class="row" style="margin-top:14px;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <button class="btn small" id="auth-toggle" onclick="authToggleMode()" style="background:transparent;border:none;color:var(--primary);padding:0;font-size:12.5px;letter-spacing:0;text-transform:none;cursor:pointer">Need an account? Sign up</button>
-      <button class="btn small" onclick="authReset()" style="background:transparent;border:none;color:var(--dim);padding:0;font-size:12px;letter-spacing:0;text-transform:none;cursor:pointer">Forgot password?</button>
-    </div>
-
-    <p class="gate-links"><a href="about.html">What is Outcome1?</a><span aria-hidden="true"> · </span><a href="privacy.html">Privacy</a></p>
-
-    <div id="auth-signup-note" style="display:none;margin-top:18px;padding:12px 14px;background:var(--bg3);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:12px;color:var(--text2);line-height:1.6">
-      <strong style="color:var(--primary);font-weight:600">Beta note.</strong> Any email in the right format will work, but a real one is best: it's the only way to reset a forgotten password. Remember it, as it's how you sign in on your other devices.
     </div>
   </div>
 </div>
@@ -5637,12 +5688,14 @@ let authMode='signin'; // or 'signup'
 function authShow(){
   document.getElementById('auth-gate')?.classList.add('show');
   document.getElementById('boot-loader')?.remove();
+  try{ window.setTheme && window.setTheme(); }catch(e){}
   // Don't touch the onboarding gate — auth-gate is z-indexed above it. Hiding the onboarding gate here
   // means signed-in new users see a blank screen until they save onboarding.
 }
 function authHide(){
   document.getElementById('auth-gate')?.classList.remove('show');
   document.getElementById('boot-loader')?.remove();
+  try{ window.setTheme && window.setTheme(); }catch(e){}
   // What happens next depends on whether this user has remote data:
   //   - firebase-load fires for returning users → render() will hide the onboarding gate
   //   - firebase-no-data fires for new sign-ups → we show the onboarding gate explicitly here
@@ -5668,20 +5721,27 @@ function authHide(){
 }
 // Arriving from the website's "Create a free account" (app.html#signup): the card opens on sign-up
 setTimeout(()=>{ try{ if(/(^#|&)signup\b/.test(location.hash)){ if(authMode==='signin') authToggleMode(); history.replaceState(null,'',location.pathname+location.search); } }catch(e){} },0);
-function authToggleMode(){
-  authMode = authMode==='signin' ? 'signup' : 'signin';
-  document.getElementById('auth-heading').textContent = authMode==='signup' ? 'Create your account' : 'Sign in';
-  document.getElementById('auth-subtitle').textContent = authMode==='signup'
-    ? 'Pick an email and password. You\'ll use these to sign in on any device.'
-    : 'Use the email and password you signed up with. Your data follows you across devices.';
-  document.getElementById('auth-submit').textContent = authMode==='signup' ? 'Create account' : 'Sign in';
-  document.getElementById('auth-toggle').textContent = authMode==='signup' ? 'Already have an account? Sign in' : 'Need an account? Sign up';
-  document.getElementById('auth-signup-note').style.display = authMode==='signup' ? 'block' : 'none';
-  document.getElementById('auth-password').setAttribute('autocomplete', authMode==='signup' ? 'new-password' : 'current-password');
+function authSetMode(m){
+  authMode = m==='signup' ? 'signup' : 'signin';
+  const up=authMode==='signup', ag=document.querySelector('#auth-gate .ag');
+  if(ag) ag.dataset.mode=authMode;
+  const h=document.getElementById('auth-heading'); if(h) h.textContent = up ? 'Create your account.' : 'Welcome back.';
+  const b=document.getElementById('auth-submit'); if(b) b.textContent = up ? 'Create account' : 'Sign in';
+  document.getElementById('ag-in')?.setAttribute('aria-pressed', String(!up));
+  document.getElementById('ag-up')?.setAttribute('aria-pressed', String(up));
+  const pw=document.getElementById('auth-password');
+  if(pw){ pw.setAttribute('autocomplete', up ? 'new-password' : 'current-password'); pw.placeholder = up ? 'At least 6 characters' : 'Your password'; }
   authClearError();
+  try{ window.setTheme && window.setTheme(); }catch(e){}
 }
-function authClearError(){ const e=document.getElementById('auth-error'); if(e){ e.style.display='none'; e.textContent=''; } }
-function authShowError(msg){ const e=document.getElementById('auth-error'); if(e){ e.style.display='block'; e.textContent=msg; } }
+function authToggleMode(){ authSetMode(authMode==='signin' ? 'signup' : 'signin'); }
+function authEye(btn){
+  const i=document.getElementById('auth-password'); if(!i) return;
+  const show=i.type==='password'; i.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(show)); btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+}
+function authClearError(){ const e=document.getElementById('auth-error'); if(e){ e.style.display='none'; e.textContent=''; delete e.dataset.tone; } }
+function authShowError(msg, tone){ const e=document.getElementById('auth-error'); if(e){ e.style.display='block'; e.textContent=msg; if(tone) e.dataset.tone=tone; else delete e.dataset.tone; } }
 async function authSubmit(){
   authClearError();
   const email=(document.getElementById('auth-email')?.value||'').trim();
@@ -5705,13 +5765,10 @@ async function authSubmit(){
 }
 async function authReset(){
   const email=(document.getElementById('auth-email')?.value||'').trim();
-  if(!email){ authShowError('Type your email above first, then tap Forgot password.'); return; }
+  if(!email){ authShowError('Type your email first, then tap Forgot it?'); return; }
   try {
     await window.ARCP_AUTH.resetPassword(email);
-    authShowError('Reset email sent (if the address is real and registered). Check your inbox.');
-    document.getElementById('auth-error').style.color='var(--green)';
-    document.getElementById('auth-error').style.background='var(--green-soft)';
-    document.getElementById('auth-error').style.borderColor='rgba(163,230,53,.3)';
+    authShowError('If that email has an account, a reset link is on its way. Check your inbox.', 'ok');
   } catch(err){
     authShowError(window.ARCP_AUTH.errMsg(err));
   }
@@ -5721,6 +5778,8 @@ async function signOutUser(){
   await window.ARCP_AUTH.signOutUser();
 }
 window.authToggleMode=authToggleMode;
+window.authSetMode=authSetMode;
+window.authEye=authEye;
 window.authSubmit=authSubmit;
 window.authReset=authReset;
 window.signOutUser=signOutUser;
@@ -9114,6 +9173,9 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   window.setTheme = function(){
     const dark=document.body.classList.contains('focus'), scr=document.body.dataset.screen||'home';
     const meta=document.querySelector('meta[name="theme-color"]');
+    // Signed out on a phone: the status bar takes the sign-in panel's colour
+    const ag=document.querySelector('#auth-gate.show .ag');
+    if(meta && ag && !document.documentElement.classList.contains('o1-trusted') && matchMedia('(max-width:760px)').matches){ meta.setAttribute('content', ag.dataset.mode==='signup'?'#C8BFF1':'#D3F69C'); return; }
     // During a card transition the top bar keeps the colour that is actually under it, then changes once the colour arrives or leaves
     if(meta) meta.setAttribute('content', window.__wTintHold || SCREEN_TINT[scr] || (dark?'#121212':'#F4F3EE'));
     document.documentElement.classList.toggle('dark-boot', dark);
