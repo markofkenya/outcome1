@@ -1211,7 +1211,6 @@ body.focus .w-cele .w-go:not(.alt){background:#F4F3EE;color:#121212}
 .w-toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2200;display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:999px;background:#1E1E1E;color:#F4F3EE;border:2px solid #1E1E1E;font:700 16px var(--font);box-shadow:0 14px 40px -12px rgba(0,0,0,.5);animation:wToastIn .35s cubic-bezier(.2,.9,.25,1.2) both}
 .w-toast .w-i{color:var(--c-quick)}
 .w-toast{white-space:nowrap}
-#wrapped-overlay .wr-brand{right:58px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
 #w-cele:focus{outline:none}
 /* Wrapped list (Home ✦ sheet and Logbook › Insights) */
 .w-ask-card{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
@@ -1260,16 +1259,6 @@ body.focus .w-em-form .w-go{background:#F4F3EE;color:#121212}
 body.focus .w-toast{background:#F4F3EE;color:#121212}
 body.focus .w-toast .w-i{color:#121212}
 @keyframes wToastIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
-/* year Wrapped skins in the app's card colours */
-#wrapped-overlay .c-o1-intro{background:#1E1E1E;color:#F4F3EE}
-#wrapped-overlay .c-o1-intro::after{content:"";position:absolute;left:22px;right:22px;bottom:-34px;height:150px;border-radius:34px 34px 0 0;background:#D3F69C;box-shadow:0 -28px 0 #EE9F98,0 -56px 0 #A3EEF2,0 -84px 0 #F4B683,0 -112px 0 #C8BFF1;pointer-events:none}
-#wrapped-overlay .c-o1-oc1,#wrapped-overlay .c-o1-oc6,#wrapped-overlay .c-o1-lime{background:#D3F69C;color:#1E1E1E}
-#wrapped-overlay .c-o1-oc2{background:#F4B683;color:#1E1E1E}
-#wrapped-overlay .c-o1-oc8,#wrapped-overlay .c-o1-lilac{background:#C8BFF1;color:#1E1E1E}
-#wrapped-overlay .c-o1-cyan{background:#A3EEF2;color:#1E1E1E}
-#wrapped-overlay .c-o1-salmon{background:#EE9F98;color:#1E1E1E}
-#wrapped-overlay [class*="c-o1-"]:not(.c-o1-intro) .wr-row{border-bottom-color:rgba(30,30,30,.18)}
-#wrapped-overlay .c-o1-oc1 .wr-head,#wrapped-overlay .c-o1-oc2 .wr-head,#wrapped-overlay .c-o1-oc6 .wr-head,#wrapped-overlay .c-o1-oc8 .wr-head{font-size:64px}
 @media (prefers-reduced-motion:reduce){.w-cele-in>*,.w-cele-in>.w-cele-stamp,.w-stamp.new,.w-toast{animation:none}}
 
 /* ═══ Setup guide: checklist card on Home + step sheets ═══ */
@@ -1492,21 +1481,17 @@ details.w-qform>summary .form-plus,details.w-qform>summary .form-hint{display:no
 .ix-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font:600 15.5px/1.3 var(--font)}
 .ix-sub+.ix-row{border-top:0}
 .ix-row em{font-style:normal;color:var(--dim);font-weight:700;text-align:right}
-/* Wrapped: purple gradient and sparkle, so it stands out from the working cards */
+/* last month's Wrapped: a white card with the fan, as on Home */
 .ix-wr{min-width:0}
-.ix-wrap{all:unset;box-sizing:border-box;position:relative;overflow:hidden;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;border-radius:28px;padding:20px 20px 22px;color:#fff;background:linear-gradient(135deg,#6f4ff5,#a945f2 55%,#f0458f);box-shadow:0 14px 28px -18px rgba(122,70,240,.9)}
-.ix-wrap.off{cursor:default;opacity:.7;box-shadow:none}
-.ix-wrap-t{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.ix-wrap-t small{font:700 13px var(--font);letter-spacing:.1em;text-transform:uppercase;opacity:.92}
+.ix-wrap{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border-radius:28px;padding:20px 22px;background:#FFFFFF;color:#1E1E1E;border:2px solid var(--line-ink);transition:transform .15s ease}
+.ix-wrap:hover{transform:translateY(-3px)}
+.ix-wrap:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.ix-wrap.off{cursor:default;background:var(--bg2);color:var(--text);border-color:transparent;transform:none}
+.ix-wrap-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .ix-wrap-t b{font:800 24px/1.1 var(--font);letter-spacing:-.03em}
-.ix-wrap-t span{font:600 15px/1.35 var(--font);opacity:.95}
-.ix-wrap-go{position:relative;flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#7a46f0;display:grid;place-items:center}
-.ix-tw{position:absolute;inset:0;pointer-events:none}
-.ix-tw i{position:absolute;font-style:normal;color:#fff;opacity:.15;animation:ixTwinkle 2.6s ease-in-out infinite}
-.ix-tw i:nth-child(1){top:12%;right:26%;font-size:15px}
-.ix-tw i:nth-child(2){bottom:14%;right:38%;font-size:11px;animation-delay:.9s}
-.ix-tw i:nth-child(3){top:18%;right:8%;font-size:10px;animation-delay:1.7s}
-@keyframes ixTwinkle{0%,100%{opacity:.12;transform:scale(.7) rotate(0)}50%{opacity:.95;transform:scale(1.25) rotate(20deg)}}
+.ix-wrap-t span{font:600 15px/1.35 var(--font);color:#57544E}
+.ix-wrap.off .ix-wrap-t span{color:var(--dim)}
+.ix-wrap-fan{flex:none;width:66px;height:52px}
 .ix-wr .w-wrpast{margin-top:10px}
 /* nothing logged yet */
 .ix-empty{text-align:center;padding:30px 22px 26px}
@@ -1515,7 +1500,6 @@ details.w-qform>summary .form-plus,details.w-qform>summary .form-hint{display:no
 .ix-empty p{margin:8px auto 18px;max-width:30em;font:500 16px/1.45 var(--font);color:var(--dim)}
 .ix-empty .w-go{display:inline-flex;align-items:center;gap:8px;width:auto;margin:0 auto;padding:14px 24px;font-size:17px;background:var(--ink);color:var(--ink-fg)}
 @media (min-width:900px){.ix{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.ix-wide{grid-column:1/-1}.ix-heat i{border-radius:5px}}
-@media (prefers-reduced-motion:reduce){.ix-tw i{animation:none;opacity:.6}}
 /* ARCP ready checklist */
 .w-rdy .w-ask-card{max-width:460px}
 .w-rdy .w-sus-acts{margin-top:16px}
@@ -1882,9 +1866,6 @@ body:has(#beta-banner.show):not(.w-detail) #main{padding-top:16px!important}
 #beta-banner>#beta-banner-text{min-width:0}
 /* keep sheets, Wrapped and the feedback screens clear of the cutout */
 @media (max-width:600px){.w-ask{padding-top:max(12px,env(safe-area-inset-top))}.w-ask-card,.w-su-sheet .w-ask-card{max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)) - 8px)}}
-#wrapped-overlay .wr-segments{padding-top:calc(14px + env(safe-area-inset-top))}
-#wrapped-overlay .wr-brand{top:calc(26px + env(safe-area-inset-top))}
-#wrapped-overlay .wr-close{top:calc(22px + env(safe-area-inset-top))}
 #fb-modal{padding-top:max(40px,calc(env(safe-area-inset-top) + 12px))}
 #fb-qr-full{padding-top:max(24px,env(safe-area-inset-top))}
 
@@ -2226,6 +2207,191 @@ body.focus .ag-eye{color:var(--text)}
   .ag-seg,.ag form{margin-top:16px}
   .ag-foot{margin-top:auto;padding-top:8px}
 }
+/* ═══ Wrapped: a deck of cards in the app's colours, the next two peeking out behind ═══ */
+#wrapped-overlay{position:fixed;inset:0;z-index:10000;background:#1E1E1E;color:#1E1E1E;font-family:var(--font);-webkit-tap-highlight-color:transparent;overscroll-behavior:contain;animation:wrIn .25s ease both}
+#wrapped-overlay *{box-sizing:border-box}
+@keyframes wrIn{from{opacity:0}to{opacity:1}}
+.wr-screen{position:relative;height:100%;max-width:460px;margin:0 auto;overflow:hidden}
+.wr-segments{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:8;display:flex;gap:4px}
+.wr-seg{flex:1;height:4px;border-radius:2px;background:rgba(244,243,238,.26);overflow:hidden}
+.wr-seg .f{display:block;height:100%;width:0;background:#F4F3EE;transition:width .3s ease}
+.wr-seg.done .f,.wr-seg.active .f{width:100%}
+.wr-top{position:absolute;left:20px;right:12px;top:calc(26px + env(safe-area-inset-top));height:44px;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wr-brand{min-width:0;font:700 15px/1.2 var(--font);color:#F4F3EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-close{all:unset;flex:none;width:44px;height:44px;border-radius:50%;background:rgba(244,243,238,.14);color:#F4F3EE;display:grid;place-items:center;cursor:pointer}
+.wr-close:hover{background:rgba(244,243,238,.24)}
+.wr-close:focus-visible,.wr-nav:focus-visible{outline:3px solid #F4F3EE;outline-offset:2px}
+.wr-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+.wr-deck{position:absolute;inset:0}
+.wr-card{position:absolute;left:12px;right:12px;top:calc(108px + env(safe-area-inset-top));bottom:calc(20px + env(safe-area-inset-bottom));background:var(--k);border:3px solid #1E1E1E;border-radius:36px;overflow:hidden;transform-origin:50% 0;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .35s ease,visibility 0s}
+.wr-card[data-pos="0"]{z-index:5}
+.wr-card[data-pos="1"]{z-index:4;transform:translateY(-13px) scale(.93)}
+.wr-card[data-pos="2"]{z-index:3;transform:translateY(-26px) scale(.86)}
+.wr-card[data-pos="3"]{z-index:2;transform:translateY(-26px) scale(.86);opacity:0;visibility:hidden}
+.wr-card[data-pos="-1"],.wr-card[data-pos="-2"]{z-index:6;transform:translateX(-118%) rotate(-9deg);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s ease,visibility 0s .5s}
+.wr-card[data-pos="1"]>*,.wr-card[data-pos="2"]>*,.wr-card[data-pos="3"]>*{visibility:hidden}
+.wr-in{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:28px 24px 24px;display:flex;flex-direction:column;gap:clamp(14px,2.5vh,22px)}
+.wr-in::-webkit-scrollbar{display:none}
+/* the blocks a card is built from */
+.wr-t{margin:0;font:800 30px/1.05 var(--font);letter-spacing:-.035em}
+.wr-head{margin:0;font:800 clamp(46px,7.6vh,62px)/.92 var(--font);letter-spacing:-.055em;white-space:pre-line;overflow-wrap:anywhere}
+.wr-head.long{font-size:clamp(38px,6vh,48px)}
+.wr-head.huge{font-size:min(78px,9.5vh,calc((100vw - 84px)/3.8));line-height:.88;overflow-wrap:normal}
+.wr-big{display:flex;flex-direction:column;gap:10px}
+.wr-big b{font:800 clamp(92px,17vh,150px)/.8 var(--font);letter-spacing:-.07em;white-space:nowrap}
+.wr-big span{font:800 23px/1.15 var(--font);letter-spacing:-.02em}
+.wr-big b.wide{font-size:min(96px,12vh,calc((100vw - 84px)/3.3));line-height:.85;letter-spacing:-.06em}
+.wr-big.side{flex-direction:row;align-items:flex-end;gap:14px}
+.wr-big.side span{font-size:21px;padding-bottom:2px}
+.wr-sub{margin:-4px 0 0;font:700 20px/1.3 var(--font);letter-spacing:-.01em;white-space:pre-line}
+.wr-text{margin:0;font:600 17px/1.4 var(--font)}
+.wr-text.dim{color:#57544E}
+.wr-foot{margin:auto 0 0;font:800 17px/1.3 var(--font)}
+.wr-rows{display:flex;flex-direction:column}
+.wr-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:2px solid rgba(30,30,30,.18)}
+.wr-row:last-child{border-bottom:0}
+.wr-row .l{min-width:0}
+.wr-row .l b{display:block;font:800 20px/1.15 var(--font);letter-spacing:-.015em}
+.wr-row .l small{display:block;margin-top:3px;font:600 14px/1.3 var(--font);opacity:.75}
+.wr-row .v{flex:none;font:800 clamp(34px,5.6vh,46px)/.9 var(--font);letter-spacing:-.05em;white-space:nowrap}
+.wr-ranks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:wr}
+.wr-ranks li{display:flex;align-items:baseline;gap:12px;font:800 19px/1.2 var(--font);letter-spacing:-.015em;counter-increment:wr}
+.wr-ranks li::before{content:counter(wr);flex:none;width:16px;font-size:15px;opacity:.6}
+.wr-ranks li:first-child{font-size:24px}
+.wr-ranks li b{flex:1;min-width:0;font-weight:inherit}
+.wr-ranks li span{font-size:17px;opacity:.75}
+.wr-lgrp{display:flex;flex-direction:column;gap:10px}
+.wr-lh{margin:0;font:800 15px/1.2 var(--font)}
+.wr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.wr-list li{display:flex;align-items:center;gap:12px;font:700 17px/1.25 var(--font)}
+.wr-list li svg{flex:none}
+.wr-list.todo li{font-weight:600}
+.wr-segs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+.wr-segs i{height:30px;border:2.5px solid #1E1E1E;border-radius:8px;background:rgba(255,255,255,.4)}
+.wr-segs i.on{background:#1E1E1E}
+.wr-segs i.new{background:#D3F69C}
+.wr-mix{display:flex;height:34px;border:3px solid #1E1E1E;border-radius:12px;overflow:hidden}
+.wr-mix i{min-width:6px;border-left:3px solid #1E1E1E}
+.wr-mix i:first-child{border-left:0}
+.wr-lg{display:flex;flex-wrap:wrap;gap:6px 14px;font:700 14px/1.2 var(--font)}
+.wr-lg span{display:inline-flex;align-items:center;gap:6px}
+.wr-lg i{width:12px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 2px #1E1E1E}
+.wr-tile{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:3px solid #1E1E1E;border-radius:24px;background:#F4F3EE;color:#1E1E1E}
+.wr-tile.row{flex-direction:row;align-items:center;gap:14px;padding:14px 16px}
+.wr-tt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.wr-tt small{font:800 14px/1.2 var(--font);color:#57544E}
+.wr-tt b{font:800 21px/1.15 var(--font);letter-spacing:-.025em;overflow-wrap:anywhere}
+.wr-tt span{font:600 15px/1.3 var(--font);color:#57544E}
+.wr-tile.dark{background:#1E1E1E;color:#F4F3EE;padding:18px 20px}
+.wr-tile.dark small,.wr-tile.dark span{color:rgba(244,243,238,.72)}
+.wr-tile.dark b{font-size:40px;line-height:1;letter-spacing:-.045em}
+.wr-qr{flex:none;width:52px;height:52px}
+.wr-tbl{padding:0;gap:0;overflow:hidden}
+.wr-tr{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:2px solid rgba(30,30,30,.15)}
+.wr-tr:first-child,.wr-lvr:first-child{border-top:0}
+.wr-tr b{flex:1;min-width:0;font:800 18px/1.2 var(--font)}
+.wr-tr span{font:600 15px var(--font);color:#57544E;white-space:nowrap}
+.wr-tr.hi{background:#FFFFFF}
+.wr-tr.hi span{font-weight:800;color:#1E1E1E}
+.wr-tr svg{flex:none}
+.wr-lvr{display:flex;flex-direction:column;gap:8px;padding:15px 18px;border-top:2px solid rgba(30,30,30,.15)}
+.wr-lvr>b{font:800 20px/1.15 var(--font);letter-spacing:-.02em}
+.wr-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wr-chip{padding:4px 10px;border-radius:999px;background:rgba(30,30,30,.08);color:#57544E;font:700 14px/1.3 var(--font)}
+.wr-chip.on{background:#1E1E1E;color:#F4F3EE}
+.wr-bars{display:flex;flex-direction:column;gap:14px}
+.wr-bar>div{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font:800 16px/1.2 var(--font)}
+.wr-bar i{display:block;height:14px;border:2px solid #1E1E1E;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.45)}
+.wr-bar u{display:block;height:100%;background:#1E1E1E}
+.wr-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.wr-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:2px solid #1E1E1E;border-radius:999px;font:800 15px/1.2 var(--font);color:#1E1E1E;background:transparent}
+.wr-pill.solo{margin-top:auto;align-self:flex-start}
+button.wr-pill{cursor:pointer;min-height:44px;-webkit-appearance:none;appearance:none}
+button.wr-pill:focus-visible{outline:3px solid #1E1E1E;outline-offset:2px}
+.wr-pill.ink{background:#1E1E1E;color:#F4F3EE;padding:10px 16px}
+.wr-trophy{display:grid;place-items:center;padding:18px 0 22px}
+.wr-trophy .w-bd-st{width:clamp(130px,22vh,180px);height:clamp(130px,22vh,180px)}
+.wr-trophy .w-bd-st>.w-i{width:56px;height:56px}
+.wr-trophy .w-bd-gr{bottom:-14px;font-size:13px;padding:5px 12px;border-color:var(--k)}
+.wr-trophy .w-bd-seal{width:40px;height:40px}
+.wr-tname{display:flex;flex-direction:column;gap:8px;text-align:center}
+.wr-tname b{font:800 clamp(34px,5.6vh,44px)/.98 var(--font);letter-spacing:-.05em}
+.wr-tname span{font:600 17px/1.35 var(--font)}
+.wr-card[data-type="trophy"] .wr-text{text-align:center}
+.wr-card[data-type="trophy"] .wr-pill.solo{align-self:center}
+/* the first card: the fan, dealt in */
+.wr-card.k-intro{left:0;right:0;bottom:0;border:0;border-radius:0;color:#F4F3EE}
+.wr-card.k-intro .wr-in{padding:24px 24px 0;gap:18px}
+.wr-ib{display:flex;align-items:center;gap:10px;font:800 18px/1 var(--font);letter-spacing:-.02em}
+.wr-ibfan{width:40px;height:31px}
+.k-intro .wr-head{font-size:clamp(56px,10vh,78px);line-height:.9}
+.k-intro .wr-sub{margin:0;font:600 19px/1.35 var(--font);color:rgba(244,243,238,.74)}
+.wr-ifan{position:absolute;left:50%;bottom:-44px;width:min(530px,140%,62vh);aspect-ratio:472/366;transform:translateX(-50%);pointer-events:none}
+/* nothing logged */
+.wr-card.k-paper .wr-in{padding-top:36px}
+.wr-efan{align-self:center;width:min(250px,60%);aspect-ratio:472/366;opacity:.9}
+.wr-efan rect{fill:#F4F3EE;stroke:#BDB8AC;stroke-dasharray:22 16}
+.wr-efan g rect{fill:#FFFFFF;stroke:#1E1E1E;stroke-dasharray:none}
+.k-paper .wr-head{font-size:clamp(40px,6.4vh,50px)}
+.wr-acts{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.wr-act{all:unset;box-sizing:border-box;cursor:pointer;height:56px;border:2px solid #1E1E1E;border-radius:28px;display:flex;align-items:center;justify-content:center;font:800 18px var(--font);color:#1E1E1E}
+.wr-act.pri{background:#1E1E1E;color:#F4F3EE}
+.wr-act:focus-visible,.wr-share:focus-visible,.wr-save:focus-visible,.wr-sw:focus-visible{outline:3px solid #F4F3EE;outline-offset:3px}
+.k-paper .wr-act:focus-visible{outline-color:#1E1E1E}
+/* the last card: the share image and what to do with it */
+.wr-card.k-share{border:0;overflow:visible}
+.k-share .wr-in{padding:0;gap:14px;overflow:visible}
+.wr-story{container-type:inline-size;align-self:center;height:calc(100% - 172px);max-height:519px;aspect-ratio:9/16;max-width:100%;background:#F4F3EE;border-radius:28px;padding:7.5cqw 6.8cqw 6cqw;display:flex;flex-direction:column;gap:4.6cqw;overflow:hidden}
+.wr-sb{display:flex;align-items:center;gap:2.7cqw;font:800 5.1cqw/1 var(--font);letter-spacing:-.02em}
+.wr-sbfan{width:11.6cqw;aspect-ratio:472/366}
+.wr-sh{display:flex;flex-direction:column;gap:2cqw}
+.wr-sh>span{font:700 4.8cqw/1.2 var(--font);color:#57544E}
+.wr-sh>b{font:800 11.3cqw/.95 var(--font);letter-spacing:-.045em}
+.wr-sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.7cqw}
+.wr-sg>div{background:var(--k);border:.86cqw solid #1E1E1E;border-radius:6.2cqw;padding:3.4cqw 4.1cqw;display:flex;flex-direction:column;gap:.7cqw;min-width:0}
+.wr-sg b{font:800 10.3cqw/1 var(--font);letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-sg span{font:800 4.1cqw/1.15 var(--font)}
+.wr-sp{background:#D3F69C;border:.86cqw solid #1E1E1E;border-radius:6.2cqw;padding:3.4cqw 4.8cqw;display:flex;flex-direction:column;gap:.7cqw}
+.wr-sp span{font:800 4.1cqw/1.2 var(--font)}
+.wr-sp b{font:800 7.5cqw/1 var(--font);letter-spacing:-.04em}
+.wr-sf{margin-top:auto;font:700 4.1cqw/1 var(--font);color:#57544E}
+.wr-swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 8px;color:#F4F3EE;font:700 17px var(--font)}
+.wr-sw{all:unset;flex:none;position:relative;width:54px;height:32px;border-radius:16px;background:rgba(244,243,238,.24);cursor:pointer;transition:background .2s ease}
+.wr-sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#F4F3EE;transition:left .18s ease,background .18s ease}
+.wr-sw[aria-checked="true"]{background:#D3F69C}
+.wr-sw[aria-checked="true"]::after{left:25px;background:#1E1E1E}
+.wr-share{all:unset;box-sizing:border-box;cursor:pointer;flex:none;height:56px;border-radius:28px;background:#D3F69C;color:#1E1E1E;font:800 18px var(--font);display:flex;align-items:center;justify-content:center;gap:10px}
+.wr-save{all:unset;box-sizing:border-box;cursor:pointer;flex:none;height:44px;color:#F4F3EE;font:700 16px var(--font);display:flex;align-items:center;justify-content:center}
+.wr-share:disabled,.wr-save:disabled{opacity:.6;cursor:progress}
+/* wide screens: arrows either side of the deck */
+.wr-nav{display:none}
+@media (min-width:720px) and (hover:hover){
+  .wr-nav{all:unset;position:fixed;top:50%;z-index:9;width:52px;height:52px;margin-top:-26px;border-radius:50%;background:rgba(244,243,238,.14);color:#F4F3EE;display:grid;place-items:center;cursor:pointer}
+  .wr-nav:hover{background:rgba(244,243,238,.24)}
+  .wr-nav.prev{left:calc(50% - 300px)}.wr-nav.prev .w-i{transform:rotate(180deg)}
+  .wr-nav.next{right:calc(50% - 300px)}
+  .wr-nav:disabled{opacity:.25;cursor:default}
+}
+/* short phones */
+@media (max-height:720px){
+  .wr-card{top:calc(96px + env(safe-area-inset-top));bottom:calc(14px + env(safe-area-inset-bottom))}
+  .wr-in{padding:22px 20px 20px}
+  .wr-t{font-size:26px}
+  .wr-row{padding:10px 0}
+  .wr-story{height:calc(100% - 164px)}
+}
+@media (prefers-reduced-motion:reduce){#wrapped-overlay{animation:none}#wrapped-overlay .wr-card,#wrapped-overlay .wr-card[data-pos],.wr-seg .f,.wr-sw,.wr-sw::after{transition:none!important}}
+/* Home: last month's Wrapped on top of the stack for the first week of a month */
+.w-wrcard{margin-top:0}
+.w-wrcard+.w-stack{margin-top:-38px}
+.w-wrcard .r{flex:none}
+.w-wrfan{width:66px;height:52px;display:block}
+.w-wrcard .w-rrow{flex-wrap:nowrap;align-items:flex-start;gap:4px}
+.w-wrx{all:unset;box-sizing:border-box;pointer-events:auto;position:relative;z-index:3;cursor:pointer;flex:none;width:44px;height:44px;margin:-6px -10px 0 0;border-radius:50%;display:grid;place-items:center;color:#1E1E1E;transition:background-color .15s ease}
+.w-wrx:hover{background:rgba(30,30,30,.08)}
+.w-wrx:focus-visible{outline:3px solid #1E1E1E;outline-offset:1px}
+@media (max-width:600px){.w-wrcard+.w-stack{margin-top:-36px}}
 </style>
 
 </head>
@@ -2868,773 +3034,7 @@ function setOutcomeLocal(y,v){ state.years[y]=state.years[y]||{}; state.years[y]
 function openSettings(){ initOnboarding(); document.getElementById('gate').classList.add('show'); }
 function startFreshProfile(){ if(!o1Confirm('Start a blank profile?', ()=>startFreshProfile(), {sub:'This wipes everything in this account and starts again.', yes:'Wipe and start again', danger:true})) return; state=blankState(); currentYear='ST4'; localStorage.setItem('arcp_v2_current_year','ST4'); saveState(); initOnboarding(); document.getElementById('app').classList.remove('ready'); document.getElementById('gate').classList.add('show'); }
 
-/* ════════════════════════════════════════════════════════════════════
-   WRAPPED DATA ENGINE  ·  buildMonthlySummary(year, month, state)
-   ────────────────────────────────────────────────────────────────────
-   Pure logic. No UI, no network. Slices the app's existing logbook
-   entries by calendar month and returns an ordered array of card
-   objects ready to feed the Wrapped UI.
-
-   Data model (confirmed from ARCPnew.html):
-     state.logbook.clinics[]    {date,type,hospital,supervisor,patients,scope,year,createdAt}
-     state.logbook.procedures[] {date,type,hospital,supervisor,dops,scope,year,createdAt}
-     state.logbook.teaching[]   {date,type,topic,audience,signoff,year,createdAt}
-     state.logbook.cpd[]        {date,type,hours,scope,year,createdAt}
-     state.logbook.simulation[] {date,course,title,hours,year,createdAt}
-     state.logbook.acute[]      {start,end,months,takes,patients,estimated,...}  (range, not single date)
-   ════════════════════════════════════════════════════════════════════ */
-
-(function (root) {
-
-  // ── date helpers ──────────────────────────────────────────────────
-  function ym(dateStr) {
-    // returns {y, m} from an ISO-ish date string, or null
-    if (!dateStr) return null;
-    const d = new Date(dateStr);
-    if (isNaN(d)) return null;
-    return { y: d.getFullYear(), m: d.getMonth() + 1, day: d.getDate(), date: d };
-  }
-  function inMonth(dateStr, year, month) {
-    const p = ym(dateStr);
-    return p && p.y === year && p.m === month;
-  }
-  function monthName(month) {
-    return ["January","February","March","April","May","June","July",
-            "August","September","October","November","December"][month - 1];
-  }
-  function prevMonth(year, month) {
-    return month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
-  }
-
-  // ── core stat gatherers ───────────────────────────────────────────
-  function entriesIn(state, key, year, month) {
-    const arr = (state.logbook && state.logbook[key]) || [];
-    return arr.filter(e => inMonth(e.date, year, month));
-  }
-
-  function countBy(arr, field) {
-    const map = {};
-    arr.forEach(e => {
-      const k = (e[field] || "").trim();
-      if (!k) return;
-      map[k] = (map[k] || 0) + 1;
-    });
-    return map; // {type: count}
-  }
-
-  function rankBy(arr, field) {
-    const map = countBy(arr, field);
-    return Object.entries(map)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count);
-  }
-
-  function longestStreak(dateStrs) {
-    // longest run of consecutive calendar days present in the set
-    const days = [...new Set(dateStrs.map(d => {
-      const p = ym(d); return p ? `${p.y}-${p.m}-${p.day}` : null;
-    }).filter(Boolean))]
-      .map(s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d).getTime(); })
-      .sort((a, b) => a - b);
-    if (!days.length) return { len: 0, startTs: null, endTs: null };
-    let best = 1, cur = 1, bestStart = days[0], curStart = days[0], bestEnd = days[0];
-    const DAY = 86400000;
-    for (let i = 1; i < days.length; i++) {
-      if (days[i] - days[i - 1] === DAY) {
-        cur++;
-      } else {
-        cur = 1; curStart = days[i];
-      }
-      if (cur > best) { best = cur; bestStart = curStart; bestEnd = days[i]; }
-    }
-    return { len: best, startTs: bestStart, endTs: bestEnd };
-  }
-
-  function busiestWeek(dateStrs) {
-    // returns the ISO-week start (Mon) with the most entries
-    const weeks = {};
-    dateStrs.forEach(d => {
-      const p = ym(d); if (!p) return;
-      const dt = p.date;
-      const day = (dt.getDay() + 6) % 7; // Mon=0
-      const monday = new Date(dt); monday.setDate(dt.getDate() - day);
-      const key = `${monday.getFullYear()}-${monday.getMonth()+1}-${monday.getDate()}`;
-      weeks[key] = (weeks[key] || 0) + 1;
-    });
-    let bestKey = null, bestN = 0;
-    Object.entries(weeks).forEach(([k, n]) => { if (n > bestN) { bestN = n; bestKey = k; } });
-    return bestKey ? { weekStart: bestKey, count: bestN } : null;
-  }
-
-  function firstTimeProcedures(state, year, month) {
-    // procedure types appearing this month that never appeared in any earlier-dated entry
-    const all = (state.logbook && state.logbook.procedures) || [];
-    const thisMonth = all.filter(e => inMonth(e.date, year, month));
-    const firstOfMonthTs = new Date(year, month - 1, 1).getTime();
-    const firsts = [];
-    thisMonth.forEach(e => {
-      const type = (e.type || "").trim();
-      if (!type) return;
-      const earlier = all.some(o => {
-        const op = ym(o.date);
-        return (o.type || "").trim() === type && op && op.date.getTime() < firstOfMonthTs;
-      });
-      if (!earlier && !firsts.includes(type)) firsts.push(type);
-    });
-    // order firsts by how many times logged this month (most significant first)
-    const monthCounts = {};
-    thisMonth.forEach(e => { const t=(e.type||"").trim(); if(t) monthCounts[t]=(monthCounts[t]||0)+1; });
-    firsts.sort((a,b) => (monthCounts[b]||0) - (monthCounts[a]||0));
-    return firsts;
-  }
-
-  function sumHours(arr) {
-    return Math.round(arr.reduce((a, e) => a + (parseFloat(e.hours) || 0), 0) * 10) / 10;
-  }
-
-  // ── build the raw stats bundle for a month ────────────────────────
-  function gatherStats(state, year, month) {
-    const clinics    = entriesIn(state, "clinics", year, month);
-    const procedures = entriesIn(state, "procedures", year, month);
-    const teaching   = entriesIn(state, "teaching", year, month);
-    const cpd        = entriesIn(state, "cpd", year, month);
-    const simulation = entriesIn(state, "simulation", year, month);
-
-    const pm = prevMonth(year, month);
-    const prev = {
-      clinics:    entriesIn(state, "clinics", pm.year, pm.month).length,
-      procedures: entriesIn(state, "procedures", pm.year, pm.month).length,
-      teaching:   sumHours(entriesIn(state, "teaching", pm.year, pm.month)),
-    };
-
-    const allDates = [
-      ...clinics, ...procedures, ...teaching, ...cpd, ...simulation
-    ].map(e => e.date).filter(Boolean);
-
-    const teachHours = sumHours(teaching);
-    const teachGim   = sumHours(teaching.filter(e => (e.stream || e.scope || "").toLowerCase().includes("gim")));
-    const teachSpec  = Math.round((teachHours - teachGim) * 10) / 10;
-    const cpdHours   = sumHours(cpd);
-    const cpdRank    = rankBy(cpd, "title").filter(r => r.name);  // top courses/events attended
-
-    return {
-      year, month, monthName: monthName(month),
-      counts: {
-        clinics: clinics.length,
-        procedures: procedures.length,
-        teaching: teaching.length,
-        cpd: cpd.length,
-        simulation: simulation.length,
-      },
-      hours: { teaching: teachHours, teachGim, teachSpec, simulation: sumHours(simulation), cpd: cpdHours },
-      cpdRank,
-      deltas: {
-        clinics: clinics.length - prev.clinics,
-        procedures: procedures.length - prev.procedures,
-        teaching: teachHours - prev.teaching,
-      },
-      procRank: rankBy(procedures, "type"),
-      clinicRank: rankBy(clinics, "type"),
-      hospitals: Object.keys(countBy(clinics.concat(procedures), "hospital")),
-      streak: longestStreak(allDates),
-      busiestWeek: busiestWeek(allDates),
-      firstProcedures: firstTimeProcedures(state, year, month),
-      totalEntries: clinics.length + procedures.length + teaching.length + cpd.length + simulation.length,
-      _raw: { clinics, procedures, teaching, cpd, simulation },
-    };
-  }
-
-  // ── personality engine ────────────────────────────────────────────
-  function derivePersonality(s) {
-    const mix = {
-      procedures: s.counts.procedures,
-      clinics: s.counts.clinics,
-      teaching: s.counts.teaching,
-      cpd: s.counts.cpd,
-    };
-    const total = mix.procedures + mix.clinics + mix.teaching + mix.cpd;
-    const ARCHETYPES = {
-      proceduralist: { name: "The Proceduralist", em: "Proceduralist", gradient: "person",
-        desc: "Procedures made up the biggest share of your log. You were gloved up, in the room, more than anywhere else.",
-        traits: ["Hands-on", "Line-confident", "DOPS-ready"] },
-      educator: { name: "The Educator", em: "Educator", gradient: "teach",
-        desc: "Teaching dominated your month. You spent your time passing it on — bedside, tutorial and beyond.",
-        traits: ["Generous", "Clear", "Sought-after"] },
-      clinician: { name: "The Clinic Workhorse", em: "Workhorse", gradient: "totals",
-        desc: "Clinic after clinic. You carried the outpatient load and kept the lists moving.",
-        traits: ["Steady", "High-volume", "Reliable"] },
-      allrounder: { name: "The All-Rounder", em: "All-Rounder", gradient: "arcp",
-        desc: "No single thing dominated — you spread evenly across clinics, procedures and teaching. Balanced training.",
-        traits: ["Balanced", "Versatile", "Well-rounded"] },
-      builder: { name: "The Quiet Builder", em: "Quiet Builder", gradient: "streak",
-        desc: "A lighter month on paper — but every entry counts, and consistency compounds. Foundations matter.",
-        traits: ["Consistent", "Deliberate", "Building"] },
-      student: { name: "The Student", em: "Student", gradient: "first",
-        desc: "You spent this month filling your own cup — courses, conferences and CPD. Learning before teaching.",
-        traits: ["Curious", "Invested", "Sharpening"] },
-    };
-    if (total < 4) return ARCHETYPES.builder;
-    const top = Object.entries(mix).sort((a, b) => b[1] - a[1]);
-    const [topName, topVal] = top[0];
-    const [, secondVal] = top[1] || ["", 0];
-    const share = topVal / total;
-    // All-rounder only when genuinely even: leader under 40% AND close to 2nd place
-    if (share < 0.40 && (topVal - secondVal) <= 1) return ARCHETYPES.allrounder;
-    if (topName === "procedures") return ARCHETYPES.proceduralist;
-    if (topName === "teaching")   return ARCHETYPES.educator;
-    if (topName === "cpd")        return ARCHETYPES.student;
-    return ARCHETYPES.clinician;
-  }
-
-  // ── the CARD POOL ─────────────────────────────────────────────────
-  // each: {id, fixed?, qualify(s), score(s), build(s) → cardObj}
-  const POOL = [
-
-    { id: "intro", fixed: true, order: 0,
-      build: s => ({ skin: "c-intro", kicker: "Your month in training",
-        headline: `${s.monthName},\nwrapped.`,
-        sub: "A look back at everything you logged this month — clinics, procedures and teaching. Tap through →" }) },
-
-    { id: "totals", fixed: true, order: 1,
-      build: s => {
-        const rows = [
-          { lab: "Clinics", val: s.counts.clinics, delta: s.deltas.clinics },
-          { lab: "Procedures", val: s.counts.procedures, delta: s.deltas.procedures },
-          { lab: "Teaching delivered", val: s.hours.teaching + "h", delta: s.deltas.teaching },
-        ];
-        if (s.hours.cpd >= 1) rows.push({ lab: "CPD attended", val: s.hours.cpd + "h", delta: 0, noDelta: true });
-        return { skin: "c-totals", kicker: "The headline numbers", type: "rows", rows,
-          sub: s.totalEntries ? `${s.totalEntries} entries logged this month.` : "A quiet month." };
-      } },
-
-    { id: "topProc", qualify: s => s.procRank.length >= 2 && s.procRank[0].count >= 2,
-      score: s => 60 + s.procRank[0].count * 4,
-      build: s => ({ skin: "c-top", kicker: "Your most-logged procedure", type: "rank",
-        ranks: s.procRank.slice(0, 4),
-        sub: s.procRank[0].count >= 4
-          ? `That's a procedure every ${Math.round(30 / s.procRank[0].count)} days. Safe hands.`
-          : "Your hands-on highlight this month." }) },
-
-    { id: "firstProc", qualify: s => s.firstProcedures.length >= 1,
-      score: s => 90,
-      build: s => ({ skin: "c-first", kicker: "A first this month",
-        headline: `You logged your first\n${s.firstProcedures[0].toLowerCase()}.`,
-        sub: s.firstProcedures.length > 1
-          ? `Plus ${s.firstProcedures.length - 1} other new procedure${s.firstProcedures.length>2?"s":""} this month. Chase the DOPS sign-offs.`
-          : "New territory on the curriculum — chase a DOPS sign-off for it." }) },
-
-    { id: "streak", qualify: s => s.streak.len >= 3,
-      score: s => 40 + s.streak.len * 5,
-      build: s => {
-        const a = new Date(s.streak.startTs), b = new Date(s.streak.endTs);
-        const fmt = d => `${d.getDate()} ${monthName(d.getMonth()+1).slice(0,3)}`;
-        return { skin: "c-streak", kicker: "Your longest streak",
-          stat: s.streak.len, statUnit: "consecutive days with a logged entry",
-          sub: `${fmt(a)} – ${fmt(b)}. Momentum.` };
-      } },
-
-    { id: "teaching", qualify: s => s.hours.teaching >= 1,
-      score: s => 35 + s.hours.teaching,
-      build: s => ({ skin: "c-teach", kicker: "Hours you gave back",
-        stat: s.hours.teaching, statUnit: "hours of teaching delivered",
-        sub: (s.hours.teachGim || s.hours.teachSpec)
-          ? `${s.hours.teachGim} GIM · ${s.hours.teachSpec} specialty.`
-          : "Time spent passing it on." }) },
-
-    { id: "cpd", qualify: s => s.hours.cpd >= 2 || s.counts.cpd >= 2,
-      score: s => 32 + s.hours.cpd,
-      build: s => ({ skin: "c-first", kicker: "Hours you banked",
-        stat: s.hours.cpd, statUnit: "hours of CPD & learning attended",
-        sub: s.cpdRank.length
-          ? `Including ${s.cpdRank[0].name}${s.cpdRank.length>1?` +${s.cpdRank.length-1} more`:""}.`
-          : `${s.counts.cpd} session${s.counts.cpd>1?"s":""} of study leave and courses.` }) },
-
-    { id: "busiestWeek", qualify: s => s.busiestWeek && s.busiestWeek.count >= 4,
-      score: s => 30 + s.busiestWeek.count * 3,
-      build: s => {
-        const [y,m,d] = s.busiestWeek.weekStart.split("-").map(Number);
-        const dt = new Date(y, m-1, d);
-        return { skin: "c-arcp", kicker: "Your busiest week",
-          headline: `${s.busiestWeek.count} entries\nin one week.`,
-          sub: `Week of ${dt.getDate()} ${monthName(dt.getMonth()+1)}. Full throttle.` };
-      } },
-
-    { id: "hospitals", qualify: s => s.hospitals.length >= 3,
-      score: s => 25 + s.hospitals.length * 2,
-      build: s => ({ skin: "c-totals", kicker: "On the move",
-        headline: `${s.hospitals.length} sites,\none trainee.`,
-        sub: `You logged across ${s.hospitals.slice(0,3).join(", ")}${s.hospitals.length>3?" and more":""}.` }) },
-
-    { id: "personality", fixed: true, order: 90,
-      build: s => {
-        const p = derivePersonality(s);
-        return { skin: "c-person", type: "person",
-          badge: "This month, you were", name: p.name, em: p.em,
-          desc: p.desc, traits: p.traits };
-      } },
-
-    { id: "summary", fixed: true, order: 99,
-      build: s => {
-        const persona = derivePersonality(s);
-        const topProc = s.procRank.length ? `Top procedure · ${s.procRank[0].name} ×${s.procRank[0].count}` : "";
-        const personaLine = persona && persona.name ? `Personality · ${persona.name}` : "";
-        return { skin: "c-summary", type: "summary",
-          eyebrow: `${s.monthName} ${s.year} · Dr ${s._lastName ? (s._firstName ? s._firstName.charAt(0) + ". " : "") + s._lastName : (s._firstName || "Trainee")}`,
-          cells: [
-            { v: s.counts.clinics, l: "Clinics" },
-            { v: s.counts.procedures, l: "Procedures", accent: true },
-            { v: s.hours.cpd + "h", l: "CPD", accent: true },
-            { v: s.hours.teaching + "h", l: "Teaching done" },
-          ],
-          foot: topProc,
-          foot2: personaLine || "Keep logging — next month's story starts now." };
-      } },
-  ];
-
-  // ── assemble the deck ─────────────────────────────────────────────
-  function buildMonthlySummary(year, month, state, opts) {
-    opts = opts || {};
-    const minCards = opts.minCards || 6;
-    const maxCards = opts.maxCards || 8;
-    const s = gatherStats(state, year, month);
-    s._firstName = opts.firstName || "";
-    s._lastName = opts.lastName || "";
-
-    const fixed = POOL.filter(c => c.fixed);
-    const flexible = POOL.filter(c => !c.fixed);
-
-    // qualify + score flexible cards
-    const scored = flexible
-      .filter(c => !c.qualify || c.qualify(s))
-      .map(c => ({ card: c, score: c.score ? c.score(s) : 50 }))
-      .sort((a, b) => b.score - a.score);
-
-    // how many flexible slots? fixed cards = intro, totals, personality, summary (4)
-    const flexSlots = Math.max(minCards, Math.min(maxCards, 4 + scored.length)) - 4;
-    const chosenFlex = scored.slice(0, flexSlots).map(x => x.card);
-
-    // order: intro, totals → flexible (by score) → personality → summary
-    const intro      = fixed.find(c => c.id === "intro");
-    const totals     = fixed.find(c => c.id === "totals");
-    const personality= fixed.find(c => c.id === "personality");
-    const summary    = fixed.find(c => c.id === "summary");
-
-    const ordered = [intro, totals, ...chosenFlex, personality, summary];
-
-    return {
-      meta: { year, month, monthName: s.monthName, totalEntries: s.totalEntries, cardCount: ordered.length },
-      stats: s,
-      cards: ordered.map(c => Object.assign({ id: c.id }, c.build(s))),
-    };
-  }
-
-  root.buildMonthlySummary = buildMonthlySummary;
-  root.WrappedEngine = { gatherStats, derivePersonality, POOL };
-
-})(window);
-
-/* ════════════════════════════════════════════════════════════════════
-   WRAPPED UI  ·  full-screen swipeable deck overlay
-   Renders the card objects returned by buildMonthlySummary().
-   Self-contained: injects its own styles on first open.
-   ════════════════════════════════════════════════════════════════════ */
-(function (W) {
-
-  // ── one-time style injection ──────────────────────────────────────
-  function ensureStyles() {
-    if (document.getElementById("wrapped-styles")) return;
-    const css = `
-    #wrapped-overlay{position:fixed;inset:0;z-index:10000;background:#0b0c10;display:none;}
-    #wrapped-overlay.show{display:block;}
-    #wrapped-overlay *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-    .wr-fonts{font-family:'Bricolage Grotesque',system-ui,sans-serif;}
-    #wrapped-overlay .wr-screen{position:relative;width:100%;height:100%;overflow:hidden;color:#fff;font-family:'Bricolage Grotesque',system-ui,sans-serif;}
-    #wrapped-overlay .wr-mono{font-family:'Spline Sans Mono',ui-monospace,monospace;}
-    #wrapped-overlay .wr-segments{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;gap:4px;padding:14px 14px 0;}
-    #wrapped-overlay .wr-seg{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;}
-    #wrapped-overlay .wr-seg .f{display:block;height:100%;width:0;background:#fff;border-radius:3px;}
-    #wrapped-overlay .wr-seg.done .f{width:100%;}
-    #wrapped-overlay .wr-seg.active .f{width:100%;transition:width .35s ease;}
-    #wrapped-overlay .wr-brand{position:absolute;top:26px;left:16px;right:16px;z-index:30;display:flex;align-items:center;justify-content:space-between;font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85);}
-    #wrapped-overlay .wr-brand .g{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.02em;font-size:13px;text-transform:none;}
-    #wrapped-overlay .wr-brand .o1chip{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:12px;letter-spacing:-.01em;text-transform:none;color:#0e1110;background:#d8ff5e;padding:2px 8px;border-radius:5px;line-height:1.4;}
-    #wrapped-overlay .wr-close{position:absolute;top:22px;right:14px;z-index:40;background:rgba(0,0,0,.25);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;line-height:1;}
-    #wrapped-overlay .wr-deck{position:absolute;inset:0;}
-    #wrapped-overlay .wr-card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:64px 30px 84px;opacity:0;visibility:hidden;transition:opacity .4s ease;}
-    #wrapped-overlay .wr-card.show{opacity:1;visibility:visible;}
-    #wrapped-overlay .wr-kicker{font-family:'Spline Sans Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin-bottom:18px;}
-    #wrapped-overlay .wr-head{font-weight:800;letter-spacing:-.03em;line-height:.95;font-size:46px;white-space:pre-line;}
-    #wrapped-overlay .wr-num{font-size:108px;font-weight:800;letter-spacing:-.05em;line-height:.85;}
-    #wrapped-overlay .wr-unit{font-size:20px;font-weight:600;opacity:.85;margin-top:14px;letter-spacing:-.01em;}
-    #wrapped-overlay .wr-sub{font-size:15px;font-weight:500;opacity:.85;margin-top:16px;line-height:1.5;max-width:30ch;font-family:'Spline Sans Mono',monospace;letter-spacing:-.01em;}
-    #wrapped-overlay .wr-rows{display:flex;flex-direction:column;gap:2px;margin-top:6px;}
-    #wrapped-overlay .wr-row{display:flex;align-items:baseline;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.18);}
-    #wrapped-overlay .wr-row .lab{font-family:'Spline Sans Mono',monospace;font-size:13px;letter-spacing:.02em;opacity:.85;}
-    #wrapped-overlay .wr-row .val{font-weight:800;font-size:30px;letter-spacing:-.03em;}
-    #wrapped-overlay .wr-row .delta{font-family:'Spline Sans Mono',monospace;font-size:11px;margin-left:8px;opacity:.9;}
-    #wrapped-overlay .wr-ranklist{margin-top:24px;display:flex;flex-direction:column;gap:14px;}
-    #wrapped-overlay .wr-rank{display:flex;align-items:center;gap:14px;}
-    #wrapped-overlay .wr-rank .n{font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:600;width:22px;opacity:.7;}
-    #wrapped-overlay .wr-rank .nm{font-weight:700;font-size:18px;letter-spacing:-.01em;flex:1;}
-    #wrapped-overlay .wr-rank .ct{font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:600;opacity:.9;}
-    #wrapped-overlay .wr-rank.lead .nm{font-size:24px;}
-    #wrapped-overlay .wr-pbadge{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.75;margin-bottom:20px;}
-    #wrapped-overlay .wr-pname{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:.95;margin-bottom:8px;}
-    #wrapped-overlay .wr-pname em{font-style:normal;display:block;background:linear-gradient(90deg,#ffd54f,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;}
-    #wrapped-overlay .wr-pdesc{font-family:'Spline Sans Mono',monospace;font-size:14px;line-height:1.6;opacity:.85;max-width:32ch;margin-top:18px;}
-    #wrapped-overlay .wr-traits{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;}
-    #wrapped-overlay .wr-trait{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.04em;padding:7px 12px;border:1px solid rgba(255,255,255,.3);border-radius:30px;}
-    #wrapped-overlay .wr-sum-head{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:6px;}
-    #wrapped-overlay .wr-sum-eye{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim,#8a8a82);margin-bottom:6px;}
-    #wrapped-overlay .wr-sum-title{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-bottom:24px;}
-    #wrapped-overlay .wr-sum-title em{font-style:normal;color:#a78bfa;}
-    #wrapped-overlay .wr-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;}
-    #wrapped-overlay .wr-cell{background:#0c0d14;padding:18px 16px;}
-    #wrapped-overlay .wr-cell .v{font-weight:800;font-size:30px;letter-spacing:-.03em;}
-    #wrapped-overlay .wr-cell .v.accent{color:#a78bfa;}
-    #wrapped-overlay .wr-cell .l{font-family:'Spline Sans Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-top:5px;line-height:1.4;}
-    #wrapped-overlay .wr-foot{font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.06em;opacity:.55;text-align:center;margin-top:22px;line-height:1.6;}
-    #wrapped-overlay .wr-foot2{margin-top:6px;color:var(--dim,#8a8a82);}
-    #wrapped-overlay .wr-share{position:relative;z-index:35;margin-top:18px;width:100%;padding:15px;border:none;border-radius:30px;background:#fff;color:#0c0d14;font-weight:700;font-size:15px;letter-spacing:-.01em;cursor:pointer;font-family:'Bricolage Grotesque',sans-serif;}
-    #wrapped-overlay .wr-tapzones{position:absolute;inset:0;z-index:25;display:flex;}
-    #wrapped-overlay .wr-tapzones .z{flex:1;}
-    #wrapped-overlay .wr-tapzones .z.left{flex:.38;}
-    /* skins */
-    #wrapped-overlay .c-intro{background:linear-gradient(160deg,#7c5cff,#b94fff 55%,#ff4f9a);}
-    #wrapped-overlay .c-totals{background:linear-gradient(160deg,#0066ff,#00c2ff);}
-    #wrapped-overlay .c-top{background:linear-gradient(160deg,#ff3d54,#ff8a3d);}
-    #wrapped-overlay .c-first{background:linear-gradient(160deg,#00b37e,#00d9b2 60%,#7af0d0);color:#04231b;}
-    #wrapped-overlay .c-streak{background:linear-gradient(160deg,#1b1f3b,#3a2d7a);}
-    #wrapped-overlay .c-teach{background:linear-gradient(160deg,#ffb02e,#ff5e8a);color:#2a0e14;}
-    #wrapped-overlay .c-person{background:linear-gradient(155deg,#120a2e,#3d1d8a 50%,#7c2dd6);}
-    #wrapped-overlay .c-arcp{background:linear-gradient(160deg,#00897b,#26c6da);}
-    #wrapped-overlay .c-summary{background:#0c0d14;}
-    #wrapped-overlay .wr-anim{opacity:1;transform:none;} #wrapped-overlay .wr-card.show .wr-anim.is-in{animation:wrRise .55s cubic-bezier(.2,.8,.2,1) both;}
-    #wrapped-overlay .wr-anim.d1{animation-delay:.06s;}#wrapped-overlay .wr-anim.d2{animation-delay:.14s;}
-    #wrapped-overlay .wr-anim.d3{animation-delay:.22s;}#wrapped-overlay .wr-anim.d4{animation-delay:.30s;}
-    #wrapped-overlay .wr-anim.d5{animation-delay:.38s;}
-    @keyframes wrRise{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
-    @media (prefers-reduced-motion:reduce){#wrapped-overlay .wr-anim{animation:none;}}
-    `;
-    const style = document.createElement("style");
-    style.id = "wrapped-styles";
-    style.textContent = css;
-    document.head.appendChild(style);
-
-    // fonts (only if not already loaded)
-    if (!document.getElementById("wrapped-fonts")) {
-      const l = document.createElement("link");
-      l.id = "wrapped-fonts"; l.rel = "stylesheet";
-      l.href = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Spline+Sans+Mono:wght@400;500;600&display=swap";
-      document.head.appendChild(l);
-    }
-  }
-
-  // ── render a single card's inner HTML ─────────────────────────────
-  function cardHTML(c) {
-    const k = c.kicker ? `<div class="wr-kicker wr-anim d1">${c.kicker}</div>` : "";
-    if (c.type === "rows") {
-      const rows = c.rows.map((r, i) => `
-        <div class="wr-row wr-anim d${i + 2}"><span class="lab">${r.lab}</span>
-          <span class="val">${r.val}${r.noDelta ? "" : ` <span class="delta">${r.delta >= 0 ? "▲ " + r.delta : "▼ " + Math.abs(r.delta)}</span>`}</span></div>`).join("");
-      return `${k}<div class="wr-rows">${rows}</div>${c.sub ? `<div class="wr-sub wr-anim d5">${c.sub}</div>` : ""}`;
-    }
-    if (c.type === "rank") {
-      const ranks = c.ranks.map((r, i) => `
-        <div class="wr-rank ${i === 0 ? "lead" : ""} wr-anim d${i + 2}">
-          <span class="n">${String(i + 1).padStart(2, "0")}</span>
-          <span class="nm">${r.name}</span><span class="ct">×${r.count}</span></div>`).join("");
-      return `${k}<div class="wr-ranklist">${ranks}</div>${c.sub ? `<div class="wr-sub wr-anim d5">${c.sub}</div>` : ""}`;
-    }
-    if (c.type === "person") {
-      return `<div class="wr-pbadge wr-anim d1">${c.badge}</div>
-        <div class="wr-pname wr-anim d2">${c.name.replace(c.em, `<em>${c.em}</em>`)}</div>
-        <div class="wr-pdesc wr-anim d3">${c.desc}</div>
-        <div class="wr-traits">${c.traits.map((t, i) => `<span class="wr-trait wr-anim d${i + 4}">${t}</span>`).join("")}</div>`;
-    }
-    if (c.type === "summary") {
-      const cells = c.cells.map(x => `<div class="wr-cell"><div class="v ${x.accent ? "accent" : ""}">${x.v}</div><div class="l">${x.l}</div></div>`).join("");
-      return `<div class="wr-sum-eye wr-anim d1">${c.eyebrow || ""}</div>
-        <div class="wr-sum-title wr-anim d1">Your <em>Wrapped</em></div>
-        <div class="wr-grid wr-anim d2">${cells}</div>
-        <div class="wr-foot wr-anim d3">${c.foot || ""}</div>
-        ${c.foot2 ? `<div class="wr-foot wr-foot2 wr-anim d3">${c.foot2}</div>` : ""}
-        <button class="wr-share wr-anim d4" onclick="WrappedUI.share()">Save &amp; share ↗</button>`;
-    }
-    // default: headline + stat + sub
-    let html = k;
-    if (c.headline) html += `<div class="wr-head wr-anim d2">${c.headline}</div>`;
-    if (c.stat !== undefined) html += `<div class="wr-num wr-anim d2">${c.stat}</div><div class="wr-unit wr-anim d3">${c.statUnit || ""}</div>`;
-    if (c.sub) html += `<div class="wr-sub wr-anim d${c.stat !== undefined ? 4 : 3}">${c.sub}</div>`;
-    return html;
-  }
-
-  // ── open the deck ─────────────────────────────────────────────────
-  let idx = 0, cards = [];
-  function open(summary, opts) {
-    ensureStyles();
-    opts = opts || {};
-    W._title = opts.title || "Your";
-    cards = summary.cards;
-    const monthLabel = `${summary.meta.monthName} ${summary.meta.year}`;
-    W._shareTag = `${(opts.brand||'Wrapped').replace(/\\s+/g,'-')}-${summary.meta.monthName}-${summary.meta.year}`;
-
-    let ov = document.getElementById("wrapped-overlay");
-    if (ov) ov.remove();
-    ov = document.createElement("div");
-    ov.id = "wrapped-overlay";
-    ov.innerHTML = `
-      <div class="wr-screen">
-        <div class="wr-segments">${cards.map(() => `<div class="wr-seg"><span class="f"></span></div>`).join("")}</div>
-        <div class="wr-brand"><span class="o1chip">Outcome1</span><span>${monthLabel}</span></div>
-        <button class="wr-close" onclick="WrappedUI.close()">✕</button>
-        <div class="wr-deck">${cards.map(c => `<section class="wr-card ${c.skin}">${cardHTML(c)}</section>`).join("")}</div>
-        <div class="wr-tapzones"><div class="z left" id="wr-prev"></div><div class="z" id="wr-next"></div></div>
-      </div>`;
-    document.body.appendChild(ov);
-    ov.classList.add("show");
-
-    const cardEls = Array.from(ov.querySelectorAll(".wr-card"));
-    const segEls = Array.from(ov.querySelectorAll(".wr-seg"));
-    idx = 0;
-    function show(n) {
-      idx = Math.max(0, Math.min(cardEls.length - 1, n));
-      cardEls.forEach((c, i) => c.classList.toggle("show", i === idx));
-      segEls.forEach((s, i) => { s.classList.toggle("done", i < idx); s.classList.toggle("active", i === idx); });
-      // Re-trigger the entrance animation on the newly-shown card using the Web Animations API.
-      // This is the most reliable way to restart per-card — no CSS reflow/specificity quirks.
-      const active = cardEls[idx];
-      if (active && !W._reduceMotion) {
-        const anims = active.querySelectorAll(".wr-anim");
-        requestAnimationFrame(() => {
-          anims.forEach((el, i) => {
-            try {
-              el.animate(
-                [
-                  { opacity: 0, transform: "translateY(22px)" },
-                  { opacity: 1, transform: "translateY(0)" }
-                ],
-                { duration: 550, delay: 60 + i * 70, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }
-              );
-            } catch (e) { /* WAAPI unsupported — element stays visible (safe) */ }
-          });
-        });
-      }
-      // On the final (summary) card, disable the nav tap-zones so the Save/share button is clickable
-      const tz = ov.querySelector(".wr-tapzones");
-      const isLast = idx === cardEls.length - 1;
-      if (tz) tz.style.pointerEvents = isLast ? "none" : "";
-    }
-    W._show = show;
-    document.getElementById("wr-next").onclick = () => show(idx + 1);
-    document.getElementById("wr-prev").onclick = () => show(idx - 1);
-    // touch
-    let tx = 0;
-    ov.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
-    ov.addEventListener("touchend", e => {
-      const dx = e.changedTouches[0].clientX - tx;
-      if (dx < -40) show(idx + 1); else if (dx > 40) show(idx - 1);
-    }, { passive: true });
-    // keys
-    W._keyHandler = e => {
-      if (e.key === "ArrowRight" || e.key === " ") show(idx + 1);
-      if (e.key === "ArrowLeft") show(idx - 1);
-      if (e.key === "Escape") close();
-    };
-    document.addEventListener("keydown", W._keyHandler);
-    try { W._reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ W._reduceMotion = false; }
-    show(0);
-  }
-
-  function close() {
-    const ov = document.getElementById("wrapped-overlay");
-    if (ov) ov.classList.remove("show");
-    if (W._keyHandler) document.removeEventListener("keydown", W._keyHandler);
-  }
-
-  function loadHtml2Canvas(){
-    return new Promise((resolve, reject)=>{
-      if(window.html2canvas) return resolve(window.html2canvas);
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-      s.onload = ()=>resolve(window.html2canvas);
-      s.onerror = ()=>reject(new Error('Could not load image library'));
-      document.head.appendChild(s);
-    });
-  }
-  async function share() {
-    const ov = document.getElementById('wrapped-overlay');
-    if(!ov) return;
-    const card = ov.querySelectorAll('.wr-card')[idx];
-    if(!card) return;
-    const shareBtn = ov.querySelector('.wr-share');
-    const origLabel = shareBtn ? shareBtn.textContent : '';
-    if(shareBtn) shareBtn.textContent = 'Rendering…';
-    // Determine a solid capture background from the card's gradient skin (html2canvas can't render gradient-clipped text reliably)
-    const skinBg = {
-      'c-intro':'#9d4edd','c-totals':'#0077e6','c-top':'#ff5a4d','c-first':'#00b37e',
-      'c-streak':'#2a2466','c-teach':'#ff7a3d','c-person':'#3d1d8a','c-arcp':'#0a9396','c-summary':'#0c0d14'
-    };
-    let bg = '#0c0d14';
-    Object.keys(skinBg).forEach(k=>{ if(card.classList.contains(k)) bg = skinBg[k]; });
-    const hideEls = ov.querySelectorAll('.wr-tapzones,.wr-close,.wr-segments');
-    try {
-      const h2c = await loadHtml2Canvas();
-      hideEls.forEach(e=>e.style.visibility='hidden');
-      // html2canvas 1.4.1 cannot parse color-mix()/modern CSS and will hang silently.
-      // Race the capture against a timeout, and in the clone strip any stylesheet rules
-      // containing color-mix so the parser never chokes.
-      const capture = h2c(card, { backgroundColor: bg, scale: 2, useCORS: true, logging: false, allowTaint:true, onclone:(doc)=>{
-        // Neutralise gradient-clipped text so it renders as solid gold
-        doc.querySelectorAll('.wr-pname em, .wr-sum-title em').forEach(el=>{
-          el.style.background='none'; el.style.webkitBackgroundClip='border-box'; el.style.backgroundClip='border-box';
-          el.style.color='#ffd54f'; el.style.webkitTextFillColor='#ffd54f';
-        });
-        // Hide the share button itself in the capture so its label (e.g. "Rendering…") never bakes into the image
-        doc.querySelectorAll('.wr-share').forEach(el=>{ el.style.display='none'; });
-        // Settle entrance animations for capture: remove .is-in so elements sit in their visible resting state
-        doc.querySelectorAll('.wr-anim').forEach(el=>{ el.classList.remove('is-in'); el.style.animation='none'; el.style.opacity='1'; el.style.transform='none'; });
-        // Remove stylesheet rules that use color-mix() (unsupported by html2canvas)
-        try {
-          Array.from(doc.styleSheets).forEach(ss=>{
-            let rules; try { rules = ss.cssRules; } catch(e){ return; }
-            if(!rules) return;
-            for(let i=rules.length-1;i>=0;i--){
-              const t = rules[i].cssText || '';
-              if(t.indexOf('color-mix')>=0 || t.indexOf('oklch')>=0){ try{ ss.deleteRule(i); }catch(e){} }
-            }
-          });
-        } catch(e){}
-      }});
-      const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('Render timed out — your browser may not support this capture. Use a screenshot instead.')), 12000));
-      const canvas = await Promise.race([capture, timeout]);
-      hideEls.forEach(e=>e.style.visibility='');
-      const monthTag = (W._shareTag || 'wrapped');
-      if(shareBtn) shareBtn.textContent = origLabel;
-      canvas.toBlob(async (blob)=>{
-        if(!blob){ alert('Image generation returned empty — try a screenshot instead.'); return; }
-        const file = new File([blob], monthTag+'.png', { type:'image/png' });
-        if(navigator.canShare && navigator.canShare({ files:[file] })){
-          try { await navigator.share({ files:[file], title:'My Wrapped' }); return; }
-          catch(e){ if(e && e.name==='AbortError') return; /* fall through to download */ }
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href=url; a.download=monthTag+'.png';
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(()=>URL.revokeObjectURL(url), 3000);
-      }, 'image/png');
-    } catch(err){
-      hideEls.forEach(e=>e.style.visibility='');
-      if(shareBtn) shareBtn.textContent = origLabel;
-      console.error('[Wrapped share] capture failed:', err);
-      alert('Could not generate the image ('+(err&&err.message||'unknown error')+').\n\nYou can use your device screenshot instead.');
-    }
-  }
-
-  W.open = open;
-  W.close = close;
-  W.share = share;
-
-})(window.WrappedUI = window.WrappedUI || {});
-
-
-/* ════════ WRAPPED INTEGRATION (Outcome1 beta) ════════ */
-function wrappedArchiveHTML(){
-  const arch = (state.profile && state.profile.wrappedArchive) || {};
-  const tags = Object.keys(arch).sort().reverse();
-  if(!tags.length) return '';
-  const items = tags.slice(0,12).map(tag=>{
-    const a = arch[tag];
-    return `<button onclick="openArchivedWrapped('${tag}')" style="text-align:left;background:var(--panel-2,#1c1f29);border:1px solid var(--line,#2a2e3a);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--text);min-width:130px;flex:1">
-      <div style="font-weight:700;font-size:13px;letter-spacing:-.01em">${a.monthName} ${a.year} Wrapped</div>
-      <div style="font-family:var(--mono,monospace);font-size:10px;color:var(--dim);margin-top:4px">${a.personality||'Logged'}</div>
-    </button>`;
-  }).join('');
-  return `<div style="margin:28px 0 8px;padding-top:20px;border-top:1px solid var(--line,#2a2e3a)">
-    <div style="font-family:var(--mono,monospace);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:8px">↺ Past Wrapped</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${items}</div>
-  </div>`;
-}
-function wrappedButtonHTML(){
-  const lc = lastCompletedMonth();
-  const mName = ["January","February","March","April","May","June","July","August","September","October","November","December"][lc.month-1];
-  const s = WrappedEngine.gatherStats(wrappedAdapter(), lc.year, lc.month);
-  const has = s.totalEntries > 0;
-  return `<div onclick="${has?`openWrapped(${lc.year},${lc.month})`:''}" style="cursor:${has?'pointer':'default'};margin-bottom:18px;border-radius:14px;padding:18px 20px;background:linear-gradient(135deg,#7c5cff,#b94fff 55%,#ff4f9a);display:flex;align-items:center;justify-content:space-between;gap:14px;${has?'':'opacity:.55;'}">
-    <div>
-      <div style="font-family:var(--mono,monospace);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85);margin-bottom:5px;">✨ New</div>
-      <div style="font-weight:800;font-size:19px;letter-spacing:-.02em;color:#fff;">Your ${mName} Wrapped</div>
-      <div style="font-family:var(--mono,monospace);font-size:11px;color:rgba(255,255,255,.85);margin-top:3px;">${has?`${s.totalEntries} entries · tap to relive your month →`:'Log some entries this month to unlock'}</div>
-    </div>
-    <div style="font-size:30px;">${has?'→':'🔒'}</div>
-  </div>`;
-}
-function wrappedAdapter(){
-  // Beta app already stores state.logbook.{clinics,procedures,teaching,cpd,simulation,acute}
-  // Engine expects exactly this shape, so pass state through directly.
-  return state;
-}
-function openWrapped(year, month){
-  const now = new Date();
-  if(year===undefined){
-    // default to last completed month
-    const d = new Date(now.getFullYear(), now.getMonth()-1, 1);
-    year = d.getFullYear(); month = d.getMonth()+1;
-  }
-  const _nameParts = (state.profile && state.profile.name) ? state.profile.name.trim().split(/\s+/) : [];
-  const firstName = _nameParts[0] || '';
-  const lastName = _nameParts.length > 1 ? _nameParts[_nameParts.length - 1] : '';
-  const summary = buildMonthlySummary(year, month, wrappedAdapter(), { firstName, lastName });
-  const name = (state.profile && state.profile.name) ? state.profile.name.trim().split(/\s+/)[0] : '';
-  const specShort = (typeof specCfg==='function' ? specCfg().short : 'Renal');
-  archiveWrapped(year, month, summary);
-  WrappedUI.open(summary, { brand: specShort+' Wrapped', title: name });
-}
-function archiveWrapped(year, month, summary){
-  if(!state.profile) return;
-  if(summary.meta.totalEntries < 1) return; // don't archive empty months
-  state.profile.wrappedArchive = state.profile.wrappedArchive || {};
-  const tag = year+'-'+String(month).padStart(2,'0');
-  // store a lightweight snapshot: headline counts + personality, not the full card markup
-  state.profile.wrappedArchive[tag] = {
-    year, month,
-    monthName: summary.meta.monthName,
-    entries: summary.meta.totalEntries,
-    clinics: summary.stats.counts.clinics,
-    procedures: summary.stats.counts.procedures,
-    teaching: summary.stats.hours.teaching,
-    cpd: summary.stats.hours.cpd,
-    personality: (WrappedEngine.derivePersonality(summary.stats)||{}).name || '',
-    savedAt: Date.now()
-  };
-  saveState();
-}
-function openArchivedWrapped(tag){
-  const a = state.profile && state.profile.wrappedArchive && state.profile.wrappedArchive[tag];
-  if(!a) return;
-  // rebuild live from current data for that month (data may have grown since)
-  openWrapped(a.year, a.month);
-}
-function lastCompletedMonth(){
-  const now = new Date();
-  const d = new Date(now.getFullYear(), now.getMonth()-1, 1);
-  return { year:d.getFullYear(), month:d.getMonth()+1 };
-}
-function maybeAutoRevealWrapped(){
-  if(!state.profile) return;
-  if(typeof remoteReady!=='undefined' && !remoteReady) return;   // another device may already have shown it
-  const lc = lastCompletedMonth();
-  const tag = lc.year+'-'+lc.month;
-  const seen = (state.profile.wrappedSeen)||[];
-  // only auto-reveal if there's data that month and not seen before
-  if(seen.includes(tag)) return;
-  const s = WrappedEngine.gatherStats(wrappedAdapter(), lc.year, lc.month);
-  if(s.totalEntries < 3) return; // don't auto-pop a near-empty month
-  state.profile.wrappedSeen = seen.concat([tag]);
-  saveState();
-  setTimeout(()=>openWrapped(lc.year, lc.month), 800);
-}
+/* Wrapped (the monthly and yearly decks) lives in wallet.js. */
 
 
 // ─── ARCP PREPARATION TAB ───────────────────────────────────────────────
@@ -4295,7 +3695,7 @@ function openReportDoc(html){
   return f;
 }
 window.openReportDoc=openReportDoc;
-function render(){ if(!state.profile){ initOnboarding(); return; } syncYears(); if(currentTab==='gim' && isIMT()) currentTab='home'; syncLogbookTargets(); setTheme(); document.getElementById('app').classList.add('ready'); document.getElementById('gate').classList.remove('show'); renderHeader(); renderTabs(); const trialExpired = renderBetaTrial(); if(trialExpired){ updateReadiness(); return; } if(currentTab==='today') renderToday(); if(currentTab==='roadmap') renderRoadmap(); if(currentTab==='specialty') renderSpecialty(); if(currentTab==='gim') renderGIM(); if(currentTab==='logbook'){ renderLogbookV2(); try{ fbRefreshCounts(); }catch(e){} } if(currentTab==='logbook-form') renderLogbookFormWrap(); if(currentTab==='admin') renderAdmin(); if(currentTab==='overview') renderOverview(); if(currentTab==='arcp') renderArcp(); updateReadiness(); forceLiveStatus(); maybeAutoRevealWrapped(); }
+function render(){ if(!state.profile){ initOnboarding(); return; } syncYears(); if(currentTab==='gim' && isIMT()) currentTab='home'; syncLogbookTargets(); setTheme(); document.getElementById('app').classList.add('ready'); document.getElementById('gate').classList.remove('show'); renderHeader(); renderTabs(); const trialExpired = renderBetaTrial(); if(trialExpired){ updateReadiness(); return; } if(currentTab==='today') renderToday(); if(currentTab==='roadmap') renderRoadmap(); if(currentTab==='specialty') renderSpecialty(); if(currentTab==='gim') renderGIM(); if(currentTab==='logbook'){ renderLogbookV2(); try{ fbRefreshCounts(); }catch(e){} } if(currentTab==='logbook-form') renderLogbookFormWrap(); if(currentTab==='admin') renderAdmin(); if(currentTab==='overview') renderOverview(); if(currentTab==='arcp') renderArcp(); updateReadiness(); forceLiveStatus(); window.maybeAutoRevealWrapped&&maybeAutoRevealWrapped(); }
 
 function betaTrialInfo(){
   // Owner exemption: the developer account is never gated by the trial.
@@ -8305,7 +7705,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
         </div>
       </div>
       <div class="w-homegrid">
-        <div>${setupCardHTML()}${readyCardHTML()}<div class="w-stack">${stack}</div><div class="w-foot"><b>● ${safe(sync)}</b> · ${safe(sp.label)}${isIMT()?'':' + GIM'} · ${safe(state.profile?.deanery||'')}</div></div>
+        <div>${setupCardHTML()}${readyCardHTML()}${wrHomeCard()}<div class="w-stack">${stack}</div><div class="w-foot"><b>● ${safe(sync)}</b> · ${safe(sp.label)}${isIMT()?'':' + GIM'} · ${safe(state.profile?.deanery||'')}</div></div>
         <aside class="w-side">
           <div class="w-h2">Still to close <small>${yearLocked()?(outcome()?`${currentYear} · Outcome ${outcome()}`:`${currentYear} locked`):`${open.length} open in ${currentYear}`}</small></div>
           <div class="w-list">${openRows}</div>
@@ -8401,16 +7801,30 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       {label:`This year · ${safe(currentYear)}`, sub:`Only what you logged in ${safe(currentYear)}`, on:()=>run('year')},
       {label:'All years', sub:`Everything since ${safe(YEARS[0])}, with totals towards ${isIMT()?'the end of IMT':'CCT'}`, on:()=>run('all')} ]});
   };
-  // Every finished month that has logbook entries has a Wrapped. The list is worked out from the
-  // logbook itself, so it can't be lost or overwritten by another device's copy of the profile.
-  const WR_KINDS=['clinics','procedures','teaching','cpd','simulation'];   // what the monthly Wrapped counts
+  // ═══ WRAPPED ═══
+  // Each finished month, each signed-off year and the whole of training, told as a deck of cards in the app's colours.
+  // Every month with entries has one. The list comes from the logbook itself, so it can't be lost or overwritten by
+  // another device's copy of the profile. The decks are built further down, after the year numbers they share.
+  const WR_KINDS=['clinics','procedures','teaching','cpd','simulation'];   // what a month counts, plus finished MCRs
+  const WR_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const wrNow=()=>window.__wrNow?new Date(window.__wrNow):new Date();   // tests can move the clock
+  const wrKey=(y,m)=>`${y}-${String(m).padStart(2,'0')}`;
+  const wrMonthOf=v=>{ const m=/^(\d{4}-\d{2})/.exec(String(v||'')); return m?m[1]:''; };
+  const wrPl=(n,a,b)=>`${n} ${n===1?a:(b||a+'s')}`;
+  window.lastCompletedMonth=function(){ const n=wrNow(), d=new Date(n.getFullYear(), n.getMonth()-1, 1); return {year:d.getFullYear(), month:d.getMonth()+1}; };
+  function wrCounts(){
+    const c={};
+    WR_KINDS.forEach(k=>entries(k).forEach(e=>{ const m=wrMonthOf(e.date); if(m) c[m]=(c[m]||0)+1; }));
+    entries('mcrs').forEach(e=>{ if(e.status==='Requested') return; const m=wrMonthOf(e.date); if(m) c[m]=(c[m]||0)+1; });
+    return c;
+  }
+  const wrCount=key=>wrCounts()[key]||0;
   function wrappedMonths(){
-    const now=new Date(), cur=now.getFullYear()*100+now.getMonth()+1, count={};
-    WR_KINDS.forEach(k=>entries(k).forEach(e=>{ const m=/^(\d{4})-(\d{2})/.exec(String(e.date||'')); if(!m) return; const key=(+m[1])*100+(+m[2]); if(key<cur) count[key]=(count[key]||0)+1; }));
-    return Object.keys(count).map(Number).sort((a,b)=>b-a).map(k=>{
-      const y=Math.floor(k/100), mo=k%100; let persona='';
-      try{ persona=(WrappedEngine.derivePersonality(WrappedEngine.gatherStats(state,y,mo))||{}).name||''; }catch(e){}
-      return { y, m:mo, n:count[k], label:new Date(y,mo-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'}), persona };
+    const lc=lastCompletedMonth(), cur=wrKey(lc.year,lc.month), counts=wrCounts();
+    return Object.keys(counts).filter(k=>k<=cur).sort().reverse().map(k=>{
+      const [y,mo]=k.split('-').map(Number); let persona='';
+      try{ persona=wrMonthPersona(y,mo).name; }catch(e){}
+      return { y, m:mo, n:counts[k], label:`${WR_MONTHS[mo-1]} ${y}`, persona };
     });
   }
   // Past Wrapped: signed-off years plus every earlier month, folded away until you open it.
@@ -8422,12 +7836,13 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     box.classList.toggle('open', wrPastOpen); btn.setAttribute('aria-expanded', String(wrPastOpen));
     const list=box.querySelector('.w-wrchips'); if(list) list.hidden=!wrPastOpen;
   };
+  const wrWholeName=()=>isIMT()?'IMT':'Training';
   window.wrappedArchiveHTML = function(){
     const lc=lastCompletedMonth();
     const months=wrappedMonths().filter(w=>!(w.y===lc.year && w.m===lc.month));
     const years=YEARS.filter(y=>{ const o=outcome(y); return OC_META[o] && !['3','4','5'].includes(o); }).reverse();
     const chips=[];
-    if(years.some(y=>outcome(y)==='6')) chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('all')"><b>${I('spark',16)}Training Wrapped</b><span>${YEARS[0]} to ${YEARS[YEARS.length-1]}</span></button>`);
+    if(years.some(y=>outcome(y)==='6')) chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('all')"><b>${I('spark',16)}${wrWholeName()} Wrapped</b><span>${YEARS[0]} to ${YEARS[YEARS.length-1]}</span></button>`);
     years.forEach(y=>chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('${y}')"><b>${I('spark',16)}${y} Wrapped</b><span>Whole year · Outcome ${outcome(y)}</span></button>`));
     const cols=['var(--c-spec)','var(--c-gim)','var(--c-cpd)','var(--c-log)','var(--c-quick)'];
     months.forEach((w,i)=>chips.push(`<button class="w-wrchip" style="--c:${cols[i%cols.length]}" onclick="openWrapped(${w.y},${w.m})"><b>${w.label}</b><span>${w.n} entr${w.n===1?'y':'ies'}${w.persona?' · '+safe(w.persona):''}</span></button>`));
@@ -8435,14 +7850,23 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const bits=[years.length?`${years.length+(years.some(y=>outcome(y)==='6')?1:0)} year${years.length>1?'s':''}`:'', months.length?`${months.length} month${months.length===1?'':'s'}`:''].filter(Boolean).join(' · ');
     return `<div class="w-wrpast ${wrPastOpen?'open':''}"><button class="w-wrpast-h" aria-expanded="${wrPastOpen}" onclick="wToggleWrPast(this)">${I('reset',16)}<span>Past Wrapped</span><small>${bits}</small>${I('chev',20)}</button><div class="w-wrchips" ${wrPastOpen?'':'hidden'}>${chips.join('')}</div></div>`;
   };
-  // ✦ on Home: last month's Wrapped, as before
-  window.wWrapped = function(){
-    try{
-      const lc=lastCompletedMonth(), s=WrappedEngine.gatherStats(state, lc.year, lc.month);
-      if(!s.totalEntries){ alert('Last month has no logbook entries yet. Earlier months are in Logbook › Insights › Past Wrapped.'); return; }
-      openWrapped(lc.year, lc.month);
-    }catch(e){ console.error('[Outcome1] Wrapped failed', e); }
+  // ✦ on Home: last month's Wrapped, or a card saying there's nothing in it yet
+  window.wWrapped = function(){ const lc=lastCompletedMonth(); openWrapped(lc.year, lc.month); };
+  window.openWrapped = function(y, m){
+    if(y===undefined){ const lc=lastCompletedMonth(); y=lc.year; m=lc.month; }
+    try{ WrappedUI.open(wrCount(wrKey(y,m)) ? buildMonthDeck(y,m) : wrEmptyDeck(y,m)); }
+    catch(e){ console.error('[Outcome1] Wrapped failed', e); try{ wToast('Could not open Wrapped'); }catch(x){} }
   };
+  // The first time the app opens in a new month, last month's Wrapped opens by itself (once, and only for a busy month)
+  window.maybeAutoRevealWrapped = function(){
+    if(!state.profile) return;
+    if(typeof remoteReady!=='undefined' && !remoteReady) return;   // last month's pops up on the first device only: wait for the cloud copy
+    const lc=lastCompletedMonth(), tag=lc.year+'-'+lc.month, seen=state.profile.wrappedSeen||[];
+    if(seen.includes(tag) || wrCount(wrKey(lc.year,lc.month))<3) return;
+    state.profile.wrappedSeen=seen.concat([tag]); saveState();
+    setTimeout(()=>{ if(!document.querySelector('#wrapped-overlay,.w-ask,#w-cele,#w-welcome')) openWrapped(lc.year, lc.month); }, 800);
+  };
+  window.wrappedButtonHTML = () => '';   // the old Training Activity screen's banner; Home and Insights have their own now
 
   // ── ARCP OUTCOME: celebration, outcome card, next-year card, year Wrapped ──
   const OC_META = {
@@ -8506,78 +7930,499 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       procs:procs.length, procRank:rankList(procs.map(pName)), dops:procs.filter(e=>e.dops==='Yes').length, firsts,
       teachN:teach.length, teachH:hrs(teach), feedback:sumN(teach,e=>e.feedbackCount),
       cpdN:cpd.length, cpdH:hrs(cpd), cpdRank:rankList(cpd.map(e=>e.title||'')),
-      simH:hrs(sim), acuteN:acute.length, acutePts:sumN(acute,r=>r.est), takes:sumN(acute,r=>r.takes),
+      simH:hrs(sim), simN:sim.length, acuteN:acute.length, acutePts:sumN(acute,r=>r.est), takes:sumN(acute,r=>r.takes), takesAll:Math.round(sumN(acute,r=>r.take*Number(r.takes||0))),
       total:all.length+acute.length, busiest, streak:streakOf(all.map(e=>e.date)), hospitals, first:dates[0]||'', last:dates[dates.length-1]||'' };
   }
   function reqSummary(y){
     return withYear(y, ()=>{ try{ return { spec:calcReqsWithExtra(specReqs(),specDopsStats()), gim:calcReqsWithExtra(visibleGimReqs(),gimDopsStats()) }; }catch(e){ return null; } });
   }
 
+  // ── Wrapped: what happened when ──
+  // A month can say what you ticked off, which trophies you earned and which procedures moved up a level. Requirement
+  // and Road ticks are dated as they happen (state.wrMet; dots in keys become ~ for Firebase), and so are trophy grades
+  // (state.badges.at, noted with the trophy check). On the first run, what's already met takes the date it last
+  // changed, if the app knows it, or no date at all, so it never lands in this month by mistake.
+  const wrMk=k=>String(k).replace(/\./g,'~');
+  const wrIso=t=>{ const d=new Date(t); return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  function wrStamp(){
+    if(!state.profile || yearLocked()) return;
+    const today=wrIso(wrNow());
+    try{ if(impYearFor(today)!==currentYear) return; }catch(e){ return; }   // only the year you're in now
+    const seed=!state.wrMet, M=state.wrMet=state.wrMet||{}, ts=state.reqTs||{};
+    let dirty=seed;
+    const note=(k,on,l,extra)=>{
+      const id=wrMk(k);
+      if(on && !M[id]){ M[id]={d:seed?(ts[k]?wrIso(ts[k]):''):today, l:String(l||''), ...extra}; dirty=true; }
+      else if(!on && M[id]){ delete M[id]; dirty=true; }   // unticked: ticking it again dates it again
+    };
+    [[specReqs(),'s'],[visibleGimReqs(),'g']].forEach(([reqs,g])=>Object.entries(reqs||{}).forEach(([id,r])=>{
+      try{ const st=reqStatus(id,r); if(st==='na') return; note(keyForReq(id,r), st==='met', r.label, {g}); }catch(e){}
+    }));
+    const ry=roadYear(); if(ry) try{ roadItems(ry).forEach(it=>note(`road.${ry}.${it.k}`, !!it.on, it.t, {g:'r', y:ry, k:it.k})); }catch(e){}
+    if(dirty) saveState();
+  }
+  function wrTrophies(pred){
+    if(!bdOn()) return [];
+    const at=state.badges?.at||{}; let list=[]; try{ list=badgeList(); }catch(e){ return []; }
+    return list.map((b,i)=>({b,i,c:at[b.id]})).filter(x=>x.c && x.c.d && pred(x.c.d) && bdLvl(x.b)>=1).sort((a,b)=>b.c.L-a.c.L);
+  }
+  // IMT procedures that reached this year's level in a month: the first DOPS, the skills lab tick, or the first entry
+  const LV_SHORT={s:'Skills lab', d:'Signed off by DOPS', m:'Maintained', c2:'CPR team', c3:'Leading the CPR team'};
+  function wrLevelUps(key){
+    const lv=specCfg().procLv; if(!lv) return [];
+    const y=impYearFor(key+'-15'), yi=YEARS.indexOf(y), prev=yi>0?YEARS[yi-1]:null, ts=state.reqTs||{};
+    const first=arr=>arr.map(e=>String(e.date||'').slice(0,10)).filter(Boolean).sort()[0]||'';
+    const tick=k=>state.req?.[k]===true && ts[k] ? wrIso(ts[k]) : '';
+    return Object.keys(lv).map(p=>{
+      const L=procLevel(p,y); if(!L) return null;
+      let st; try{ st=procStatus(p,y); }catch(e){ return null; } if(!st.met) return null;
+      const all=entries('procedures').filter(e=>e.scope!=='gim' && procSame(e.type,p)), yr=all.filter(e=>(e.year||'')===y);
+      const when = L==='d'||L==='m' ? first(all.filter(e=>e.dops==='Yes'))
+        : L==='c2' ? (tick('road.IMY2.cpr')||first(yr)) : L==='c3' ? tick('road.IMY3.cpr')
+        : [tick(`${y}.skills.${procSlug(p)}`), first(yr), first(all.filter(e=>e.dops==='Yes'))].filter(Boolean).sort()[0]||'';
+      if(wrMonthOf(when)!==key) return null;
+      const from=prev?procLevel(p,prev):'';
+      return { p, to:LV_SHORT[L]||PROC_LV_TXT[L], from: from && from!==L ? (LV_SHORT[from]||PROC_LV_TXT[from]) : '' };
+    }).filter(Boolean);
+  }
+
+  // ── Wrapped: who you were ──
+  const WR_PEOPLE={
+    builder:   {name:'The Quiet Builder',    d:'A lighter %P on paper, but every entry counts.', t:['Consistent','Deliberate','Building']},
+    allrounder:{name:'The All-Rounder',      d:'No one thing led. Clinics, procedures and learning, all in balance.', t:['Balanced','Versatile','Well-rounded']},
+    procedures:{name:'The Proceduralist',    d:'Procedures made up the biggest part of your %P. Gloved up more than anywhere else.', t:['Hands-on','Steady hands','DOPS-ready']},
+    teaching:  {name:'The Educator',         d:'Teaching led your %P. You spent your time passing it on.', t:['Generous','Clear','Sought-after']},
+    cpd:       {name:'The Student',          d:'Courses, conferences and CPD led your %P.', t:['Curious','Invested','Sharpening']},
+    clinics:   {name:'The Clinic Workhorse', d:'Clinic after clinic. You kept the lists moving.', t:['Steady','High-volume','Reliable']},
+    takes:     {name:'The Front Door',       d:'The acute take was the biggest part of your %P. The first face most patients saw.', t:['On the take','Unflappable','Night shift ready']}
+  };
+  function wrMix(s, takes){
+    return [{k:'takes',l:'Takes',n:takes||0,c:'#1E1E1E'},{k:'clinics',l:'Clinics',n:s.clinics,c:'#C8BFF1'},{k:'cpd',l:'CPD',n:s.cpdN,c:'#A3EEF2'},
+      {k:'procedures',l:'Procedures',n:s.procs,c:'#EE9F98'},{k:'teaching',l:'Teaching',n:s.teachN,c:'#F4B683'},{k:'sim',l:'Simulation',n:s.simN||0,c:'#A9C6F2'}].filter(x=>x.n>0);
+  }
+  function wrPersona(mix, per){
+    const tot=mix.reduce((a,x)=>a+x.n,0); let id='builder';
+    if(tot>=4){ const top=[...mix].sort((a,b)=>b.n-a.n), a=top[0], b=top[1]||{n:0}; id=(a.n/tot<.4 && a.n-b.n<=1) ? 'allrounder' : (a.k==='sim'?'cpd':a.k); }
+    const P=WR_PEOPLE[id]||WR_PEOPLE.builder;
+    return { ...P, id, d:P.d.replace('%P', per||'month') };
+  }
+  // the take: placements are date ranges, so a month gets its share of each one
+  function wrTakes(y,m){
+    const m0=new Date(y,m-1,1), m1=new Date(y,m,0), dim=m1.getDate(); let tk=0, pt=0;
+    firthRows().forEach(r=>{
+      if(!r.start) return; const a=new Date(r.start+'T00:00:00'), b=r.end?new Date(r.end+'T00:00:00'):a;
+      const lo=a>m0?a:m0, hi=b<m1?b:m1; if(isNaN(lo)||isNaN(hi)||hi<lo) return;
+      const t=Number(r.takes||0)*(Number(r.wte)||1)*(Math.round((hi-lo)/DAY)+1)/dim; tk+=t; pt+=t*Number(r.pts||0);
+    });
+    return [tk, pt];
+  }
+  function wrMonthData(y,m){
+    const key=wrKey(y,m), inM=e=>wrMonthOf(e.date)===key, pk=m===1?wrKey(y-1,12):wrKey(y,m-1);
+    const s=periodStats(inM), ps=periodStats(e=>wrMonthOf(e.date)===pk), [tk,pt]=wrTakes(y,m);
+    const teach=entries('teaching').filter(inM).sort((a,b)=>(Number(b.feedbackCount)||0)-(Number(a.feedbackCount)||0));
+    const met=Object.values(state.wrMet||{}).filter(v=>v && wrMonthOf(v.d)===key);
+    return { key, y, m, s, ps, takes:Math.round(tk), pts:Math.round(pt), teach, fb:teach.filter(e=>Number(e.feedbackCount)>0),
+      mcrs:entries('mcrs').filter(e=>e.status!=='Requested' && inM(e)),
+      passes:MRCP_PARTS.flatMap(([p,n])=>mrcpSits(p).filter(x=>x.result==='Pass' && wrMonthOf(x.date)===key).map(x=>({p,n}))),
+      ticks:met.filter(v=>v.g!=='r'), road:met.filter(v=>v.g==='r'), trophies:wrTrophies(d=>wrMonthOf(d)===key), n:wrCount(key) };
+  }
+  function wrMonthPersona(y,m){ const key=wrKey(y,m); return wrPersona(wrMix(periodStats(e=>wrMonthOf(e.date)===key), Math.round(wrTakes(y,m)[0]))); }
+
+  // ── Wrapped: the cards ──
+  // A card is plain data: a colour (k), a type and the blocks it shows, in a fixed order (see wrCardHTML)
+  const WR_HEX={intro:'#1E1E1E', lime:'#D3F69C', salmon:'#EE9F98', cyan:'#A3EEF2', lilac:'#C8BFF1', orange:'#F4B683', road:'#A9C6F2', paper:'#F4F3EE', share:'#1E1E1E'};
+  const WR_SEQ=['salmon','lilac','cyan','orange','lime','road'];
+  function wrNoRepeats(cards){   // two cards in a row never share a colour
+    for(let i=1;i<cards.length;i++){ const c=cards[i], p=cards[i-1], n=cards[i+1]; if(!WR_SEQ.includes(c.k) || c.k!==p.k) continue;
+      c.k=WR_SEQ.find(x=>x!==p.k && (!n || x!==n.k)); }
+    return cards;
+  }
+  const wrMon=iso=>{ const m=/^(\d{4})-(\d{2})/.exec(String(iso||'')); return m?`${WR_MONTHS[+m[2]-1].slice(0,3)} ${m[1]}`:''; };
+  const wrSpecLab=y=>isIMT()?y:`${y} ${specCfg().short}`;
+  function wrWho(){
+    const fn=firstName(), ln=lastName();
+    return ln ? `Dr ${fn?fn[0]+'. ':''}${ln}` : (fn?`Dr ${fn}`:'');
+  }
+  function wrShareTiles(list){
+    const ks=['salmon','lilac','cyan','orange'];
+    return list.filter(t=>t.v && t.v!=='0' && t.v!=='0h').slice(0,4).map((t,i)=>({...t, v:String(t.v), k:ks[i]}));
+  }
+  // cards both decks use
+  function wrTrophyCard(list, per){
+    const t=list[0], b=t.b, nx=bdNext(b), gr=bdGrade(b), more=list.slice(1).map(x=>x.b.name);
+    const nextGr=nx?GRADE[b.grades[bdLvl(b)]]:'';
+    return { type:'trophy', k:'orange', title:list.length>1?'New trophies':'New trophy', stamp:bdStamp(b,t.i,true), name:b.name,
+      desc:b.d+'.', text:more.length?`Also this ${per}: ${more.slice(0,3).join(', ')}${more.length>3?` and ${more.length-3} more`:''}.`:'',
+      pill:nx&&nextGr?{t:`${nextGr} at ${bdNum(nx)} ${b.unit}`}:(b.tiers.length>1&&gr==='g'?{t:'Top grade'}:null) };
+  }
+  function wrFirstText(firsts){
+    const signed=n=>entries('procedures').some(e=>e.dops==='Yes' && (normProcName(e.type)||e.type)===n), todo=firsts.filter(n=>!signed(n));
+    const lead=firsts.length>1 ? `Plus ${wrPl(firsts.length-1,'other new procedure')}.` : 'New territory on the curriculum.';
+    const nudge=!todo.length ? '' : todo.length>1 ? 'Chase the DOPS sign-offs.' : todo[0]===firsts[0] ? 'Chase a DOPS sign-off for it.' : `Chase a DOPS sign-off for the ${todo[0].toLowerCase()}.`;
+    return nudge ? `${lead} ${nudge}` : lead;
+  }
+  function wrPersonCard(mix, per, title){
+    const P=wrPersona(mix, per);
+    return { type:'person', k:'lime', title, head:P.name+'.', mix, mixLab:`Where your ${per} went`, text:P.d, traits:P.t, persona:P.name };
+  }
+  function buildMonthDeck(y,m){
+    const D=wrMonthData(y,m), s=D.s, mn=WR_MONTHS[m-1], pn=WR_MONTHS[(m+10)%12], yM=impYearFor(D.key+'-15'), imt=isIMT();
+    const lc=lastCompletedMonth(), isLast=D.key===wrKey(lc.year,lc.month);
+    const cards=[{ type:'intro', k:'intro', head:`${mn},\nwrapped.`, sub:'A look back at everything you logged.\nTap to start.' }];
+    // the month in numbers: only what you did, never a row of zeros
+    const more=(a,b)=>a>b?`${a-b} more than ${pn}`:'';
+    const rows=[];
+    if(s.clinics) rows.push({l:'Clinics', s:more(s.clinics,D.ps.clinics)||(s.clinicPts?`${s.clinicPts} patients`:''), v:s.clinics});
+    if(s.procs) rows.push({l:'Procedures', s:s.dops?`${s.dops} signed by DOPS`:more(s.procs,D.ps.procs), v:s.procs});
+    if(D.mcrs.length) rows.push({l:'MCRs', s:'Consultant reports', v:D.mcrs.length});
+    if(D.takes) rows.push({l:'Acute takes', s:D.pts?`About ${D.pts} patients`:'', v:D.takes});
+    if(s.cpdN) rows.push({l:'CPD and learning', s:wrPl(s.cpdN,'session'), v:r1(s.cpdH)+'h'});
+    if(s.teachN) rows.push({l:'Teaching', s:D.teach[0]?.topic||wrPl(s.teachN,'session'), v:s.teachH?r1(s.teachH)+'h':s.teachN});
+    if(s.simH) rows.push({l:'Simulation', s:'', v:r1(s.simH)+'h'});
+    if(rows.length) cards.push({ type:'rows', k:'salmon', title:'Your month in numbers', rows:rows.slice(0,6), foot:`${wrPl(D.n,'entry','entries')} in ${mn}.` });
+    if(s.firsts.length) cards.push({ type:'big', k:'lime', title:'A first', head:`Your first ${s.firsts[0].toLowerCase()}.`, long:s.firsts[0].length>18,
+      text:wrFirstText(s.firsts) });
+    if(s.procRank.length && s.procRank[0].count>=2){ const top=s.procRank[0], every=Math.max(1,Math.round(new Date(y,m,0).getDate()/top.count));
+      cards.push({ type:'big', k:'salmon', title:s.procRank.length>1?'Your most-logged procedures':'Your most-logged procedure', ranks:s.procRank.slice(0,4),
+        text:top.count>=4?`That’s a procedure every ${wrPl(every,'day')}. Safe hands.`:'Your hands-on highlight this month.' }); }
+    if(D.ticks.length){
+      const rq=reqSummary(yM), bars=[];
+      if(rq?.spec.total) bars.push({l:specCfg().short, v:`${rq.spec.met} of ${rq.spec.total}`, p:rq.spec.pct});
+      if(rq && !imt && rq.gim.total) bars.push({l:'GIM', v:`${rq.gim.met} of ${rq.gim.total}`, p:rq.gim.pct});
+      const pi=panelInfo(), lab=v=>v.g==='g' && !/^gim\b/i.test(v.l) ? `GIM ${v.l}` : v.l;
+      const list=D.ticks.slice(0, D.ticks.length>4?3:4).map(lab); if(D.ticks.length>4) list.push(`And ${D.ticks.length-3} more`);
+      cards.push({ type:'big', k:'lilac', title:'Curriculum check', n:D.ticks.length, side:true,
+        unit:`${D.ticks.length===1?'requirement':'requirements'} ticked off in ${mn}`, list, bars,
+        pill:isLast && yM===currentYear && !yearLocked() && pi.days>=0 ? {icon:'cal', t:pi.days===0?'ARCP today':`ARCP in ${wrPl(pi.days,'day')}`} : null });
+    }
+    if(D.passes.length){
+      const parts=MRCP_PARTS.map(([p,n])=>{ const ok=mrcpSits(p).filter(x=>x.result==='Pass').map(x=>String(x.date||'')).sort()[0]; return {n, on:ok!==undefined, d:ok?wrMon(ok):'', hi:D.passes.some(x=>x.p===p)}; });
+      const got=parts.filter(x=>x.on).length, names=D.passes.map(x=>x.n==='Part 2 written'?'Part 2':x.n);
+      cards.push({ type:'big', k:'lime', title:'MRCP(UK)', head:`You passed ${names.join(' and ')}.`, sub:got===3?'That’s the full diploma.':`${got} of 3 parts done.`, table:parts,
+        pill:imt && bdOn() ? {icon:'grad', t:`Flying Colours: ${['','bronze','silver','gold'][got]}`} : null });
+    }
+    if(imt && D.mcrs.length){
+      const tgt=withYear(yM, ()=>specReqs().imt_mcrs?.target)||4, mine=entries('mcrs').filter(e=>e.status!=='Requested' && (e.year||impYearFor(String(e.date||'').slice(0,10)||isoToday()))===yM);
+      const bars=[{l:`${yM} MCRs`, v:`${mine.length} of ${tgt}`, p:Math.min(100,Math.round(mine.length/tgt*100))}];
+      if(['IMY2','IMY3'].includes(yM) && !imtGroup2()){ const tk=mine.filter(e=>e.take==='Yes').length; bars.push({l:'From the acute take', v:`${tk} of 3`, p:Math.min(100,Math.round(tk/3*100))}); }
+      const m0=D.key+'-01', m1=D.key+'-31';
+      const post=entries('rotations').filter(r=>r.start && r.start<=m1 && (!r.end || r.end>=m0)).sort((a,b)=>String(b.start).localeCompare(String(a.start)))[0];
+      const left=post?.end ? Math.round((new Date(post.end+'T00:00:00')-today0())/(DAY*30.4)) : 0;
+      const span=post?[wrMon(post.start), post.end?wrMon(post.end):''].filter(Boolean).join(' to ')+(left>0?`, ${wrPl(left,'month')} left`:''):'';
+      const crit=D.mcrs.some(x=>rotCritical(mcrPost(x))), geri=D.mcrs.some(x=>rotGeri(mcrPost(x)));
+      cards.push({ type:'big', k:'orange', title:'MCRs and rotation', n:D.mcrs.length, side:true,
+        unit:`${D.mcrs.length===1?'consultant report':'consultant reports'} in ${mn}`, bars,
+        tile:post?{k:'Your post', t:post.post||'Rotation', s:span}:null,
+        pill:crit?{icon:'check', t:'Critical care MCR done'}:geri?{icon:'check', t:'Geriatrics MCR done'}:null });
+    }
+    if(imt && D.road.length){
+      const ry=D.road[0].y, items=roadItems(ry), fresh=new Set(D.road.map(v=>v.k)), done=items.filter(i=>i.on).length;
+      const segs=[...items.filter(i=>i.on && !fresh.has(i.k)).map(()=>'on'), ...items.filter(i=>i.on && fresh.has(i.k)).map(()=>'new'), ...items.filter(i=>!i.on).map(()=>'')];
+      cards.push({ type:'big', k:'road', title:roadName(ry), n:`${done} of ${items.length}`, unit:`of the ${ry} list done`, segs,
+        lh:'New this month', list:D.road.map(v=>v.l), fresh:true, todoH:items.some(i=>!i.on)?'Still to do':'', todo:items.filter(i=>!i.on).slice(0,3).map(i=>i.t) });
+    }
+    if(imt){ const ups=wrLevelUps(D.key);
+      if(ups.length){ const all=Object.keys(specCfg().procLv||{}).every(p=>{ try{ const st=procStatus(p,yM); return !st.lv || st.met; }catch(e){ return true; } });
+        cards.push({ type:'big', k:'cyan', title:'Procedures', head:`${ups.length===1?'1 moved':ups.length+' moved'} up a level.`, levels:ups.slice(0,3), text:all?`Every procedure is at its ${yM} level.`:'' }); } }
+    if(D.fb.length){
+      const tot=D.fb.reduce((a,e)=>a+(Number(e.feedbackCount)||0),0), e=D.fb[0], d=String(e.date||'');
+      const day=/^\d{4}-\d{2}-\d{2}/.test(d)?new Date(d.slice(0,10)+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'';
+      cards.push({ type:'big', k:'cyan', title:'Teaching feedback', n:tot, unit:tot===1?'person gave feedback on your teaching':'people gave feedback on your teaching',
+        tile:{qr:true, t:e.topic||e.type||'Teaching', s:[e.type&&e.topic?e.type:'', e.audience?`for ${e.audience}`:'', day].filter(Boolean).join(' · ')},
+        text:D.fb.length>1?`Across ${wrPl(D.fb.length,'session')}.`:'', pill:{ink:true, icon:'file', t:'Open the feedback summary', on:`WrappedUI.close();openFeedback(${JSON.stringify(String(e.id))})`} });
+    }
+    if(D.trophies.length) cards.push(wrTrophyCard(D.trophies,'month'));
+    if(s.streak.len>=3) cards.push({ type:'big', k:'road', title:'Your longest streak', n:s.streak.len, side:true, unit:'days in a row with an entry',
+      text:`${fmtD(new Date(s.streak.start))} to ${fmtD(new Date(s.streak.end))}.` });
+    const mix=wrMix(s, D.takes), pc=wrPersonCard(mix,'month','This month you were');
+    cards.push(pc);
+    cards.push({ type:'share', k:'share', share:{ label:`${mn} ${y}`, title:'My month in training', who:wrSpecLab(yM), whoName:wrWho()?`${wrWho()} · ${wrSpecLab(yM)}`:'',
+      tiles:wrShareTiles([{v:D.takes,l:'takes'},{v:s.clinics,l:'clinics'},{v:s.cpdH?r1(s.cpdH)+'h':0,l:'CPD'},{v:s.procs,l:'procedures'},{v:s.feedback,l:'feedback responses'},{v:s.teachH?r1(s.teachH)+'h':0,l:'teaching'},{v:D.mcrs.length,l:'MCRs'},{v:s.simH?r1(s.simH)+'h':0,l:'simulation'}]),
+      pLab:'This month I was', persona:pc.persona, file:`outcome1-wrapped-${D.key}` } });
+    return { label:`${mn} ${y}`, cards:wrNoRepeats(cards) };
+  }
+  function wrEmptyDeck(y,m){
+    const mn=WR_MONTHS[m-1], key=wrKey(y,m), nx=WR_MONTHS[m%12];
+    const prev=wrappedMonths().find(w=>wrKey(w.y,w.m)<key);
+    const lab=prev?(prev.y===y?WR_MONTHS[prev.m-1]:`${WR_MONTHS[prev.m-1]} ${prev.y}`):'';
+    return { label:`${mn} ${y}`, cards:[{ type:'empty', k:'paper', head:`Nothing logged in ${mn}.`, text:`Log as you go and ${nx}’s Wrapped fills itself.`,
+      acts:[{t:'Log something', primary:true, on:"WrappedUI.close();openLogbookForm('clinics')"}].concat(prev?[{t:`See ${lab}`, on:`openWrapped(${prev.y},${prev.m})`}]:[]) }] };
+  }
+
   // ── Wrapped for a whole training year (y) or the whole of training ('all') ──
   function buildYearDeck(y){
-    const whole=y==='all', lastY=YEARS[YEARS.length-1];
-    const oc=whole?outcome(lastY):outcome(y);
+    const whole=y==='all', lastY=YEARS[YEARS.length-1], yy=whole?lastY:y, oc=outcome(yy), imt=isIMT();
     const s=periodStats(whole?(()=>true):(e=>inYearOf(e,y)));
-    const label=whole?`${YEARS[0]}–${lastY}`:y;
-    const panel=new Date(state.arcpDates?.[whole?lastY:y]||ARCP_DEFAULTS[whole?lastY:y]);
-    const span=whole?(s.first&&s.last&&s.first.slice(0,4)!==s.last.slice(0,4)?`${s.first.slice(0,4)}–${s.last.slice(0,4)}`:(s.first||'').slice(0,4))
+    const label=whole?`${YEARS[0]}–${lastY}`:y, head=whole&&imt?'IMT':label, per=whole?'training':'year';
+    const panel=new Date(state.arcpDates?.[yy]||ARCP_DEFAULTS[yy]);
+    const span=whole?(s.first&&s.last&&s.first.slice(0,4)!==s.last.slice(0,4)?`${s.first.slice(0,4)}–${s.last.slice(2,4)}`:(s.first||'').slice(0,4))
                     :(isNaN(panel)?'':`${panel.getFullYear()-1}–${String(panel.getFullYear()).slice(2)}`);
-    const plural=(n,a,b)=>`${n} ${n===1?a:(b||a+'s')}`;
-    const cards=[];
-    cards.push({ skin:'c-o1-intro', kicker:whole?'Your training, start to finish':'Your year in training',
-      headline:`${label},\nwrapped.`, sub:`${plural(s.total,'entry','entries')} logged${span?` · ${span}`:''}. Tap through →` });
-    if(OC_META[oc] && !['3','4','5'].includes(oc)) cards.push({ skin:'c-o1-oc'+oc, kicker:'The verdict', headline:`Outcome ${oc}.`,
-      sub:`${ocShort(oc)}. Signed off ${fmtD(signedOff(whole?lastY:y),{day:'numeric',month:'long',year:'numeric'})}.` });
-    const rows=[{lab:'Clinics',val:s.clinics},{lab:'Procedures',val:s.procs},{lab:'Teaching delivered',val:r1(s.teachH)+'h'},{lab:'CPD & learning',val:r1(s.cpdH)+'h'}];
-    if(s.simH>0) rows.push({lab:'Simulation',val:r1(s.simH)+'h'});
-    if(s.acutePts>0) rows.push({lab:'Acute take patients',val:s.acutePts.toLocaleString('en-GB')});
-    cards.push({ skin:'c-totals', kicker:'The headline numbers', type:'rows', rows:rows.map(r=>({...r,noDelta:true})),
-      sub:whole?`Across ${YEARS.length} years of training.`:`Everything you logged in ${y}.` });
+    const inPer=d=>{ const iso=String(d||'').slice(0,10); return !!iso && (whole || impYearFor(iso)===y); };
+    const cards=[{ type:'intro', k:'intro', head:`${head},\nwrapped.`, sub:'A look back at everything you logged.\nTap to start.' }];
+    if(OC_META[oc] && !['3','4','5'].includes(oc)){
+      const next=whole?(imt?'ST3':'Consultant'):nextYearOf(y);
+      cards.push({ type:'big', k:oc==='2'?'orange':oc==='8'?'lilac':'lime', title:'The verdict', head:`Outcome ${oc}.`, huge:true,
+        sub:`${imt&&oc==='6'?'IMT complete':ocShort(oc)}. Signed off ${fmtD(signedOff(yy),{day:'numeric',month:'long',year:'numeric'})}.`,
+        tile:next?{dark:true, k:'Next stop', t:next, s:whole?`${wrPl(s.total,'entry','entries')} across ${imt?'IMT':'training'}.`:''}:null });
+    }
+    const mcrs=imt?entries('mcrs').filter(e=>e.status!=='Requested' && (whole || (e.year||impYearFor(String(e.date||'').slice(0,10)||isoToday()))===y)):[];
+    const rows=[];
+    if(s.clinics) rows.push({l:'Clinics', s:s.clinicPts?`${s.clinicPts.toLocaleString('en-GB')} patients`:'', v:s.clinics});
+    if(s.procs) rows.push({l:'Procedures', s:s.dops?`${s.dops} signed by DOPS`:'', v:s.procs});
+    if(s.acutePts) rows.push({l:'Acute take', s:'Patients, Firth estimate', v:s.acutePts.toLocaleString('en-GB')});
+    if(s.cpdN) rows.push({l:'CPD and learning', s:wrPl(s.cpdN,'session'), v:r1(s.cpdH)+'h'});
+    if(s.teachN) rows.push({l:'Teaching', s:s.feedback?`${s.feedback} feedback responses`:wrPl(s.teachN,'session'), v:s.teachH?r1(s.teachH)+'h':s.teachN});
+    if(s.simH) rows.push({l:'Simulation', s:'', v:r1(s.simH)+'h'});
+    if(mcrs.length) rows.push({l:'MCRs', s:'', v:mcrs.length});
+    if(rows.length) cards.push({ type:'rows', k:'salmon', title:`Your ${per} in numbers`, rows:rows.slice(0,6), foot:whole?`Across ${wrPl(YEARS.length,'year')} of training.`:`Everything you logged in ${y}.` });
     const flex=[];
-    if(s.procRank.length && s.procRank[0].count>=2) flex.push({score:60+s.procRank[0].count, c:{ skin:'c-top', kicker:'Your most-logged procedures', type:'rank',
-      ranks:s.procRank.slice(0,4).map(r=>({name:safe(r.name),count:r.count})), sub:s.dops?`${plural(s.dops,'DOPS','DOPS')} signed along the way. Safe hands.`:'Hands-on, all year.' }});
-    if(s.firsts.length) flex.push({score:85, c:{ skin:'c-first', kicker:whole?'Firsts along the way':'A first this year',
-      headline:`Your first\n${safe(s.firsts[0].toLowerCase())}.`, sub:s.firsts.length>1?`Plus ${plural(s.firsts.length-1,'other new procedure')}.`:'New territory on the curriculum.' }});
-    if(s.acutePts>0) flex.push({score:70, c:{ skin:'c-o1-salmon', kicker:'On the take', stat:s.acutePts.toLocaleString('en-GB'), statUnit:'acute take patients (Firth estimate)',
-      sub:`${plural(s.takes,'take')} across ${plural(s.acuteN,'placement')}.` }});
-    if(s.clinicPts>0) flex.push({score:55, c:{ skin:'c-o1-lilac', kicker:'In clinic', stat:s.clinicPts.toLocaleString('en-GB'), statUnit:'patients seen in clinic',
-      sub:`${plural(s.clinics,'clinic')}${s.clinicRank[0]?`, mostly ${safe(s.clinicRank[0].name)}`:''}.` }});
-    if(s.teachH>=1) flex.push({score:50+s.teachH, c:{ skin:'c-teach', kicker:'Hours you gave back', stat:r1(s.teachH), statUnit:'hours of teaching delivered',
-      sub:s.feedback?`${plural(s.feedback,'feedback response')} collected.`:`${plural(s.teachN,'session')}.` }});
-    if(s.cpdH>=2) flex.push({score:45+s.cpdH/2, c:{ skin:'c-o1-cyan', kicker:'Hours you banked', stat:r1(s.cpdH), statUnit:'hours of CPD & learning',
-      sub:s.cpdRank[0]?`Including ${safe(s.cpdRank[0].name)}${s.cpdRank.length>1?` and ${s.cpdRank.length-1} more`:''}.`:`${plural(s.cpdN,'session')}.` }});
-    if(s.busiest && s.busiest[1]>=4){ const [yy,mm]=s.busiest[0].split('-').map(Number), mn=new Date(yy,mm-1,1).toLocaleDateString('en-GB',{month:'long'});
-      flex.push({score:40+s.busiest[1], c:{ skin:'c-arcp', kicker:'Your busiest month', headline:`${mn} was\nfull throttle.`, sub:`${s.busiest[1]} entries in ${mn} ${yy}.` }}); }
-    if(s.streak.len>=3) flex.push({score:35+s.streak.len*3, c:{ skin:'c-streak', kicker:'Your longest streak', stat:s.streak.len, statUnit:'days in a row with a logged entry',
-      sub:`${fmtD(new Date(s.streak.start))} – ${fmtD(new Date(s.streak.end))}. Momentum.` }});
-    if(s.hospitals.length>=2) flex.push({score:25+s.hospitals.length*3, c:{ skin:'c-totals', kicker:'On the move', headline:`${s.hospitals.length} sites,\none trainee.`,
-      sub:`${safe(s.hospitals.slice(0,3).join(', '))}${s.hospitals.length>3?' and more':''}.` }});
-    flex.sort((a,b)=>b.score-a.score).slice(0,7).forEach(x=>cards.push(x.c));
+    if(s.procRank.length && s.procRank[0].count>=2) flex.push({score:60+s.procRank[0].count, c:{ type:'big', k:'salmon', title:'Your most-logged procedures', ranks:s.procRank.slice(0,4),
+      text:s.dops?`${wrPl(s.dops,'DOPS','DOPS')} signed along the way.`:'' }});
+    if(s.firsts.length) flex.push({score:85, c:{ type:'big', k:'lime', title:whole?'Firsts along the way':'A first this year', head:`Your first ${s.firsts[0].toLowerCase()}.`, long:s.firsts[0].length>18,
+      text:wrFirstText(s.firsts) }});
+    if(s.acutePts>0) flex.push({score:70, c:{ type:'big', k:'salmon', title:'On the take', n:s.acutePts.toLocaleString('en-GB'), unit:'acute take patients, Firth estimate',
+      text:`Across ${wrPl(s.acuteN,'placement')}.` }});
+    if(s.clinicPts>0) flex.push({score:55, c:{ type:'big', k:'lilac', title:'In clinic', n:s.clinicPts.toLocaleString('en-GB'), unit:'patients seen in clinic',
+      text:`${wrPl(s.clinics,'clinic')}${s.clinicRank[0]?`, mostly ${s.clinicRank[0].name}`:''}.` }});
+    if(s.teachH>=1) flex.push({score:50+s.teachH, c:{ type:'big', k:'cyan', title:'Hours you gave back', n:r1(s.teachH), unit:'hours of teaching delivered',
+      text:s.feedback?`${wrPl(s.feedback,'feedback response')} collected.`:`${wrPl(s.teachN,'session')}.` }});
+    if(s.cpdH>=2) flex.push({score:45+s.cpdH/2, c:{ type:'big', k:'cyan', title:'Hours you banked', n:r1(s.cpdH), unit:'hours of CPD and learning',
+      text:s.cpdRank[0]?.name?`Including ${s.cpdRank[0].name}${s.cpdRank.length>1?` and ${s.cpdRank.length-1} more`:''}.`:`${wrPl(s.cpdN,'session')}.` }});
+    if(imt){
+      const passes=MRCP_PARTS.flatMap(([p,n])=>mrcpSits(p).filter(x=>x.result==='Pass' && inPer(x.date)).map(()=>n));
+      if(passes.length){ const got=MRCP_PARTS.filter(([p])=>mrcpPassed(p)).length;
+        flex.push({score:95, c:{ type:'big', k:'lime', title:'MRCP(UK)', head:`You passed ${passes.map(n=>n==='Part 2 written'?'Part 2':n).join(' and ')}.`, sub:got===3?'That’s the full diploma.':`${got} of 3 parts done.` }}); }
+      if(mcrs.length) flex.push({score:58, c:{ type:'big', k:'orange', title:'Consultant reports', n:mcrs.length, side:true, unit:`MCRs ${whole?'across IMT':`in ${y}`}`,
+        text:mcrs.filter(e=>e.take==='Yes').length?`${mcrs.filter(e=>e.take==='Yes').length} from the acute take.`:'' }});
+    }
+    if(s.busiest && s.busiest[1]>=4){ const [by,bm]=s.busiest[0].split('-').map(Number), mn=WR_MONTHS[bm-1];
+      flex.push({score:40+s.busiest[1], c:{ type:'big', k:'road', title:'Your busiest month', head:`${mn} was full throttle.`, text:`${s.busiest[1]} entries in ${mn} ${by}.` }}); }
+    if(s.streak.len>=3) flex.push({score:35+s.streak.len*3, c:{ type:'big', k:'lilac', title:'Your longest streak', n:s.streak.len, side:true, unit:'days in a row with an entry',
+      text:`${fmtD(new Date(s.streak.start))} to ${fmtD(new Date(s.streak.end))}.` }});
+    if(s.hospitals.length>=2) flex.push({score:25+s.hospitals.length*3, c:{ type:'big', k:'road', title:'On the move', head:`${s.hospitals.length} sites, one trainee.`,
+      text:`${s.hospitals.slice(0,3).join(', ')}${s.hospitals.length>3?' and more':''}.` }});
+    flex.sort((a,b)=>b.score-a.score).slice(0,6).forEach(x=>cards.push(x.c));
     if(!whole){
       const rq=reqSummary(y);
-      if(rq && rq.spec.total+rq.gim.total) cards.push({ skin:'c-o1-lime', kicker:'Curriculum check', type:'rows', rows:[
-        {lab:`${safe(specCfg().short)} checklist`, val:`${rq.spec.met}/${rq.spec.total}`, noDelta:true},
-        {lab:'GIM checklist', val:`${rq.gim.met}/${rq.gim.total}`, noDelta:true},
-        {lab:'DOPS signed', val:s.dops, noDelta:true}],
-        sub:rq.spec.met>=rq.spec.total && rq.gim.met>=rq.gim.total ? 'Every box ticked.' : `${rq.spec.pct}% and ${rq.gim.pct}% of this year’s checklist in the app.` });
+      if(rq && rq.spec.total+rq.gim.total){
+        const r=[]; if(rq.spec.total) r.push({l:`${specCfg().short} list`, v:`${rq.spec.met}/${rq.spec.total}`});
+        if(!imt && rq.gim.total) r.push({l:'GIM list', v:`${rq.gim.met}/${rq.gim.total}`});
+        if(s.dops) r.push({l:'DOPS signed', v:s.dops});
+        const all=rq.spec.met>=rq.spec.total && (imt || rq.gim.met>=rq.gim.total);
+        cards.push({ type:'rows', k:'lilac', title:'Curriculum check', rows:r, foot:all?'Every box ticked.':'' });
+      }
     }
-    const p=WrappedEngine.derivePersonality({counts:{procedures:s.procs,clinics:s.clinics,teaching:s.teachN,cpd:s.cpdN}});
-    cards.push({ skin:'c-person', type:'person', badge:whole?'Across your training, you were':'This year, you were', name:p.name, em:p.em,
-      desc:p.desc.replace(/\bmonth\b/g, whole?'training':'year'), traits:p.traits });
-    const fn=firstName(), ln=lastName();
-    cards.push({ skin:'c-summary', type:'summary',
-      eyebrow:`${label}${span?' · '+span:''} · Dr ${safe(ln?(fn?fn[0]+'. ':'')+ln:(fn||'Trainee'))}`,
-      cells:[{v:s.clinics,l:'Clinics'},{v:s.procs,l:'Procedures',accent:true},{v:r1(s.cpdH)+'h',l:'CPD',accent:true},{v:r1(s.teachH)+'h',l:'Teaching done'}],
-      foot:OC_META[oc]?`Outcome ${oc} · ${ocShort(oc)}`:'',
-      foot2:whole?'The consultant era starts now.':(nextYearOf(y)?`On to ${nextYearOf(y)}.`:'') });
-    return { meta:{year:span, monthName:label, totalEntries:s.total, cardCount:cards.length}, stats:s, cards };
+    const tr=wrTrophies(inPer); if(tr.length) cards.push(wrTrophyCard(tr, per));
+    const takesAll=s.takesAll||0, pc=wrPersonCard(wrMix(s, takesAll), per, whole?'Across your training you were':'This year you were');
+    cards.push(pc);
+    cards.push({ type:'share', k:'share', share:{ label:`${label}${span?' · '+span:''}`, title:whole?(imt?'My IMT':'My training'):`My ${y} in training`,
+      who:whole?(imt?'Internal Medicine Training':specCfg().label||specCfg().short):wrSpecLab(y), whoName:wrWho()?`${wrWho()} · ${whole?(imt?'IMT':specCfg().short):wrSpecLab(y)}`:'',
+      tiles:wrShareTiles([{v:s.acutePts?s.acutePts.toLocaleString('en-GB'):0,l:'take patients'},{v:s.clinics,l:'clinics'},{v:s.cpdH?r1(s.cpdH)+'h':0,l:'CPD'},{v:s.procs,l:'procedures'},{v:s.feedback,l:'feedback responses'},{v:s.teachH?r1(s.teachH)+'h':0,l:'teaching'},{v:mcrs.length,l:'MCRs'}]),
+      pLab:whole?'Across my training I was':'This year I was', persona:pc.persona, file:`outcome1-wrapped-${whole?'training':y}` } });
+    return { label:`${label}${span?' · '+span:''}`, cards:wrNoRepeats(cards) };
   }
   window.wYearWrapped = function(y){
-    try{
-      y=y||currentYear;
-      const deck=buildYearDeck(y);
-      WrappedUI.open(deck, { brand:(y==='all'?'Training':y)+' Wrapped', title:firstName() });
-    }catch(e){ console.error('[Outcome1] year Wrapped failed', e); alert('Could not build your Wrapped: '+(e.message||e)); }
+    try{ WrappedUI.open(buildYearDeck(y||currentYear)); }
+    catch(e){ console.error('[Outcome1] year Wrapped failed', e); try{ wToast('Could not open Wrapped'); }catch(x){} }
+  };
+
+  // ── Wrapped: the player ──
+  // Cards sit in a stack, the next two peeking out behind. Tap the right of the screen (or swipe, or press →) for the
+  // next one; the left for the one before. Escape closes it.
+  const WR_FAN=(cls,sw,mark)=>`<svg class="${cls}" viewBox="20 78 472 366" aria-hidden="true" focusable="false">${[['#C8BFF1',-24],['#EE9F98',24],['#F4B683',-12],['#A3EEF2',12]].map(([c,r])=>`<rect x="148" y="104" width="216" height="284" rx="48" fill="${c}" stroke="#1E1E1E" stroke-width="${sw}" transform="rotate(${r} 256 420)"/>`).join('')}<g transform="translate(-4 8) rotate(3 256 420)"><rect x="148" y="104" width="216" height="284" rx="48" fill="#D3F69C" stroke="#1E1E1E" stroke-width="${sw}"/>${mark?'<path d="M214 196 L268 158 V334" fill="none" stroke="#1E1E1E" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/><path d="M326 150 q3.5 22 25 25 q-21.5 3.5 -25 25 q-3.5 -21.5 -25 -25 q21.5 -3 25 -25z" fill="#1E1E1E"/><path d="M318 226 q2 12 14 14 q-12 2 -14 14 q-2 -12 -14 -14 q12 -2 14 -14z" fill="#1E1E1E"/>':''}</g></svg>`;
+  const WR_TICK=bg=>`<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle cx="13" cy="13" r="13" fill="#1E1E1E"/><path d="M7.5 13.5l3.6 3.6 7.4-8" fill="none" stroke="${bg}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const WR_NEW='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle cx="13" cy="13" r="11.5" fill="#D3F69C" stroke="#1E1E1E" stroke-width="2.5"/><path d="M8 13.5l3.4 3.4 6.8-7.4" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const WR_TODO='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-dasharray="4 3"/></svg>';
+  const WR_QR='<svg class="wr-qr" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><rect width="26" height="26" rx="4" fill="#fff"/><path d="M2 2h7v7H2zM17 2h7v7h-7zM2 17h7v7H2z" fill="none" stroke="#1E1E1E" stroke-width="1.6"/><path d="M4.5 4.5h2v2h-2zM19.5 4.5h2v2h-2zM4.5 19.5h2v2h-2zM12 3h2v2h-2zM11 7h2v3h-2zM14 11h3v2h-3zM11 14h2v2h-2zM18 12h2v2h-2zM21 15h2v3h-2zM15 17h3v2h-3zM12 20h2v3h-2zM18 21h2v2h-2z" fill="#1E1E1E"/></svg>';
+  const WR_SHARE_IC='<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M9 11.5V2.2M5.4 5.6L9 2l3.6 3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 9.5v5.6h11V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const wrNameOn=()=>{ try{ return localStorage.getItem('w_wr_name')==='1'; }catch(e){ return false; } };
+  function wrCardHTML(c){
+    const e=v=>safe(String(v??'')), hex=WR_HEX[c.k]||'#F4F3EE';
+    if(c.type==='intro') return `<div class="wr-in"><div class="wr-ib">${WR_FAN('wr-ibfan',14,false)}<span>Your Wrapped</span></div><h2 class="wr-head">${e(c.head)}</h2><p class="wr-sub">${e(c.sub)}</p></div>${WR_FAN('wr-ifan',7,true)}`;
+    if(c.type==='share') return wrShareHTML(c.share);
+    if(c.type==='empty') return `<div class="wr-in">${WR_FAN('wr-efan',9,false)}<h2 class="wr-head">${e(c.head)}</h2><p class="wr-text dim">${e(c.text)}</p><div class="wr-acts">${c.acts.map(a=>`<button class="wr-act ${a.primary?'pri':''}" onclick="${a.on}">${e(a.t)}</button>`).join('')}</div></div>`;
+    let h=`<h2 class="wr-t">${e(c.title)}</h2>`;
+    if(c.head) h+=`<p class="wr-head ${c.long?'long':''} ${c.huge?'huge':''}">${e(c.head)}</p>`;
+    if(c.n!==undefined) h+=`<div class="wr-big ${c.side?'side':''}"><b class="${String(c.n).length>3?'wide':''}">${e(c.n)}</b>${c.unit?`<span>${e(c.unit)}</span>`:''}</div>`;
+    if(c.sub) h+=`<p class="wr-sub">${e(c.sub)}</p>`;
+    if(c.stamp) h+=`<div class="wr-trophy">${c.stamp}</div><div class="wr-tname"><b>${e(c.name)}</b>${c.desc?`<span>${e(c.desc)}</span>`:''}</div>`;
+    if(c.rows) h+=`<div class="wr-rows">${c.rows.map(r=>`<div class="wr-row"><span class="l"><b>${e(r.l)}</b>${r.s?`<small>${e(r.s)}</small>`:''}</span><span class="v">${e(r.v)}</span></div>`).join('')}</div>`;
+    if(c.ranks) h+=`<ol class="wr-ranks">${c.ranks.map(r=>`<li><b>${e(r.name)}</b><span>×${e(r.count)}</span></li>`).join('')}</ol>`;
+    if(c.segs) h+=`<div class="wr-segs" style="--n:${c.segs.length}" aria-hidden="true">${c.segs.map(x=>`<i class="${x}"></i>`).join('')}</div>`;
+    if(c.list) h+=`<div class="wr-lgrp">${c.lh?`<p class="wr-lh">${e(c.lh)}</p>`:''}<ul class="wr-list">${c.list.map(t=>`<li>${c.fresh?WR_NEW:WR_TICK(hex)}<span>${e(t)}</span></li>`).join('')}</ul></div>`;
+    if(c.todo?.length) h+=`<div class="wr-lgrp">${c.todoH?`<p class="wr-lh">${e(c.todoH)}</p>`:''}<ul class="wr-list todo">${c.todo.map(t=>`<li>${WR_TODO}<span>${e(t)}</span></li>`).join('')}</ul></div>`;
+    if(c.mix) h+=`<div class="wr-lgrp"><p class="wr-lh">${e(c.mixLab)}</p><div class="wr-mix" role="img" aria-label="${e(c.mix.map(x=>`${x.l} ${x.n}`).join(', '))}">${c.mix.map(x=>`<i style="flex:${x.n};background:${x.c}"></i>`).join('')}</div><div class="wr-lg" aria-hidden="true">${c.mix.map(x=>`<span><i style="background:${x.c}"></i>${e(x.l)} ${x.n}</span>`).join('')}</div></div>`;
+    if(c.levels) h+=`<div class="wr-tile wr-tbl">${c.levels.map(x=>`<div class="wr-lvr"><b>${e(x.p)}</b><span class="wr-chips">${x.from?`<span class="wr-chip">${e(x.from)}</span><svg width="18" height="12" viewBox="0 0 18 12" aria-label="to" role="img"><path d="M1 6h15M11 1.5L16 6l-5 4.5" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}<span class="wr-chip on">${e(x.to)}</span></span></div>`).join('')}</div>`;
+    if(c.table) h+=`<div class="wr-tile wr-tbl">${c.table.map(x=>`<div class="wr-tr ${x.hi?'hi':''} ${x.on?'':'off'}">${x.on?WR_TICK(hex):WR_TODO}<b>${e(x.n)}</b><span>${e(x.d||(x.on?'Passed':'Not yet'))}</span></div>`).join('')}</div>`;
+    if(c.bars?.length) h+=`<div class="wr-bars">${c.bars.map(b=>`<div class="wr-bar"><div><span>${e(b.l)}</span><span>${e(b.v)}</span></div><i><u style="width:${Math.max(0,Math.min(100,b.p||0))}%"></u></i></div>`).join('')}</div>`;
+    if(c.tile) h+=`<div class="wr-tile ${c.tile.dark?'dark':''} ${c.tile.qr?'row':''}">${c.tile.qr?WR_QR:''}<span class="wr-tt">${c.tile.k?`<small>${e(c.tile.k)}</small>`:''}<b>${e(c.tile.t)}</b>${c.tile.s?`<span>${e(c.tile.s)}</span>`:''}</span></div>`;
+    if(c.text) h+=`<p class="wr-text">${e(c.text)}</p>`;
+    if(c.traits) h+=`<div class="wr-pills">${c.traits.map(t=>`<span class="wr-pill">${e(t)}</span>`).join('')}</div>`;
+    if(c.pill) h+=c.pill.on ? `<button class="wr-pill solo ${c.pill.ink?'ink':''}" onclick="${c.pill.on}">${c.pill.icon?I(c.pill.icon,16):''}<span>${e(c.pill.t)}</span></button>`
+                            : `<span class="wr-pill solo">${c.pill.icon?I(c.pill.icon,16):''}<span>${e(c.pill.t)}</span></span>`;
+    if(c.foot) h+=`<p class="wr-foot">${e(c.foot)}</p>`;
+    return `<div class="wr-in">${h}</div>`;
+  }
+  function wrShareHTML(sh){
+    const e=v=>safe(String(v??'')), on=wrNameOn() && !!sh.whoName;
+    return `<div class="wr-in">
+      <div class="wr-story" role="img" aria-label="Your share image: ${e(sh.title)}, ${e(sh.label)}">
+        <div class="wr-sb">${WR_FAN('wr-sbfan',14,false)}<span>Outcome1</span></div>
+        <div class="wr-sh"><span>${e(sh.label)}</span><b>${e(sh.title)}</b><span class="wr-who">${e(on?sh.whoName:sh.who)}</span></div>
+        <div class="wr-sg">${sh.tiles.map(t=>`<div style="--k:${WR_HEX[t.k]}"><b>${e(t.v)}</b><span>${e(t.l)}</span></div>`).join('')}</div>
+        <div class="wr-sp"><span>${e(sh.pLab)}</span><b>${e(sh.persona)}</b></div>
+        <span class="wr-sf">outcome1.uk</span>
+      </div>
+      ${sh.whoName?`<div class="wr-swrow"><span id="wr-sw-l">Show my name</span><button class="wr-sw" role="switch" aria-checked="${on}" aria-labelledby="wr-sw-l" onclick="WrappedUI.toggleName(this)"></button></div>`:''}
+      <button class="wr-share" onclick="WrappedUI.share()">${WR_SHARE_IC}<span>Share</span></button>
+      <button class="wr-save" onclick="WrappedUI.save()">Save image</button>
+    </div>`;
+  }
+  // The share image: drawn straight onto a canvas, 1080 × 1920, sized for stories
+  const wrRR=(x,X,Y,w,h,r)=>{ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); };
+  function wrFanDraw(x,X,Y,w){
+    const k=w/472; x.save(); x.translate(X-20*k, Y-78*k); x.scale(k,k);
+    [['#C8BFF1',-24,0,0],['#EE9F98',24,0,0],['#F4B683',-12,0,0],['#A3EEF2',12,0,0],['#D3F69C',3,-4,8]].forEach(([c,r,tx,ty])=>{
+      x.save(); x.translate(256+tx,420+ty); x.rotate(r*Math.PI/180); x.translate(-256,-420); wrRR(x,148,104,216,284,48);
+      x.fillStyle=c; x.fill(); x.lineWidth=14; x.strokeStyle='#1E1E1E'; x.stroke(); x.restore(); });
+    x.restore();
+  }
+  async function wrDrawShare(sh, on){
+    const fam='"Hanken Grotesk", -apple-system, "Segoe UI", sans-serif', F=(w,px)=>`${w} ${px}px ${fam}`;
+    try{ if(document.fonts?.load) await Promise.race([Promise.all(['700','600'].map(w=>document.fonts.load(`${w} 40px "Hanken Grotesk"`))), new Promise(r=>setTimeout(r,1500))]); }catch(e){}
+    const S=3, W=360, H=640, cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S;
+    const x=cv.getContext('2d'); x.scale(S,S); x.textBaseline='alphabetic';
+    const wrap=(t,w)=>{ const out=[]; let line=''; String(t).split(/\s+/).forEach(word=>{ const tryL=line?line+' '+word:word; if(x.measureText(tryL).width>w && line){ out.push(line); line=word; } else line=tryL; }); if(line) out.push(line); return out; };
+    const fit=(t,w,px,min)=>{ let p=px; do{ x.font=F(700,p); if(x.measureText(t).width<=w) break; p-=2; }while(p>min); return p; };
+    x.fillStyle='#F4F3EE'; x.fillRect(0,0,W,H);
+    const P=28, CW=W-2*P;
+    wrFanDraw(x,P,34,54); x.fillStyle='#1E1E1E'; x.font=F(700,19); x.fillText('Outcome1', P+64, 63);
+    let y=120; x.fillStyle='#57544E'; x.font=F(700,17); x.fillText(sh.label, P, y);
+    x.fillStyle='#1E1E1E'; x.font=F(700,46); y+=46; wrap(sh.title, CW).slice(0,3).forEach(l=>{ x.fillText(l,P,y); y+=46; });
+    y-=12; x.fillStyle='#57544E'; x.font=F(700,17); x.fillText(on&&sh.whoName?sh.whoName:sh.who, P, y); y+=24;
+    const g=10, tw=(CW-g)/2, th=88;
+    sh.tiles.forEach((t,i)=>{ const X=P+(i%2)*(tw+g), Y=y+Math.floor(i/2)*(th+g);
+      wrRR(x,X,Y,tw,th,22); x.fillStyle=WR_HEX[t.k]; x.fill(); x.lineWidth=3; x.strokeStyle='#1E1E1E'; x.stroke();
+      x.fillStyle='#1E1E1E'; fit(t.v, tw-28, 38, 20); x.fillText(t.v, X+14, Y+46);
+      x.font=F(700,14); wrap(t.l, tw-28).slice(0,2).forEach((l,j)=>x.fillText(l, X+14, Y+66+j*17)); });
+    y+=Math.ceil(sh.tiles.length/2)*(th+g)+4;
+    wrRR(x,P,y,CW,80,22); x.fillStyle='#D3F69C'; x.fill(); x.lineWidth=3; x.strokeStyle='#1E1E1E'; x.stroke();
+    x.fillStyle='#1E1E1E'; x.font=F(700,15); x.fillText(sh.pLab, P+16, y+30); fit(sh.persona, CW-32, 30, 18); x.fillText(sh.persona, P+16, y+62);
+    x.fillStyle='#57544E'; x.font=F(700,15); x.fillText('outcome1.uk', P, H-30);
+    return cv;
+  }
+  const wrBlob=cv=>new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('No image')),'image/png'));
+  function wrDownload(blob, name){
+    const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name+'.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }
+  let wrIdx=0, wrDeck=null, wrPrevFocus=null, wrKeyH=null, wrThemeWas=null, wrImg=null;
+  function wrPrepare(){
+    const sh=wrDeck?.cards.find(c=>c.type==='share')?.share; if(!sh) return;
+    const on=wrNameOn(), job={on, blob:null}; wrImg=job;
+    wrDrawShare(sh, on).then(wrBlob).then(b=>{ job.blob=b; }).catch(()=>{});
+  }
+  const WrappedUI = window.WrappedUI = {};
+  function wrShow(n){
+    const ov=document.getElementById('wrapped-overlay'); if(!ov||!wrDeck) return;
+    const N=wrDeck.cards.length; wrIdx=Math.max(0,Math.min(N-1,n));
+    ov.querySelectorAll('.wr-card').forEach((el,i)=>{ const p=i-wrIdx; el.dataset.pos=p<-1?-2:p>3?3:p;
+      if(p===0){ el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); } else { el.setAttribute('inert',''); el.setAttribute('aria-hidden','true'); } });
+    ov.querySelectorAll('.wr-seg').forEach((s,i)=>{ s.classList.toggle('done',i<wrIdx); s.classList.toggle('active',i===wrIdx); });
+    const pv=ov.querySelector('.wr-nav.prev'), nx=ov.querySelector('.wr-nav.next'); if(pv) pv.disabled=wrIdx===0; if(nx) nx.disabled=wrIdx===N-1;
+    const live=ov.querySelector('.wr-live'), c=wrDeck.cards[wrIdx]; if(live) live.textContent=`Card ${wrIdx+1} of ${N}${c.title?': '+c.title:''}`;
+    if(c.type==='share' && (!wrImg || wrImg.on!==wrNameOn())) wrPrepare();
+  }
+  WrappedUI._show=wrShow;
+  WrappedUI.open=function(deck){
+    WrappedUI.close(true);
+    wrDeck=deck; wrIdx=0; wrPrevFocus=document.activeElement;
+    const N=deck.cards.length, ov=document.createElement('div');
+    ov.id='wrapped-overlay'; ov.className='show'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',`${deck.label} Wrapped`);
+    ov.innerHTML=`<div class="wr-screen">
+      ${N>1?`<div class="wr-segments" aria-hidden="true">${deck.cards.map(()=>'<div class="wr-seg"><span class="f"></span></div>').join('')}</div>`:''}
+      <div class="wr-top"><span class="wr-brand">${safe(deck.label)}</span><button class="wr-close" aria-label="Close Wrapped">${I('x',20)}</button></div>
+      <div class="wr-deck">${deck.cards.map((c,i)=>`<section class="wr-card k-${c.k}" style="--k:${WR_HEX[c.k]||'#F4F3EE'}" data-type="${c.type}" data-pos="${i>3?3:i}">${wrCardHTML(c)}</section>`).join('')}</div>
+      <p class="wr-live" aria-live="polite"></p></div>
+      ${N>1?`<button class="wr-nav prev" aria-label="Previous card">${I('chev',24)}</button><button class="wr-nav next" aria-label="Next card">${I('chev',24)}</button>`:''}`;
+    document.body.appendChild(ov);
+    const deckEl=ov.querySelector('.wr-deck');
+    ov.querySelector('.wr-close').addEventListener('click', ()=>WrappedUI.close());
+    ov.querySelector('.wr-nav.prev')?.addEventListener('click', ()=>wrShow(wrIdx-1));
+    ov.querySelector('.wr-nav.next')?.addEventListener('click', ()=>wrShow(wrIdx+1));
+    deckEl.addEventListener('click', e=>{
+      if(e.target.closest('button,a,input,select,textarea,label,[role="switch"]')) return;
+      const r=deckEl.getBoundingClientRect(); wrShow(wrIdx+((e.clientX-r.left)<r.width*.38?-1:1));
+    });
+    let t0=null;
+    ov.addEventListener('touchstart', e=>{ const t=e.touches[0]; t0={x:t.clientX, y:t.clientY}; }, {passive:true});
+    ov.addEventListener('touchend', e=>{ if(!t0) return; const t=e.changedTouches[0], dx=t.clientX-t0.x, dy=t.clientY-t0.y; t0=null;
+      if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3) wrShow(wrIdx+(dx<0?1:-1)); }, {passive:true});
+    wrKeyH=e=>{
+      if(!document.getElementById('wrapped-overlay')) return;
+      const inBtn=e.target.closest?.('#wrapped-overlay button');
+      const stop=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
+      if(e.key==='Escape'){ stop(); WrappedUI.close(); return; }
+      if(e.key==='ArrowRight'||(e.key===' '&&!inBtn)){ stop(); wrShow(wrIdx+1); return; }
+      if(e.key==='ArrowLeft'){ stop(); wrShow(wrIdx-1); return; }
+      if(e.key==='Tab'){ const f=[...ov.querySelectorAll('button')].filter(b=>!b.closest('[inert]') && !b.disabled && b.offsetParent!==null); if(!f.length) return;
+        const i=f.indexOf(document.activeElement); e.preventDefault(); f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus(); }
+    };
+    window.addEventListener('keydown', wrKeyH, true);
+    const meta=document.querySelector('meta[name="theme-color"]'); if(meta){ wrThemeWas=meta.getAttribute('content'); meta.setAttribute('content','#1E1E1E'); }
+    wrShow(0);
+    try{ ov.querySelector('.wr-close').focus({preventScroll:true}); }catch(e){}
+    let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    if(!still) ov.querySelector('.wr-ifan')?.animate?.([{transform:'translate(-50%,110px)',opacity:0},{transform:'translate(-50%,0)',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.8,.2,1)',delay:120,fill:'backwards'});
+  };
+  WrappedUI.close=function(quiet){
+    const ov=document.getElementById('wrapped-overlay'); if(ov) ov.remove();
+    if(wrKeyH){ window.removeEventListener('keydown', wrKeyH, true); wrKeyH=null; }
+    wrImg=null;
+    if(ov && wrThemeWas!==null){ const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content', wrThemeWas); wrThemeWas=null; try{ window.setTheme&&window.setTheme(); }catch(e){} }
+    if(ov && !quiet){ try{ wrPrevFocus&&wrPrevFocus.isConnected&&wrPrevFocus.focus({preventScroll:true}); }catch(e){} }
+  };
+  WrappedUI.toggleName=function(btn){
+    const on=!wrNameOn(); try{ localStorage.setItem('w_wr_name', on?'1':'0'); }catch(e){}
+    btn.setAttribute('aria-checked', String(on));
+    const sh=wrDeck?.cards.find(c=>c.type==='share')?.share, who=document.querySelector('#wrapped-overlay .wr-who');
+    if(sh && who) who.textContent=on&&sh.whoName?sh.whoName:sh.who;
+    wrPrepare();
+  };
+  async function wrImage(btn, label){
+    const sh=wrDeck?.cards.find(c=>c.type==='share')?.share; if(!sh) return null;
+    const lab=btn?.querySelector('span')||btn, was=lab?.textContent;
+    if(lab) lab.textContent=label; if(btn) btn.disabled=true;
+    try{ const blob=await wrBlob(await wrDrawShare(sh, wrNameOn())); WrappedUI._last=blob; return {blob, sh}; }
+    catch(e){ console.error('[Outcome1] share image', e); try{ wToast('Could not make the image. A screenshot works too.'); }catch(x){} return null; }
+    finally{ if(lab) lab.textContent=was; if(btn) btn.disabled=false; }
+  }
+  WrappedUI.share=async function(){
+    const sh=wrDeck?.cards.find(c=>c.type==='share')?.share; if(!sh) return;
+    const ready=wrImg && wrImg.blob && wrImg.on===wrNameOn();
+    const r=ready ? {blob:wrImg.blob, sh} : await wrImage(document.querySelector('#wrapped-overlay .wr-share'),'Making your image'); if(!r) return;
+    const file=new File([r.blob], r.sh.file+'.png', {type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:'My Wrapped'}); return; } catch(e){ if(e && e.name==='AbortError') return; }
+    }
+    wrDownload(r.blob, r.sh.file);
+  };
+  WrappedUI.save=async function(){
+    const sh=wrDeck?.cards.find(c=>c.type==='share')?.share; if(!sh) return;
+    const r=wrImg && wrImg.blob && wrImg.on===wrNameOn() ? {blob:wrImg.blob, sh} : await wrImage(document.querySelector('#wrapped-overlay .wr-save'),'Saving');
+    if(r) wrDownload(r.blob, r.sh.file);
+  };
+  WrappedUI._image=async function(on){ const sh=wrDeck?.cards.find(c=>c.type==='share')?.share; if(!sh) return null; const cv=await wrDrawShare(sh, !!on); return {w:cv.width, h:cv.height, url:cv.toDataURL('image/png')}; };   // for checks
+  // Home: for the first week of a month, last month's Wrapped sits on top of the card stack
+  function wrHomeCard(){
+    if(wrNow().getDate()>7) return '';
+    const lc=lastCompletedMonth(), key=wrKey(lc.year,lc.month), n=wrCount(key), mn=WR_MONTHS[lc.month-1];
+    if(!n || state.profile?.wrappedHomeOff===key) return '';
+    return `<div class="w-card w-wrcard" style="--c:#FFFFFF"><button class="w-cardlink" aria-label="Open your ${mn} Wrapped" onclick="openWrapped(${lc.year},${lc.month})"></button><span class="l"><span class="w-lrow"><b>${mn}, wrapped</b></span><small>${wrPl(n,'entry','entries')}. Tap to open.</small></span><span class="r"><span class="w-rrow">${WR_FAN('w-wrfan',14,false)}<button class="w-wrx" onclick="wWrHide('${key}')" aria-label="Remove ${mn}’s Wrapped from Home" title="Remove from Home">${I('x',18)}</button></span></span></div>`;
+  }
+  window.wWrHide=function(key){
+    if(!state.profile) return; state.profile.wrappedHomeOff=key; saveState(); render();
+    try{ wToast('Removed. Tap ✦ on Home to open it any time'); }catch(e){}
   };
 
   // ── confetti in the card colours ──
@@ -8637,8 +8482,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     let title, sub, body='', btns='';
     if(oc==='1'){ title=`${y} signed off!`; sub=`${ocShort(oc)}. ${fn?`Well done, ${safe(fn)}.`:'Well done.'}`; body=stats;
       btns=btnWrapped(`See your ${y} Wrapped`)+btnNext(`Start ${next}`)+link('Close'); }
-    else if(oc==='6'){ title='Training complete!'; sub=`${ocShort(oc)}. Congratulations${ln||fn?`, Dr ${safe(ln||fn)}`:''}. The consultant era starts now.`; body=stats;
-      btns=btnWrapped('See your training Wrapped')+link('Close'); }
+    else if(oc==='6'){ const imt=isIMT(); title=imt?'IMT complete!':'Training complete!'; sub=`${ocShort(oc)}. Congratulations${ln||fn?`, Dr ${safe(ln||fn)}`:''}. ${imt?'On to ST3.':'The consultant era starts now.'}`; body=stats;
+      btns=btnWrapped(`See your ${imt?'IMT':'training'} Wrapped`)+link('Close'); }
     else if(oc==='2'){ title=`${y} complete.`; sub='Progress made, and the panel has shown you exactly what to sharpen next.';
       body=stats+needsField('Development needs from the panel', next?`These follow you into ${next} so you can tick them off.`:'');
       btns=btnWrapped(`Save and see your ${y} Wrapped`)+btnNext(`Save and start ${next}`)+link('Save and close'); }
@@ -8738,8 +8583,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const shell=(title,pill,text,inner)=>`<div class="w-card w-front w-next dark" style="--c:var(--c-arcp)"><div class="w-qhead"><span class="w-qt">${title}</span>${pill?`<span class="w-npill">${I('check',15)}${pill}</span>`:''}</div><p class="w-ntext">${text}</p>${inner}</div>`;
     if(oc==='4') return shell('Your portfolio','', 'Everything you logged is saved here. Download a copy any time.',
       `<button class="w-go" onclick="exportLogbook()">${I('dl',18)}<span>Download logbook (Excel)</span></button><button class="w-nlink" onclick="showPrintStylePicker()">${I('print',16)}<span>Print a report</span></button>`);
-    if(!next || oc==='6') return shell('Training complete','CCT', 'Every year of your portfolio is saved. Relive the whole journey, or download the lot.',
-      `<button class="w-go" onclick="wYearWrapped('all')">${I('spark',18)}<span>See your training Wrapped</span></button><button class="w-nlink" onclick="exportLogbook()">${I('dl',16)}<span>Download full logbook</span></button>`);
+    if(!next || oc==='6') return shell(isIMT()?'IMT complete':'Training complete',isIMT()?'':'CCT', 'Every year of your portfolio is saved. Relive the whole journey, or download the lot.',
+      `<button class="w-go" onclick="wYearWrapped('all')">${I('spark',18)}<span>See your ${isIMT()?'IMT':'training'} Wrapped</span></button><button class="w-nlink" onclick="exportLogbook()">${I('dl',16)}<span>Download full logbook</span></button>`);
     const items=[], needs=devNeeds(y);
     if(needs.length) items.push(['flag',`${needs.length} development need${needs.length===1?'':'s'} from your ${y} panel`]);
     if(state.als){ const d=new Date(state.als); if(!isNaN(d)) items.push(['check',`ALS valid to ${d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})}`]); }
@@ -8930,7 +8775,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(om && !['3','5'].includes(oc)){
       prepend(head({ title:'ARCP', color:om.col, dark:oc==='4', kicker:`${y} · signed off ${fmtD(signedOff(y),{day:'numeric',month:'short',year:'numeric'})}`, big:`Outcome ${oc}`, bigText:true,
         sub:safe(ocShort(oc)),
-        tab:{icon:'spark', label:oc==='6'?'Your training Wrapped':`Your ${y} Wrapped`, right:'Open', on:`wYearWrapped('${oc==='6'?'all':y}')`},
+        tab:{icon:'spark', label:oc==='6'?`Your ${isIMT()?'IMT':'training'} Wrapped`:`Your ${y} Wrapped`, right:'Open', on:`wYearWrapped('${oc==='6'?'all':y}')`},
         acts:[['spark','Celebrate',`wCelebrate('${y}','${oc}')`],['dl','Logbook',"arcpGenerate('logbook')"],['book','CPD diary',"arcpGenerate('cpd')"],['plus','Add doc','arcpAddDoc()']] }));
     } else if(om){
       const rd=state.years?.[y]?.reviewDate, dd=rd?Math.round((new Date(rd+'T00:00:00')-today0())/DAY):null;
@@ -10032,13 +9877,11 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       ${pats.length?`<div class="ix-sub">Patterns · all years</div>${rowsOf(pats)}`:''}</div>`;
   }
 
-  // Wrapped keeps its purple gradient and sparkle so it stands out from the working cards
+  // Last month's Wrapped, as on Home: a white card with the fan
   function ixWrapped(){
-    const lc=lastCompletedMonth(), M=['January','February','March','April','May','June','July','August','September','October','November','December'], name=M[lc.month-1];
-    let n=0; try{ n=WrappedEngine.gatherStats(wrappedAdapter(), lc.year, lc.month).totalEntries; }catch(e){}
-    const stars='<span class="ix-tw" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span>';
-    const card = n ? `<button class="ix-wrap" onclick="openWrapped(${lc.year},${lc.month})">${stars}<span class="ix-wrap-t"><small>✨ New</small><b>Your ${name} Wrapped</b><span>${ixN(n,'entry','entries')} · relive your month</span></span><span class="ix-wrap-go" aria-hidden="true">${I('chev',24)}</span></button>`
-      : `<div class="ix-wrap off"><span class="ix-wrap-t"><b>${name} Wrapped</b><span>Nothing was logged in ${name}, so there’s no Wrapped for it. ${M[lc.month%12]}’s arrives next month.</span></span></div>`;
+    const lc=lastCompletedMonth(), name=WR_MONTHS[lc.month-1], next=WR_MONTHS[lc.month%12], n=wrCount(wrKey(lc.year,lc.month));
+    const card = n ? `<button class="ix-wrap" onclick="openWrapped(${lc.year},${lc.month})"><span class="ix-wrap-t"><b>${name}, wrapped</b><span>${ixN(n,'entry','entries')}. Tap to open.</span></span>${WR_FAN('ix-wrap-fan',14,false)}</button>`
+      : `<div class="ix-wrap off"><span class="ix-wrap-t"><b>Nothing logged in ${name}</b><span>${next}’s Wrapped arrives next month.</span></span></div>`;
     let past=''; try{ past=wrappedArchiveHTML(); }catch(e){}
     return `<div class="ix-wide ix-wr">${card}${past}</div>`;
   }
@@ -11884,6 +11727,12 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     bdMoments();
     const b=state.badges=state.badges||{}; let dirty=false;
     const list=badgeList(), lv=Object.fromEntries(list.map(x=>[x.id,bdLvl(x)])), pl=bdPlat(list); lv.plat=pl.L;
+    // the day each grade was reached, for Wrapped (grades reached before this was kept have no date)
+    const at=b.at=b.at||{}, seedAt=!b.atV, day=bdDay(Date.now());
+    list.forEach(x=>{ const L=lv[x.id]||0, c=at[x.id];
+      if(L && (!c || c.L<L)){ at[x.id]={L, d:seedAt?'':day}; dirty=true; }
+      else if(c && L<c.L){ if(L) at[x.id]={L, d:c.d}; else delete at[x.id]; dirty=true; } });
+    if(seedAt){ b.atV=1; dirty=true; }
     if(!b.seen){ b.seen=lv; saveState(); return; }   // first time: what's already earned is simply there in the cabinet
     list.forEach(x=>{ if(lv[x.id]<(b.seen[x.id]||0)){ b.seen[x.id]=lv[x.id]; dirty=true; } });
     if(!pl.L && b.seen.plat){ b.seen.plat=0; dirty=true; }
@@ -11904,6 +11753,10 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   window.wBadgeCheck=bdCheck;
   const __renderBd=window.render;
   window.render=function(){ try{ bdMoments(); }catch(e){} const r=__renderBd.apply(this,arguments); clearTimeout(bdT); bdT=setTimeout(()=>{ try{ bdCheck(); }catch(e){ console.warn('[Outcome1] badges', e); } },700); return r; };
+  // Wrapped: date anything newly ticked, once the screen has settled
+  let wrStampT=null;
+  const __renderWr=window.render;
+  window.render=function(){ const r=__renderWr.apply(this,arguments); clearTimeout(wrStampT); wrStampT=setTimeout(()=>{ try{ wrStamp(); }catch(e){ console.warn('[Outcome1] Wrapped dates', e); } },900); return r; };
 
   // ═══ Portfolio lock heads-up ═══
   // Once each at two weeks, one week and one day before the portfolio locks (whichever is reached first, if the app
