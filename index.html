@@ -64,7 +64,6 @@ p{margin:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:999px;font:700 17px var(--font);text-decoration:none;border:2px solid var(--text);color:var(--text)}
 .btn.go{background:var(--text);color:var(--bg)}
 .btn:hover{transform:translateY(-1px)}
-.fine{margin-top:16px;font-size:15px;color:var(--dim)}
 
 /* ── the stack: hero fan that deals into a hand ── */
 .stage-in{padding:0 0 40px}
@@ -85,13 +84,13 @@ p{margin:0}
 }
 /* with motion: the stack sticks while it deals */
 .mo .stage{height:400vh}
-.mo .stage-in{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:0}
+.mo .stage-in{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:0;contain:layout paint}
 .mo .intro{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;will-change:opacity,transform}
 .mo .intro .hero{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:calc(var(--gut)*2 + 640px);padding-top:0;padding-bottom:6vh}
 .mo .deck{display:block;padding:0;position:absolute;inset:0;--cw:220px}
 .mo .card{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.32);aspect-ratio:auto;will-change:transform;box-shadow:0 24px 40px -26px rgba(30,30,30,.55)}
 .mo .caps{display:block;padding:0;position:absolute;left:var(--gut);top:50%;width:min(390px,34vw);height:0;z-index:25}
-.mo .cap{position:absolute;left:0;top:0;transform:translateY(-50%);opacity:0;visibility:hidden;width:100%}
+.mo .cap{position:absolute;left:0;top:0;transform:translateY(-50%);opacity:0;visibility:hidden;width:100%;will-change:opacity,transform}
 .mo .cap h3{font-size:clamp(30px,3.4vw,46px);line-height:.98;letter-spacing:-.045em}
 .mo .cap p{font-size:clamp(17px,1.5vw,20px);margin-top:14px}
 @media (max-width:759px){
@@ -191,7 +190,6 @@ footer a:hover{color:var(--text)}
         <h1>Outcome&nbsp;1, without the scramble.</h1>
         <p class="lede" style="margin-top:24px">A portfolio tracker for UK physician trainees. Log as you go and your ARCP requirements tick themselves.</p>
         <div class="ctas"><a class="btn go" href="app.html#signup">Create a free account</a><a class="btn" href="app.html">Sign in</a></div>
-        <p class="fine">Free during the beta. No adverts, no tracking.</p>
       </div>
     </div>
     <div class="deck" aria-hidden="true"><div class="card c-salmon"><div class="face"><span class="lab">Logbook</span><span class="val"><b>214</b><small>entries this year</small></span></div></div><div class="card c-lilac"><div class="face"><span class="lab">Renal</span><span class="val"><b>76%</b><small>19 of 25 met</small></span></div></div><div class="card c-peach"><div class="face"><span class="lab">GIM</span><span class="val"><b>64%</b><small>16 of 25 met</small></span></div></div><div class="card c-cyan"><div class="face"><span class="lab">CPD</span><span class="val"><b>38h</b><small>this year</small></span></div></div><div class="card c-lime"><svg class="one" viewBox="148 104 216 284" aria-hidden="true" focusable="false"><path d="M214 196 L268 158 V334" fill="none" stroke="#1E1E1E" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/><path d="M326 150 q3.5 22 25 25 q-21.5 3.5 -25 25 q-3.5 -21.5 -25 -25 q21.5 -3 25 -25z" fill="#1E1E1E"/><path d="M318 226 q2 12 14 14 q-12 2 -14 14 q-2 -12 -14 -14 q12 -2 14 -14z" fill="#1E1E1E"/></svg><div class="face"><span class="lab">ARCP ready</span></div></div></div>
@@ -244,55 +242,73 @@ footer a:hover{color:var(--text)}
 
 <script>
 /* The one moving moment: the logo's fan of cards deals into a hand as you scroll, one card per part of the app.
-   Paper sheets and trophy stamps drift at different depths. Nothing moves for people who ask for reduced motion. */
+   Paper sheets and trophy stamps drift at different depths. Nothing moves for people who ask for reduced motion.
+   Kept cheap so scrolling stays smooth on phones: sizes and positions are measured once (and again on resize), each
+   frame only sets transforms and opacity, and nothing is written that hasn't changed. */
 (function(){
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var root=document.documentElement; root.classList.add('mo');
-  var stage=document.getElementById('stage'), box=stage.querySelector('.stage-in'), intro=stage.querySelector('.intro'), fine=stage.querySelector('.hero .fine');
+  var stage=document.getElementById('stage'), box=stage.querySelector('.stage-in'), intro=stage.querySelector('.intro'), ctas=stage.querySelector('.hero .ctas');
   var cards=[].slice.call(stage.querySelectorAll('.card')), caps=[].slice.call(stage.querySelectorAll('.cap'));
-  var drift=[].slice.call(document.querySelectorAll('[data-speed]'));
+  var faces=cards.map(function(c){ return c.querySelector('.face'); }), one=stage.querySelector('.card .one');
+  var drift=[].slice.call(document.querySelectorAll('[data-speed]')).map(function(el){
+    return { el:el, speed:parseFloat(el.getAttribute('data-speed')), rot:parseFloat(el.style.getPropertyValue('--rot'))||0, mid:0 };
+  });
   var FAN=[[24,2],[-24,1],[-12,3],[12,4],[3,5]];   /* the logo's angles and stacking, for Logbook, Renal, GIM, CPD, ARCP ready */
   function cl(v,a,b){return v<a?a:v>b?b:v}
   function sm(a,b,v){v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)}
   function mix(a,b,t){return a+(b-a)*t}
-  var queued=false;
-  function frame(){
-    queued=false;
-    var W=box.clientWidth, H=box.clientHeight, r=stage.getBoundingClientRect(), p=cl(-r.top/Math.max(1,r.height-H),0,1);
-    var mob=W<760, cw=mob?Math.min(W*.42,190):cl(W*.16,200,240), ch=cw*1.32;
-    box.style.setProperty('--cw',cw+'px');
+  function put(el,prop,val){ var c=el.__o1||(el.__o1={}); if(c[prop]!==val){ c[prop]=val; el.style[prop]=val; } }
+  var G={}, lastP=-1, queued=false;
+  function measure(){
+    var y=window.scrollY||window.pageYOffset||0, r=stage.getBoundingClientRect();
+    G.W=box.clientWidth; G.H=box.clientHeight; G.top=r.top+y; G.h=stage.offsetHeight; G.mob=G.W<760;
+    G.cw=G.mob?Math.min(G.W*.42,190):cl(G.W*.16,200,240); G.ch=G.cw*1.32; G.cb=ctas.offsetTop+ctas.offsetHeight;
+    box.style.setProperty('--cw',G.cw+'px');
+    for(var k=0;k<drift.length;k++){ var pr=drift[k].el.parentNode.getBoundingClientRect(); drift[k].mid=pr.top+y+pr.height/2; drift[k].hh=pr.height/2; }
+    lastP=-1;
+  }
+  function deal(p){
+    var W=G.W, H=G.H, mob=G.mob, cw=G.cw, ch=G.ch;
     var t=sm(.02,.22,p), a=cl((p-.25)/.66,0,1)*4;
-    var fx=mob?W*.5:W*.73, fy=mob?Math.max(H*.86, fine.offsetTop+fine.offsetHeight+22+ch/2):H*.52, hx=mob?W*.5:W*.69, hy=mob?H*.6:H*.47;
-    var fs=mob?1:1.12, Rf=.61*ch, Rh=(mob?1.5:1.9)*ch, S=mob?23:12.5;
+    var fx=mob?W*.5:W*.73, fy=mob?Math.max(H*.86, G.cb+26+ch/2):H*.52, hx=mob?W*.5:W*.69, hy=mob?H*.6:H*.47;
+    var fs=mob?1:1.12, Rf=.61*ch, Rh=(mob?1.5:1.9)*ch, S=mob?23:12.5, face=sm(.45,.95,t).toFixed(2);
     for(var i=0;i<5;i++){
       var c=cards[i], f=FAN[i], d=i-a, act=t*Math.max(0,1-Math.abs(d)*1.4);
-      var target=mob?d*S:(i-2)*S;
-      var ang=mix(f[0],target,t), R=mix(Rf,Rh,t), cx=mix(fx,hx,t), cy=mix(fy,hy,t), rad=ang*Math.PI/180;
+      var ang=mix(f[0],mob?d*S:(i-2)*S,t), R=mix(Rf,Rh,t), cx=mix(fx,hx,t), cy=mix(fy,hy,t), rad=ang*Math.PI/180;
       var s1=mix(fs,1,t)*(1+(mob?.04:.08)*act);
       var x=cx+R*Math.sin(rad)-cw/2, y=cy+R*(1-Math.cos(rad))-ch/2-(mob?18:46)*act;
-      c.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+(ang*(1-.6*act*(mob?0:1))).toFixed(2)+'deg) scale('+s1.toFixed(3)+')';
-      c.style.zIndex=t<.5?f[1]:20-Math.round(Math.abs(d)*3);
-      c.style.setProperty('--face',sm(.45,.95,t).toFixed(3));
+      put(c,'transform','translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+(ang*(1-.6*act*(mob?0:1))).toFixed(2)+'deg) scale('+s1.toFixed(3)+')');
+      put(c,'zIndex',String(t<.5?f[1]:20-Math.round(Math.abs(d)*3)));
+      if(faces[i]) put(faces[i],'opacity',face);
     }
+    if(one) put(one,'transform','scale('+(1-.24*face).toFixed(3)+')');
     var o=1-sm(0,.11,p);
-    intro.style.opacity=o.toFixed(3); intro.style.transform='translate3d(0,'+(-50*(1-o)).toFixed(1)+'px,0)'; intro.style.visibility=o<.02?'hidden':'visible';
+    put(intro,'opacity',o.toFixed(3)); put(intro,'transform','translate3d(0,'+(-50*(1-o)).toFixed(1)+'px,0)'); put(intro,'visibility',o<.02?'hidden':'visible');
     var cv=sm(.16,.25,p);
     for(var j=0;j<5;j++){
-      var co=cv*(1-sm(.22,.5,Math.abs(j-a))), off=(j-a)*26;
-      caps[j].style.opacity=co.toFixed(3); caps[j].style.visibility=co<.02?'hidden':'visible';
-      caps[j].style.marginTop=off.toFixed(1)+'px';
+      var co=cv*(1-sm(.22,.5,Math.abs(j-a))), off=((j-a)*26).toFixed(1);
+      put(caps[j],'opacity',co.toFixed(3)); put(caps[j],'visibility',co<.02?'hidden':'visible');
+      put(caps[j],'transform',mob?'translate3d(0,'+off+'px,0)':'translate3d(0,calc(-50% + '+off+'px),0)');
     }
-    var vh=window.innerHeight;
+  }
+  function frame(){
+    queued=false;
+    var y=window.scrollY||window.pageYOffset||0, vh=window.innerHeight;
+    var p=cl((y-G.top)/Math.max(1,G.h-G.H),0,1);
+    if(p!==lastP){ lastP=p; deal(p); }
     for(var k=0;k<drift.length;k++){
-      var el=drift[k], pr=el.parentNode.getBoundingClientRect();
-      if(pr.bottom<-200||pr.top>vh+200) continue;
-      el.style.setProperty('--py',((pr.top+pr.height/2-vh/2)*parseFloat(el.getAttribute('data-speed'))).toFixed(1)+'px');
+      var d=drift[k], m=d.mid-y-vh/2;
+      if(Math.abs(m)>vh/2+d.hh+200) continue;
+      put(d.el,'transform','translate3d(0,'+(m*d.speed).toFixed(1)+'px,0) rotate('+d.rot+'deg)');
     }
   }
   function ask(){ if(!queued){ queued=true; requestAnimationFrame(frame); } }
-  window.addEventListener('scroll',ask,{passive:true}); window.addEventListener('resize',ask);
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(ask);
-  frame();
+  function remeasure(){ measure(); ask(); }
+  window.addEventListener('scroll',ask,{passive:true}); window.addEventListener('resize',remeasure);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(remeasure);
+  window.addEventListener('load',remeasure);
+  measure(); frame();
 })();
 </script>
 </body>
