@@ -2221,6 +2221,12 @@ body.focus .ag-eye{color:var(--text)}
 .wr-top{position:absolute;left:20px;right:12px;top:calc(26px + env(safe-area-inset-top));height:44px;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .wr-brand{min-width:0;font:700 15px/1.2 var(--font);color:#F4F3EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wr-close{all:unset;flex:none;width:44px;height:44px;border-radius:50%;background:rgba(244,243,238,.14);color:#F4F3EE;display:grid;place-items:center;cursor:pointer}
+.wr-btns{flex:none;display:flex;gap:8px}
+.wr-snd{all:unset;flex:none;width:44px;height:44px;border-radius:50%;background:rgba(244,243,238,.14);color:#F4F3EE;display:grid;place-items:center;cursor:pointer}
+.wr-snd:hover{background:rgba(244,243,238,.24)}
+.wr-snd[aria-pressed="true"]{background:#D3F69C;color:#1E1E1E}
+.wr-snd[aria-pressed="true"] .off,.wr-snd[aria-pressed="false"] .on{display:none}
+.wr-snd:focus-visible{outline:3px solid #F4F3EE;outline-offset:2px}
 .wr-close:hover{background:rgba(244,243,238,.24)}
 .wr-close:focus-visible,.wr-nav:focus-visible{outline:3px solid #F4F3EE;outline-offset:2px}
 .wr-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
@@ -8407,7 +8413,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     ov.id='wrapped-overlay'; ov.className='show'+(opts?.grown?' grown':''); ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',`${deck.label} Wrapped`);
     ov.innerHTML=`<div class="wr-screen">
       ${N>1?`<div class="wr-segments" aria-hidden="true">${deck.cards.map(()=>'<div class="wr-seg"><span class="f"></span></div>').join('')}</div>`:''}
-      <div class="wr-top"><span class="wr-brand">${safe(deck.label)}</span><button class="wr-close" aria-label="Close Wrapped">${I('x',20)}</button></div>
+      <div class="wr-top"><span class="wr-brand">${safe(deck.label)}</span><span class="wr-btns"><button class="wr-snd" aria-label="Music" aria-pressed="false">${WR_SND}</button><button class="wr-close" aria-label="Close Wrapped">${I('x',20)}</button></span></div>
       <div class="wr-deck">${deck.cards.map((c,i)=>`<section class="wr-card k-${c.k}" style="--k:${WR_HEX[c.k]||'#F4F3EE'}" data-type="${c.type}" data-pos="${i>3?3:i}">${wrCardHTML(c)}</section>`).join('')}</div>
       <p class="wr-live" aria-live="polite"></p></div>
       ${N>1?`<button class="wr-nav prev" aria-label="Previous card">${I('chev',24)}</button><button class="wr-nav next" aria-label="Next card">${I('chev',24)}</button>`:''}`;
@@ -8416,6 +8422,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     window.addEventListener('resize', wrOnResize);
     const deckEl=ov.querySelector('.wr-deck');
     ov.querySelector('.wr-close').addEventListener('click', ()=>WrappedUI.close());
+    ov.querySelector('.wr-snd').addEventListener('click', ()=>WrappedUI.music());
+    if(wrMusicPref()) wrMusicGo();   // you left it on last time
     ov.querySelector('.wr-nav.prev')?.addEventListener('click', ()=>wrShow(wrIdx-1));
     ov.querySelector('.wr-nav.next')?.addEventListener('click', ()=>wrShow(wrIdx+1));
     deckEl.addEventListener('click', e=>{
@@ -8445,6 +8453,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   };
   WrappedUI.close=function(quiet){
     const ov=document.getElementById('wrapped-overlay'); if(ov) ov.remove();
+    try{ WrMusic.stop(); }catch(e){}
     if(wrKeyH){ window.removeEventListener('keydown', wrKeyH, true); wrKeyH=null; }
     window.removeEventListener('resize', wrOnResize);
     wrImg=null;
@@ -8482,6 +8491,99 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(r) wrDownload(r.blob, r.sh.file);
   };
   WrappedUI._image=async function(on){ const sh=wrDeck?.cards.find(c=>c.type==='share')?.share; if(!sh) return null; const cv=await wrDrawShare(sh, !!on); return {w:cv.width, h:cv.height, url:cv.toDataURL('image/png')}; };   // for checks
+  // ── Wrapped: music ──
+  // A short, bright loop written in code and played by the phone itself: no file to download, nothing to license.
+  // Off until you turn it on with the speaker button, then kept on. Phones only allow sound straight after a tap,
+  // so it starts from one. Eight bars at 100 bpm, two on each chord: C major 7, A minor, F major 7, G.
+  const WrMusic=(()=>{
+    const BPM=100, S16=60/BPM/4, STEPS=128;
+    const PROG=[[36,[60,64,67,71]],[33,[57,60,64,71]],[41,[57,60,64,65]],[43,[59,62,64,67]]];   // bass root, chord (MIDI notes)
+    const ARP=[0,1,2,3,2,1,3,2];                                    // the plucked pattern, one note every eighth
+    const HOOK=[[0,79],[3,76],[6,74],[10,72],[12,74]];              // the little tune in the second bar of each chord
+    const mf=n=>440*Math.pow(2,(n-69)/12);
+    let ctx=null, g=null, timer=null, next=0, step=0, on=false, stopT=null;
+    function graph(c){
+      const master=c.createGain(); master.gain.value=0;
+      const comp=c.createDynamicsCompressor(); comp.threshold.value=-16; comp.knee.value=12; comp.ratio.value=3; comp.attack.value=.01; comp.release.value=.2;
+      const tone=c.createBiquadFilter(); tone.type='lowpass'; tone.frequency.value=6500;
+      const bus=c.createGain();
+      const rev=c.createConvolver(), len=Math.floor(c.sampleRate*1.4), ir=c.createBuffer(2,len,c.sampleRate);
+      for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3); }
+      rev.buffer=ir; const wet=c.createGain(); wet.gain.value=.25;
+      bus.connect(tone); bus.connect(rev); rev.connect(wet); wet.connect(tone); tone.connect(comp); comp.connect(master); master.connect(c.destination);
+      const nb=c.createBuffer(1,c.sampleRate,c.sampleRate), nd=nb.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+      return {c, master, bus, nb};
+    }
+    function osc(G,type,f,t,att,hold,dec,vol){
+      const o=G.c.createOscillator(), a=G.c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+      a.gain.setValueAtTime(0,t); a.gain.linearRampToValueAtTime(vol,t+att); a.gain.setTargetAtTime(0,t+att+hold,dec);
+      o.connect(a); a.connect(G.bus); o.start(t); o.stop(t+att+hold+dec*7);
+    }
+    function noise(G,t,type,freq,vol,dec){
+      const s=G.c.createBufferSource(), f=G.c.createBiquadFilter(), a=G.c.createGain(); s.buffer=G.nb; f.type=type; f.frequency.value=freq; f.Q.value=.8;
+      a.gain.setValueAtTime(vol,t); a.gain.setTargetAtTime(0,t+.005,dec); s.connect(f); f.connect(a); a.connect(G.bus); s.start(t, Math.random()*.5); s.stop(t+dec*8);
+    }
+    function kick(G,t){
+      const o=G.c.createOscillator(), a=G.c.createGain(); o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(42,t+.12);
+      a.gain.setValueAtTime(.55,t); a.gain.setTargetAtTime(0,t+.02,.09); o.connect(a); a.connect(G.bus); o.start(t); o.stop(t+.6);
+    }
+    function play(G,s,t){
+      const bar=Math.floor(s/16), x=s%16, [root,ch]=PROG[Math.floor(bar/2)%4];
+      if(x===0||x===8) kick(G,t);
+      if(x===4||x===12) noise(G,t,'bandpass',1900,.16,.06);                     // clap
+      if(x%2===0) noise(G,t,'highpass',8000,x%4===2?.05:.03,.025);              // hat, a touch louder off the beat
+      if(bar%2===0 && x===0) ch.forEach(n=>{ osc(G,'triangle',mf(n),t,.35,S16*28,.5,.028); osc(G,'sine',mf(n+12)*1.003,t,.5,S16*26,.5,.012); });
+      if(x%2===0) osc(G,'sine',mf(ch[ARP[(x/2)%8]]+12),t,.004,.02,.12,.075);
+      if(x===0||x===6||x===8||x===14) osc(G,'triangle',mf(root+12),t,.006,S16*(x===14?1:1.6),.08,.16);
+      if(bar%2===1) HOOK.forEach(([st,n])=>{ if(st===x) osc(G,'sine',mf(n),t,.008,S16*1.2,.25,.06); });
+    }
+    function tick(){ if(!g) return; while(next<ctx.currentTime+.15){ play(g,step,next); next+=S16; step=(step+1)%STEPS; } }
+    function prime(){   // make (or wake) the sound engine; call it inside a tap
+      try{
+        if(!ctx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false; ctx=new AC(); g=graph(ctx); }
+        if(ctx.state!=='running') ctx.resume().catch(()=>{});
+        return true;
+      }catch(e){ return false; }
+    }
+    function start(){
+      if(!prime()) return Promise.resolve(false);
+      try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}   // you asked for it, so it plays like a video would
+      on=true; clearTimeout(stopT); const now=ctx.currentTime, gn=g.master.gain;
+      gn.cancelScheduledValues(now); gn.setValueAtTime(gn.value,now); gn.setTargetAtTime(.7,now,.6);
+      if(!timer){ next=now+.06; timer=setInterval(tick,25); tick(); }
+      return (ctx.state==='running'?Promise.resolve():ctx.resume()).then(()=>ctx.state==='running').catch(()=>false);
+    }
+    function stop(fast){
+      on=false; if(!ctx) return; const now=ctx.currentTime, gn=g.master.gain;
+      gn.cancelScheduledValues(now); gn.setValueAtTime(gn.value,now); gn.setTargetAtTime(0,now,fast?.05:.18);
+      clearTimeout(stopT); stopT=setTimeout(()=>{ if(on) return; clearInterval(timer); timer=null;
+        try{ ctx.suspend(); }catch(e){} try{ if(navigator.audioSession) navigator.audioSession.type='auto'; }catch(e){} }, fast?250:900);
+    }
+    async function render(sec){   // for checks: play it into a buffer and measure it
+      const sr=22050, oc=new OfflineAudioContext(2,sr*sec,sr), G=graph(oc); G.master.gain.value=.7;
+      for(let s=0,t=.02; t<sec; s=(s+1)%STEPS, t+=S16) play(G,s,t);
+      const buf=await oc.startRendering(); let peak=0, sum=0, n=0;
+      for(let c=0;c<2;c++){ const d=buf.getChannelData(c); for(let i=0;i<d.length;i++){ const v=Math.abs(d[i]); if(v>peak) peak=v; sum+=d[i]*d[i]; n++; } }
+      return {peak, rms:Math.sqrt(sum/n)};
+    }
+    return {start, stop, prime, on:()=>on, state:()=>ctx?ctx.state:'none', render};
+  })();
+  const wrMusicPref=()=>{ try{ return localStorage.getItem('w_wr_music')==='1'; }catch(e){ return false; } };
+  const WR_SND='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  function wrSndShow(playing){ const b=document.querySelector('#wrapped-overlay .wr-snd'); if(b) b.setAttribute('aria-pressed', String(!!playing)); }
+  function wrMusicGo(){ wrSndShow(true); WrMusic.start().then(ok=>{ if(document.getElementById('wrapped-overlay')) wrSndShow(ok && WrMusic.on()); }); }
+  WrappedUI.music=function(){
+    if(WrMusic.on()){ WrMusic.stop(); wrSndShow(false); try{ localStorage.setItem('w_wr_music','0'); }catch(e){} }
+    else { try{ localStorage.setItem('w_wr_music','1'); }catch(e){} wrMusicGo(); }
+  };
+  WrappedUI._music=()=>({on:WrMusic.on(), state:WrMusic.state()});
+  WrappedUI._render=sec=>WrMusic.render(sec);
+  // switching away pauses it; coming back picks it up again
+  let wrMusicHeld=false;
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState==='hidden'){ if(WrMusic.on()){ WrMusic.stop(true); wrMusicHeld=true; } }
+    else if(wrMusicHeld){ wrMusicHeld=false; if(document.getElementById('wrapped-overlay')) wrMusicGo(); }
+  });
   // Home: for the first week of a month, last month's Wrapped sits on top of the card stack
   function wrHomeCard(){
     if(wrNow().getDate()>7) return '';
@@ -8493,6 +8595,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   // then the deck appears on top and the fan deals in
   window.wWrGrow=function(btn, y, m){
     const card=btn.closest('.w-card'); let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    if(wrMusicPref()) WrMusic.prime();
     if(!card || still || typeof Element.prototype.animate!=='function' || document.querySelector('.wr-grow')){ openWrapped(y,m); return; }
     const r=card.getBoundingClientRect(), W=innerWidth, H=innerHeight, cut=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round 30px)`;
     const g=document.createElement('div'); g.className='wr-grow'; g.setAttribute('aria-hidden','true'); g.style.clipPath=cut; document.body.appendChild(g);
