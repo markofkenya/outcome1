@@ -1041,6 +1041,8 @@ input[type="date"]:not(:disabled){cursor:pointer}
 div.w-row{cursor:default}
 .w-row:last-child{border-bottom:0}
 .w-tile{width:52px;height:52px;border-radius:16px;background:var(--bg4);display:grid;place-items:center;flex:none;color:var(--text)}
+.w-dial{width:52px;height:52px;display:grid;place-items:center;flex:none;color:var(--text)}
+.w-dial svg{width:48px;height:48px;display:block}
 .w-tile.done{background:var(--c-quick);color:#1E1E1E}
 .w-row-m{flex:1;min-width:0;display:block}
 .w-row-t{display:block;font:600 17px/1.25 var(--font);letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -1139,6 +1141,7 @@ div.w-row{cursor:default}
   .w-list,.grid:has(>.w-req),.dops-grid{padding:2px 16px;border-radius:24px}
   .w-row,.w-req{gap:12px;padding:15px 0}
   .w-tile{width:44px;height:44px;border-radius:14px}
+  .w-dial{width:44px;height:44px}.w-dial svg{width:44px;height:44px}
   .w-row-t{font-size:16px}.w-row-s{font-size:13px}.w-row-v{font-size:17px}
   .w-step button{width:32px;height:32px;font-size:17px}
   .w-step input{width:40px;font-size:19px}
@@ -7676,15 +7679,32 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     [[specReqs(),'specialty',sp.short],[visibleGimReqs(),'gim','GIM']].forEach(([reqs,tab,lab])=>Object.entries(reqs).forEach(([id,r])=>{
       if(!thisYear(r)) return; const st=reqStatus(id,r); if(st!=='unmet'&&st!=='partial') return;
       const v=getReqVal(id,r), num=r.type==='number', t=r.target||1;
-      open.push({tab,lab,label:r.label,pct:num?Math.min(100,Math.round(v/t*100)):0,val:num?`${v} / ${t}`:'To do',s2:num?`${r1(Math.max(0,t-v))} to go`:'',due:deadlineText(r)});
+      open.push({tab,lab,label:r.label,num,v:Number(v)||0,t,pct:num?Math.min(100,Math.round(v/t*100)):0,val:num?`${v} / ${t}`:'To do',s2:num?`${r1(Math.max(0,t-v))} to go`:'',due:deadlineText(r)});
     }));
     [[specDopsStats(),'specialty',sp.short],[gimDopsStats(),'gim','GIM']].forEach(([s,tab,lab])=>{
-      if(s && s.total && s.met<s.total) open.push({tab,lab,label:s.label||'DOPS',pct:Math.round(s.met/s.total*100),val:`${s.met} / ${s.total}`,s2:'signed',due:'DOPS'});
+      if(s && s.total && s.met<s.total) open.push({tab,lab,label:s.label||'DOPS',num:true,v:s.met,t:s.total,pct:Math.round(s.met/s.total*100),val:`${s.met} / ${s.total}`,s2:'signed',due:'DOPS'});
     });
     open.sort((a,b)=>a.pct-b.pct);
     if(yearLocked()) open.length=0;
     needRows().reverse().forEach(n=>open.unshift({tab:'arcp',lab:n.label,label:n.n,pct:0,val:'To do',s2:'',due:'Development need',need:true}));
     return open;
+  }
+  // Still to close: one piece of the ring for each thing you need (bigger targets in twelfths), dark for done and the
+  // area's colour for what's left. A yes/no item is a tick box, so "not started" never looks like "0 of 12".
+  const dialArc=(r,a0,a1)=>{ const p=a=>[24+r*Math.sin(a*Math.PI/180), 24-r*Math.cos(a*Math.PI/180)], [x0,y0]=p(a0), [x1,y1]=p(a1);
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+  function dial(o){
+    if(o.need) return `<span class="w-dial">${I('flag',22)}</span>`;
+    const col=o.tab==='gim'?'var(--c-gim)':'var(--c-spec)';
+    if(!o.num) return `<span class="w-dial"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="13" y="13" width="22" height="22" rx="6.5" fill="${col}" stroke="var(--text)" stroke-width="2.5"/></svg></span>`;
+    const t=Math.max(1,Number(o.t)||1), v=Math.max(0,Number(o.v)||0), small=t<=12, n=small?Math.max(1,Math.round(t)):12;
+    let done=small?Math.floor(v):Math.round(v/t*12);
+    if(!small && v>0) done=Math.max(1,done);   // a start always shows
+    done=Math.min(n-(v<t?1:0), done);           // and it's never full until it's met
+    let s='';
+    if(n===1) s=`<circle cx="24" cy="24" r="19" fill="none" stroke="${done?'var(--text)':col}" stroke-width="8"/>`;
+    else { const step=360/n, gap=step*.16; for(let i=0;i<n;i++) s+=`<path d="${dialArc(19,i*step+gap/2,(i+1)*step-gap/2)}" fill="none" stroke="${i<done?'var(--text)':col}" stroke-width="8"/>`; }
+    return `<span class="w-dial" data-done="${done}" data-of="${n}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${s}</svg></span>`;
   }
   // From two weeks before the portfolio locks the ARCP card turns amber, then red for the last 3 days
   function lockAlarm(p){
@@ -7729,7 +7749,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
 
     const showAll=!!window.__wAllOpen, shown=showAll?open:open.slice(0,6);
     const openRows=open.length
-      ? shown.map(o=>`<button class="w-row" onclick="setTab('${o.tab}')">${o.need?`<span class="w-tile">${I('flag',22)}</span>`:ring(o.pct)}<span class="w-row-m"><span class="w-row-t">${safe(o.label)}</span><span class="w-row-s">${safe(o.lab)} · ${safe(o.due)}</span></span><span class="w-row-r"><span class="w-row-v">${safe(o.val)}</span><span class="w-row-s">${safe(o.s2)}</span></span></button>`).join('')+(open.length>6?`<button class="w-more" onclick="window.__wAllOpen=!window.__wAllOpen;render()">${showAll?'Show fewer':`Show all ${open.length}`}</button>`:'')
+      ? shown.map(o=>`<button class="w-row" onclick="setTab('${o.tab}')">${dial(o)}<span class="w-row-m"><span class="w-row-t">${safe(o.label)}</span><span class="w-row-s">${safe(o.lab)} · ${safe(o.due)}</span></span><span class="w-row-r"><span class="w-row-v">${safe(o.val)}</span><span class="w-row-s">${safe(o.s2)}</span></span></button>`).join('')+(open.length>6?`<button class="w-more" onclick="window.__wAllOpen=!window.__wAllOpen;render()">${showAll?'Show fewer':`Show all ${open.length}`}</button>`:'')
       : `<div class="w-empty">${yearLocked()?`${currentYear} is signed off. Nothing left to close.`:'Everything due this year is met.'}</div>`;
     const recent=feed();
     const recentRows=recent.length
