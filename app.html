@@ -2210,6 +2210,8 @@ body.focus .ag-eye{color:var(--text)}
 /* ═══ Wrapped: a deck of cards in the app's colours, the next two peeking out behind ═══ */
 #wrapped-overlay{position:fixed;inset:0;z-index:10000;background:#1E1E1E;color:#1E1E1E;font-family:var(--font);-webkit-tap-highlight-color:transparent;overscroll-behavior:contain;animation:wrIn .25s ease both}
 #wrapped-overlay *{box-sizing:border-box}
+#wrapped-overlay.grown{animation:none}
+.wr-grow{position:fixed;inset:0;z-index:9999;background:#FFFFFF;pointer-events:none;will-change:clip-path}
 @keyframes wrIn{from{opacity:0}to{opacity:1}}
 .wr-screen{position:relative;height:100%;max-width:460px;margin:0 auto;overflow:hidden}
 .wr-segments{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:8;display:flex;gap:4px}
@@ -7887,9 +7889,9 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   };
   // ✦ on Home: last month's Wrapped, or a card saying there's nothing in it yet
   window.wWrapped = function(){ const lc=lastCompletedMonth(); openWrapped(lc.year, lc.month); };
-  window.openWrapped = function(y, m){
+  window.openWrapped = function(y, m, opts){
     if(y===undefined){ const lc=lastCompletedMonth(); y=lc.year; m=lc.month; }
-    try{ WrappedUI.open(wrCount(wrKey(y,m)) ? buildMonthDeck(y,m) : wrEmptyDeck(y,m)); }
+    try{ WrappedUI.open(wrCount(wrKey(y,m)) ? buildMonthDeck(y,m) : wrEmptyDeck(y,m), opts); }
     catch(e){ console.error('[Outcome1] Wrapped failed', e); try{ wToast('Could not open Wrapped'); }catch(x){} }
   };
   // The first time the app opens in a new month, last month's Wrapped opens by itself (once, and only for a busy month)
@@ -8090,6 +8092,14 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       desc:b.d+'.', text:more.length?`Also this ${per}: ${more.slice(0,3).join(', ')}${more.length>3?` and ${more.length-3} more`:''}.`:'',
       pill:nx&&nextGr?{t:`${nextGr} at ${bdNum(nx)} ${b.unit}`}:(b.tiers.length>1&&gr==='g'?{t:'Top grade'}:null) };
   }
+  // the next exam you're booked on, if it's still to come: the SCE (or ESENeph) date, or for IMT the next MRCP sitting
+  function wrExam(){
+    let name='', date='';
+    if(isIMT()){ const n=mrcpNext(); if(n){ name=n.name==='Part 2 written'?'MRCP Part 2':n.name==='PACES'?'PACES':'MRCP Part 1'; date=n.date; } }
+    else { const req=specReqs().spec_sce; if(req && !getReqVal('spec_sce',req) && state.sceDate){ name=examShort(); date=state.sceDate; } }
+    const d=new Date(String(date||'').slice(0,10)+'T00:00:00'); if(!name || isNaN(d)) return null;
+    const days=Math.round((d-today0())/DAY); return days>=0 ? {name, days} : null;
+  }
   function wrFirstText(firsts){
     const signed=n=>entries('procedures').some(e=>e.dops==='Yes' && (normProcName(e.type)||e.type)===n), todo=firsts.filter(n=>!signed(n));
     const lead=firsts.length>1 ? `Plus ${wrPl(firsts.length-1,'other new procedure')}.` : 'New territory on the curriculum.';
@@ -8115,25 +8125,26 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(s.teachN) rows.push({l:'Teaching', s:D.teach[0]?.topic||wrPl(s.teachN,'session'), v:s.teachH?r1(s.teachH)+'h':s.teachN});
     if(s.simH) rows.push({l:'Simulation', s:'', v:r1(s.simH)+'h'});
     if(rows.length) cards.push({ type:'rows', k:'salmon', title:'Your month in numbers', rows:rows.slice(0,6), foot:`${wrPl(D.n,'entry','entries')} in ${mn}.` });
-    if(s.firsts.length) cards.push({ type:'big', k:'lime', title:'A first', head:`Your first ${s.firsts[0].toLowerCase()}.`, long:s.firsts[0].length>18,
+    if(s.firsts.length) cards.push({ id:'first', type:'big', k:'lime', title:'A first', head:`Your first ${s.firsts[0].toLowerCase()}.`, long:s.firsts[0].length>18,
       text:wrFirstText(s.firsts) });
     if(s.procRank.length && s.procRank[0].count>=2){ const top=s.procRank[0], every=Math.max(1,Math.round(new Date(y,m,0).getDate()/top.count));
-      cards.push({ type:'big', k:'salmon', title:s.procRank.length>1?'Your most-logged procedures':'Your most-logged procedure', ranks:s.procRank.slice(0,4),
+      cards.push({ id:'ranks', type:'big', k:'salmon', title:s.procRank.length>1?'Your most-logged procedures':'Your most-logged procedure', ranks:s.procRank.slice(0,4),
         text:top.count>=4?`That’s a procedure every ${wrPl(every,'day')}. Safe hands.`:'Your hands-on highlight this month.' }); }
     if(D.ticks.length){
       const rq=reqSummary(yM), bars=[];
       if(rq?.spec.total) bars.push({l:specCfg().short, v:`${rq.spec.met} of ${rq.spec.total}`, p:rq.spec.pct});
       if(rq && !imt && rq.gim.total) bars.push({l:'GIM', v:`${rq.gim.met} of ${rq.gim.total}`, p:rq.gim.pct});
-      const pi=panelInfo(), lab=v=>v.g==='g' && !/^gim\b/i.test(v.l) ? `GIM ${v.l}` : v.l;
+      const pi=panelInfo(), lab=v=>v.g==='g' && !/^gim\b/i.test(v.l) ? `GIM ${v.l}` : v.l, pills=[];
+      if(isLast && yM===currentYear && !yearLocked() && pi.days>=0) pills.push({icon:'cal', t:pi.days===0?'ARCP today':`ARCP in ${wrPl(pi.days,'day')}`});
+      const ex=wrExam(); if(isLast && ex) pills.push({icon:'grad', t:ex.days===0?`${ex.name} today`:`${ex.name} in ${wrPl(ex.days,'day')}`});
       const list=D.ticks.slice(0, D.ticks.length>4?3:4).map(lab); if(D.ticks.length>4) list.push(`And ${D.ticks.length-3} more`);
-      cards.push({ type:'big', k:'lilac', title:'Curriculum check', n:D.ticks.length, side:true,
-        unit:`${D.ticks.length===1?'requirement':'requirements'} ticked off in ${mn}`, list, bars,
-        pill:isLast && yM===currentYear && !yearLocked() && pi.days>=0 ? {icon:'cal', t:pi.days===0?'ARCP today':`ARCP in ${wrPl(pi.days,'day')}`} : null });
+      cards.push({ id:'check', type:'big', k:'lilac', title:'Curriculum check', n:D.ticks.length, side:true,
+        unit:`${D.ticks.length===1?'requirement':'requirements'} ticked off in ${mn}`, list, bars, pills });
     }
     if(D.passes.length){
       const parts=MRCP_PARTS.map(([p,n])=>{ const ok=mrcpSits(p).filter(x=>x.result==='Pass').map(x=>String(x.date||'')).sort()[0]; return {n, on:ok!==undefined, d:ok?wrMon(ok):'', hi:D.passes.some(x=>x.p===p)}; });
       const got=parts.filter(x=>x.on).length, names=D.passes.map(x=>x.n==='Part 2 written'?'Part 2':x.n);
-      cards.push({ type:'big', k:'lime', title:'MRCP(UK)', head:`You passed ${names.join(' and ')}.`, sub:got===3?'That’s the full diploma.':`${got} of 3 parts done.`, table:parts,
+      cards.push({ id:'mrcp', type:'big', k:'lime', title:'MRCP(UK)', head:`You passed ${names.join(' and ')}.`, sub:got===3?'That’s the full diploma.':`${got} of 3 parts done.`, table:parts,
         pill:imt && bdOn() ? {icon:'grad', t:`Flying Colours: ${['','bronze','silver','gold'][got]}`} : null });
     }
     if(imt && D.mcrs.length){
@@ -8145,7 +8156,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       const left=post?.end ? Math.round((new Date(post.end+'T00:00:00')-today0())/(DAY*30.4)) : 0;
       const span=post?[wrMon(post.start), post.end?wrMon(post.end):''].filter(Boolean).join(' to ')+(left>0?`, ${wrPl(left,'month')} left`:''):'';
       const crit=D.mcrs.some(x=>rotCritical(mcrPost(x))), geri=D.mcrs.some(x=>rotGeri(mcrPost(x)));
-      cards.push({ type:'big', k:'orange', title:'MCRs and rotation', n:D.mcrs.length, side:true,
+      cards.push({ id:'mcrs', type:'big', k:'orange', title:'MCRs and rotation', n:D.mcrs.length, side:true,
         unit:`${D.mcrs.length===1?'consultant report':'consultant reports'} in ${mn}`, bars,
         tile:post?{k:'Your post', t:post.post||'Rotation', s:span}:null,
         pill:crit?{icon:'check', t:'Critical care MCR done'}:geri?{icon:'check', t:'Geriatrics MCR done'}:null });
@@ -8153,28 +8164,36 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(imt && D.road.length){
       const ry=D.road[0].y, items=roadItems(ry), fresh=new Set(D.road.map(v=>v.k)), done=items.filter(i=>i.on).length;
       const segs=[...items.filter(i=>i.on && !fresh.has(i.k)).map(()=>'on'), ...items.filter(i=>i.on && fresh.has(i.k)).map(()=>'new'), ...items.filter(i=>!i.on).map(()=>'')];
-      cards.push({ type:'big', k:'road', title:roadName(ry), n:`${done} of ${items.length}`, unit:`of the ${ry} list done`, segs,
+      cards.push({ id:'road', type:'big', k:'road', title:roadName(ry), n:`${done} of ${items.length}`, unit:`of the ${ry} list done`, segs,
         lh:'New this month', list:D.road.map(v=>v.l), fresh:true, todoH:items.some(i=>!i.on)?'Still to do':'', todo:items.filter(i=>!i.on).slice(0,3).map(i=>i.t) });
     }
     if(imt){ const ups=wrLevelUps(D.key);
       if(ups.length){ const all=Object.keys(specCfg().procLv||{}).every(p=>{ try{ const st=procStatus(p,yM); return !st.lv || st.met; }catch(e){ return true; } });
-        cards.push({ type:'big', k:'cyan', title:'Procedures', head:`${ups.length===1?'1 moved':ups.length+' moved'} up a level.`, levels:ups.slice(0,3), text:all?`Every procedure is at its ${yM} level.`:'' }); } }
+        cards.push({ id:'levels', type:'big', k:'cyan', title:'Procedures', head:`${ups.length===1?'1 moved':ups.length+' moved'} up a level.`, levels:ups.slice(0,3), text:all?`Every procedure is at its ${yM} level.`:'' }); } }
     if(D.fb.length){
       const tot=D.fb.reduce((a,e)=>a+(Number(e.feedbackCount)||0),0), e=D.fb[0], d=String(e.date||'');
       const day=/^\d{4}-\d{2}-\d{2}/.test(d)?new Date(d.slice(0,10)+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'';
-      cards.push({ type:'big', k:'cyan', title:'Teaching feedback', n:tot, unit:tot===1?'person gave feedback on your teaching':'people gave feedback on your teaching',
+      cards.push({ id:'feedback', type:'big', k:'cyan', title:'Teaching feedback', n:tot, unit:tot===1?'person gave feedback on your teaching':'people gave feedback on your teaching',
         tile:{qr:true, t:e.topic||e.type||'Teaching', s:[e.type&&e.topic?e.type:'', e.audience?`for ${e.audience}`:'', day].filter(Boolean).join(' · ')},
         text:D.fb.length>1?`Across ${wrPl(D.fb.length,'session')}.`:'', pill:{ink:true, icon:'file', t:'Open the feedback summary', on:`WrappedUI.close();openFeedback(${JSON.stringify(String(e.id))})`} });
     }
-    if(D.trophies.length) cards.push(wrTrophyCard(D.trophies,'month'));
-    if(s.streak.len>=3) cards.push({ type:'big', k:'road', title:'Your longest streak', n:s.streak.len, side:true, unit:'days in a row with an entry',
+    if(D.trophies.length) cards.push({ id:'trophy', ...wrTrophyCard(D.trophies,'month') });
+    if(s.streak.len>=3) cards.push({ id:'streak', type:'big', k:'road', title:'Your longest streak', n:s.streak.len, side:true, unit:'days in a row with an entry',
       text:`${fmtD(new Date(s.streak.start))} to ${fmtD(new Date(s.streak.end))}.` });
     const mix=wrMix(s, D.takes), pc=wrPersonCard(mix,'month','This month you were');
     cards.push(pc);
     cards.push({ type:'share', k:'share', share:{ label:`${mn} ${y}`, title:'My month in training', who:wrSpecLab(yM), whoName:wrWho()?`${wrWho()} · ${wrSpecLab(yM)}`:'',
       tiles:wrShareTiles([{v:D.takes,l:'takes'},{v:s.clinics,l:'clinics'},{v:s.cpdH?r1(s.cpdH)+'h':0,l:'CPD'},{v:s.procs,l:'procedures'},{v:s.feedback,l:'feedback responses'},{v:s.teachH?r1(s.teachH)+'h':0,l:'teaching'},{v:D.mcrs.length,l:'MCRs'},{v:s.simH?r1(s.simH)+'h':0,l:'simulation'}]),
       pLab:'This month I was', persona:pc.persona, file:`outcome1-wrapped-${D.key}` } });
-    return { label:`${mn} ${y}`, cards:wrNoRepeats(cards) };
+    return { label:`${mn} ${y}`, cards:wrNoRepeats(wrCap(cards, 8)) };
+  }
+  // Too many cards and it stops feeling like a story. Intro, numbers, personality and share always stay;
+  // the rest go in this order until the month fits.
+  const WR_DROP=['streak','ranks','first','mcrs','levels','feedback','road','trophy','check','mrcp'];
+  function wrCap(cards, max){
+    let out=cards.slice();
+    for(const id of WR_DROP){ if(out.length<=max) break; out=out.filter(c=>c.id!==id); }
+    return out;
   }
   function wrEmptyDeck(y,m){
     const mn=WR_MONTHS[m-1], key=wrKey(y,m), nx=WR_MONTHS[m%12];
@@ -8293,6 +8312,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(c.tile) h+=`<div class="wr-tile ${c.tile.dark?'dark':''} ${c.tile.qr?'row':''}">${c.tile.qr?WR_QR:''}<span class="wr-tt">${c.tile.k?`<small>${e(c.tile.k)}</small>`:''}<b>${e(c.tile.t)}</b>${c.tile.s?`<span>${e(c.tile.s)}</span>`:''}</span></div>`;
     if(c.text) h+=`<p class="wr-text">${e(c.text)}</p>`;
     if(c.traits) h+=`<div class="wr-pills">${c.traits.map(t=>`<span class="wr-pill">${e(t)}</span>`).join('')}</div>`;
+    if(c.pills?.length) h+=`<div class="wr-pills">${c.pills.map(p=>`<span class="wr-pill">${p.icon?I(p.icon,16):''}<span>${e(p.t)}</span></span>`).join('')}</div>`;
     if(c.pill) h+=c.pill.on ? `<button class="wr-pill solo ${c.pill.ink?'ink':''}" onclick="${c.pill.on}">${c.pill.icon?I(c.pill.icon,16):''}<span>${e(c.pill.t)}</span></button>`
                             : `<span class="wr-pill solo">${c.pill.icon?I(c.pill.icon,16):''}<span>${e(c.pill.t)}</span></span>`;
     if(c.foot) h+=`<p class="wr-foot">${e(c.foot)}</p>`;
@@ -8380,11 +8400,11 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     });
   }
   let wrFitT=null; const wrOnResize=()=>{ clearTimeout(wrFitT); wrFitT=setTimeout(wrFit,120); };
-  WrappedUI.open=function(deck){
+  WrappedUI.open=function(deck, opts){
     WrappedUI.close(true);
     wrDeck=deck; wrIdx=0; wrPrevFocus=document.activeElement;
     const N=deck.cards.length, ov=document.createElement('div');
-    ov.id='wrapped-overlay'; ov.className='show'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',`${deck.label} Wrapped`);
+    ov.id='wrapped-overlay'; ov.className='show'+(opts?.grown?' grown':''); ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',`${deck.label} Wrapped`);
     ov.innerHTML=`<div class="wr-screen">
       ${N>1?`<div class="wr-segments" aria-hidden="true">${deck.cards.map(()=>'<div class="wr-seg"><span class="f"></span></div>').join('')}</div>`:''}
       <div class="wr-top"><span class="wr-brand">${safe(deck.label)}</span><button class="wr-close" aria-label="Close Wrapped">${I('x',20)}</button></div>
@@ -8467,8 +8487,19 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(wrNow().getDate()>7) return '';
     const lc=lastCompletedMonth(), key=wrKey(lc.year,lc.month), n=wrCount(key), mn=WR_MONTHS[lc.month-1];
     if(!n || state.profile?.wrappedHomeOff===key) return '';
-    return `<div class="w-card w-wrcard" style="--c:#FFFFFF"><button class="w-cardlink" aria-label="Open your ${mn} Wrapped" onclick="openWrapped(${lc.year},${lc.month})"></button><span class="l"><span class="w-lrow"><b>${mn}, wrapped</b></span><small>${wrPl(n,'entry','entries')}. Tap to open.</small></span><span class="r"><span class="w-rrow">${WR_FAN('w-wrfan',14,false)}<button class="w-wrx" onclick="wWrHide('${key}')" aria-label="Remove ${mn}’s Wrapped from Home" title="Remove from Home">${I('x',18)}</button></span></span></div>`;
+    return `<div class="w-card w-wrcard" style="--c:#FFFFFF"><button class="w-cardlink" aria-label="Open your ${mn} Wrapped" onclick="wWrGrow(this,${lc.year},${lc.month})"></button><span class="l"><span class="w-lrow"><b>${mn}, wrapped</b></span><small>${wrPl(n,'entry','entries')}. Tap to open.</small></span><span class="r"><span class="w-rrow">${WR_FAN('w-wrfan',14,false)}<button class="w-wrx" onclick="wWrHide('${key}')" aria-label="Remove ${mn}’s Wrapped from Home" title="Remove from Home">${I('x',18)}</button></span></span></div>`;
   }
+  // Like every Home card, it grows into its screen: the white card opens out to the whole screen and darkens,
+  // then the deck appears on top and the fan deals in
+  window.wWrGrow=function(btn, y, m){
+    const card=btn.closest('.w-card'); let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    if(!card || still || typeof Element.prototype.animate!=='function' || document.querySelector('.wr-grow')){ openWrapped(y,m); return; }
+    const r=card.getBoundingClientRect(), W=innerWidth, H=innerHeight, cut=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round 30px)`;
+    const g=document.createElement('div'); g.className='wr-grow'; g.setAttribute('aria-hidden','true'); g.style.clipPath=cut; document.body.appendChild(g);
+    const a=g.animate([{clipPath:cut, background:'#FFFFFF'},{clipPath:'inset(0px 0px 0px 0px round 0px)', background:'#1E1E1E'}],{duration:440, easing:'cubic-bezier(.3,.7,.2,1)', fill:'forwards'});
+    let done=false; const go=()=>{ if(done) return; done=true; openWrapped(y,m,{grown:true}); setTimeout(()=>g.remove(),60); };
+    a.onfinish=go; setTimeout(go,900);   // never left waiting if the animation is dropped
+  };
   window.wWrHide=function(key){
     if(!state.profile) return; state.profile.wrappedHomeOff=key; saveState(); render();
     try{ wToast('Removed. Tap ✦ on Home to open it any time'); }catch(e){}
