@@ -1043,6 +1043,17 @@ div.w-row{cursor:default}
 .w-tile{width:52px;height:52px;border-radius:16px;background:var(--bg4);display:grid;place-items:center;flex:none;color:var(--text)}
 .w-dial{width:52px;height:52px;display:grid;place-items:center;flex:none;color:var(--text)}
 .w-dial svg{width:48px;height:48px;display:block}
+.w-dial>svg{grid-area:1/1}
+/* Done: the pieces spin in and close up, the lime disc lands, then the tick draws on */
+.w-dial.snap .wd-pieces{transform-origin:50% 50%;animation:wdPieces .5s cubic-bezier(.5,0,.75,0) both;animation-delay:var(--t,0ms)}
+.w-dial.snap .wd-disc{transform-origin:50% 50%;animation:wdDisc .46s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--t,0ms) + .4s)}
+.w-dial.snap .wd-tick{stroke-dasharray:var(--l);animation:wdTick .3s ease-out both;animation-delay:calc(var(--t,0ms) + .68s)}
+@keyframes wdPieces{0%{transform:rotate(0) scale(1);opacity:1}75%{opacity:1}100%{transform:rotate(150deg) scale(.5);opacity:0}}
+@keyframes wdDisc{0%{transform:scale(.35);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes wdTick{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.w-dial.snap .wd-pieces{display:none}.w-dial.snap .wd-disc,.w-dial.snap .wd-tick{animation:none!important}}
+.w-just{animation:wdJust 2.6s ease both}
+@keyframes wdJust{0%,85%{opacity:1}100%{opacity:.35}}
 .w-tile.done{background:var(--c-quick);color:#1E1E1E}
 .w-row-m{flex:1;min-width:0;display:block}
 .w-row-t{display:block;font:600 17px/1.25 var(--font);letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -7537,21 +7548,21 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     // Yearly ones need no due line (the section already says which year); the rest say when. The full rule is on the row's card.
     const sub=req.deadline==='annual' ? '' : `<span class="dl ${dc}">${safe(deadlineText(req))}</span>${req.cumulative?' · Cumulative':''}`;
     let tile, right;
-    const auto=AUTO_REQ[id];
+    const auto=AUTO_REQ[id], dcol=/^gim_/.test(id)?'var(--c-gim)':'var(--c-spec)', dkey=finalOnly?'':keyForReq(id,req);
     if(isMrcpReq(id)){
       const n=MRCP_PARTS.filter(([p])=>mrcpPassed(p)).length, need=id==='spec_mrcp1'?1:3;
-      tile = v ? doneTile() : ring(Math.round(Math.min(n,need)/need*100));
+      tile = dial({num:true, v:Math.min(n,need), t:need, done:!!v, col:dcol, key:dkey});
       right = `<div class="w-auto"><b>${Math.min(n,need)}</b><span> / ${need}</span></div><div class="w-of">part${need===1?'':'s'} passed</div><button class="w-link" onclick="wSub('mrcp')">MRCP ›</button>`;
     } else if(auto && req.type==='number'){
-      const t=req.target||1, pct=Math.min(100,Math.round(v/t*100)), left=Math.max(0,r1(t-v));
-      tile = v>=t ? doneTile() : ring(pct);
+      const t=req.target||1, left=Math.max(0,r1(t-v));
+      tile = dial({num:true, v, t, col:dcol, key:dkey});
       right = `<div class="w-auto"><b>${r1(v)}</b><span> / ${t}</span></div><div class="w-of">${safe(req.unit||'')}${left?` · ${left} to go`:''}</div><button class="w-link" onclick="${auto[1]}" ${finalOnly?'disabled':''}>${auto[0]} ›</button>`;
     } else if(req.type==='checkbox'){
-      tile = v ? doneTile() : ring(0);
+      tile = dial({num:false, done:!!v, col:dcol, key:dkey});
       right = `<button class="w-tog ${v?'on':''}" ${dis} aria-pressed="${!!v}" onclick="wToggle('${id}')">${v?'Done':'Mark done'}</button>`;
     } else {
-      const t=req.target||1, pct=Math.min(100,Math.round(v/t*100)), left=Math.max(0,r1(t-v));
-      tile = v>=t ? doneTile() : ring(pct);
+      const t=req.target||1, left=Math.max(0,r1(t-v));
+      tile = dial({num:true, v, t, col:dcol, key:dkey});
       right = `<div class="w-step"><button ${dis} aria-label="Decrease ${safe(req.label)}" onclick="wStep('${id}',-1)">−</button><input type="number" inputmode="decimal" min="0" value="${v}" ${dis} aria-label="${safe(req.label)}" onfocus="this.select()" onchange="wSet('${id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><button ${dis} aria-label="Increase ${safe(req.label)}" onclick="wStep('${id}',1)">+</button></div><div class="w-of">of ${t} ${safe(req.unit||'')}${left?` · ${left} to go`:''}</div>`;
     }
     const sce = id==='spec_sce' && !isIMT() ? sceDateBlock(v) : '';
@@ -7571,18 +7582,18 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       const req=__wReq[id], v=getReqVal(id,req), locked=yearLocked(), auto=AUTO_REQ[id];
       const finalOnly=['gim_cpd_st7','gim_sim_st7','gim_acute_st7'].includes(id) && currentYear!==finalYear(), dis=(locked||finalOnly)?'disabled':'';
       const dc=deadlinePast(req.deadline)?'past':req.deadline===currentYear?'soon':'';
-      const who=/^gim_/.test(id)?'GIM':specCfg().short;
+      const who=/^gim_/.test(id)?'GIM':specCfg().short, dcol=/^gim_/.test(id)?'var(--c-gim)':'var(--c-spec)', dkey=finalOnly?'':keyForReq(id,req);
       let prog, ctl;
       if(isMrcpReq(id)){
         const n=MRCP_PARTS.filter(([p])=>mrcpPassed(p)).length, need=id==='spec_mrcp1'?1:3;
-        prog=`<div class="w-rq-p ck">${v?doneTile():ring(Math.round(Math.min(n,need)/need*100))}<span><b>${v?'Passed':`${Math.min(n,need)} of ${need} passed`}</b></span></div>`;
+        prog=`<div class="w-rq-p ck">${dial({num:true, v:Math.min(n,need), t:need, done:!!v, col:dcol, key:dkey})}<span><b>${v?'Passed':`${Math.min(n,need)} of ${need} passed`}</b></span></div>`;
         ctl=`<p class="w-rq-auto">From your MRCP sittings.</p><button class="w-sus-go" data-rq="auto">MRCP${I('chev',18)}</button>`;
       } else if(req.type==='checkbox'){
-        prog=`<div class="w-rq-p ck">${v?doneTile():ring(0)}<span><b>${v?'Done':'Not done yet'}</b></span></div>`;
+        prog=`<div class="w-rq-p ck">${dial({num:false, done:!!v, col:dcol, key:dkey})}<span><b>${v?'Done':'Not done yet'}</b></span></div>`;
         ctl=`<button class="w-tog ${v?'on':''}" ${dis} aria-pressed="${!!v}" data-rq="tog">${v?'Done':'Mark done'}</button>`;
       } else {
-        const t=req.target||1, pct=Math.min(100,Math.round(v/t*100)), left=Math.max(0,r1(t-v));
-        prog=`<div class="w-rq-p">${v>=t?doneTile():ring(pct)}<span><b>${r1(v)}</b> / ${t} ${safe(req.unit||'')}<small>${left?`${left} to go`:'Target reached'}</small></span></div>`;
+        const t=req.target||1, left=Math.max(0,r1(t-v));
+        prog=`<div class="w-rq-p">${dial({num:true, v, t, col:dcol, key:dkey})}<span><b>${r1(v)}</b> / ${t} ${safe(req.unit||'')}<small>${left?`${left} to go`:'Target reached'}</small></span></div>`;
         ctl= auto ? `<p class="w-rq-auto">Counted from your logbook.</p><button class="w-sus-go" data-rq="auto" ${finalOnly?'disabled':''}>${safe(auto[0])}${I('chev',18)}</button>`
           : `<div class="w-step w-rq-step"><button ${dis} aria-label="Decrease ${safe(req.label)}" data-rq="-1">−</button><input type="number" inputmode="decimal" min="0" value="${v}" ${dis} aria-label="${safe(req.label)}" data-rq="set"><button ${dis} aria-label="Increase ${safe(req.label)}" data-rq="1">+</button></div>`;
       }
@@ -7679,32 +7690,55 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     [[specReqs(),'specialty',sp.short],[visibleGimReqs(),'gim','GIM']].forEach(([reqs,tab,lab])=>Object.entries(reqs).forEach(([id,r])=>{
       if(!thisYear(r)) return; const st=reqStatus(id,r); if(st!=='unmet'&&st!=='partial') return;
       const v=getReqVal(id,r), num=r.type==='number', t=r.target||1;
-      open.push({tab,lab,label:r.label,num,v:Number(v)||0,t,pct:num?Math.min(100,Math.round(v/t*100)):0,val:num?`${v} / ${t}`:'To do',s2:num?`${r1(Math.max(0,t-v))} to go`:'',due:deadlineText(r)});
+      open.push({tab,lab,label:r.label,key:keyForReq(id,r),met:()=>reqStatus(id,r)==='met',num,v:Number(v)||0,t,pct:num?Math.min(100,Math.round(v/t*100)):0,val:num?`${v} / ${t}`:'To do',s2:num?`${r1(Math.max(0,t-v))} to go`:'',due:deadlineText(r)});
     }));
     [[specDopsStats(),'specialty',sp.short],[gimDopsStats(),'gim','GIM']].forEach(([s,tab,lab])=>{
-      if(s && s.total && s.met<s.total) open.push({tab,lab,label:s.label||'DOPS',num:true,v:s.met,t:s.total,pct:Math.round(s.met/s.total*100),val:`${s.met} / ${s.total}`,s2:'signed',due:'DOPS'});
+      if(s && s.total && s.met<s.total) open.push({tab,lab,label:s.label||'DOPS',key:`dops.${tab}.${currentYear}`,met:()=>{ const x=(tab==='gim'?gimDopsStats:specDopsStats)(); return !x || x.met>=x.total; },num:true,v:s.met,t:s.total,pct:Math.round(s.met/s.total*100),val:`${s.met} / ${s.total}`,s2:'signed',due:'DOPS'});
     });
     open.sort((a,b)=>a.pct-b.pct);
     if(yearLocked()) open.length=0;
     needRows().reverse().forEach(n=>open.unshift({tab:'arcp',lab:n.label,label:n.n,pct:0,val:'To do',s2:'',due:'Development need',need:true}));
     return open;
   }
-  // Still to close: one piece of the ring for each thing you need (bigger targets in twelfths), dark for done and the
-  // area's colour for what's left. A yes/no item is a tick box, so "not started" never looks like "0 of 12".
+  // ── Dials ──
+  // A ring cut into one piece per thing needed (twelfths for bigger targets), dark for done and the area's colour for
+  // what's left; a yes/no item is a tick box, so "not started" never looks like "0 of 12". Done is a lime disc with a tick
+  // (or a lime tick box), as "done" looks everywhere in the app. The first time something you've seen open is done, its
+  // pieces spin together into the disc. What's been seen open is kept on the phone, so it still plays after a form or a
+  // trip through another screen.
+  let dialSeen=null, dialT=null; const dialSnapAt=new Map();
+  const dialStore=()=>{ if(!dialSeen){ try{ dialSeen=new Set(JSON.parse(localStorage.getItem('w_dial_open')||'[]')); }catch(e){ dialSeen=new Set(); } } return dialSeen; };
+  const dialSave=()=>{ clearTimeout(dialT); dialT=setTimeout(()=>{ try{ localStorage.setItem('w_dial_open', JSON.stringify([...dialStore()].slice(-500))); }catch(e){} },250); };
+  // How far into its snap an item is (ms), or -1. A re-render mid-snap picks the animation up where it was.
+  function dialMark(key, done){
+    if(!key) return -1; const S=dialStore(), now=Date.now();
+    if(!done){ dialSnapAt.delete(key); if(!S.has(key)){ S.add(key); dialSave(); } return -1; }
+    if(S.has(key)){ S.delete(key); dialSave(); dialSnapAt.set(key, now); return 0; }
+    const at=dialSnapAt.get(key); return at!==undefined && now-at<1400 ? now-at : -1;
+  }
+  window.dialWillSnap=key=>!!key && dialStore().has(key);
   const dialArc=(r,a0,a1)=>{ const p=a=>[24+r*Math.sin(a*Math.PI/180), 24-r*Math.cos(a*Math.PI/180)], [x0,y0]=p(a0), [x1,y1]=p(a1);
     return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+  function dialPieces(n, done, col){
+    if(n===1) return `<circle cx="24" cy="24" r="19" fill="none" stroke="${done?'var(--text)':col}" stroke-width="8"/>`;
+    const step=360/n, gap=step*.16; let s='';
+    for(let i=0;i<n;i++) s+=`<path d="${dialArc(19,i*step+gap/2,(i+1)*step-gap/2)}" fill="none" stroke="${i<done?'var(--text)':col}" stroke-width="8"/>`;
+    return s;
+  }
+  const DIAL_SVG='viewBox="0 0 48 48" aria-hidden="true" focusable="false"';
   function dial(o){
     if(o.need) return `<span class="w-dial">${I('flag',22)}</span>`;
-    const col=o.tab==='gim'?'var(--c-gim)':'var(--c-spec)';
-    if(!o.num) return `<span class="w-dial"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="13" y="13" width="22" height="22" rx="6.5" fill="${col}" stroke="var(--text)" stroke-width="2.5"/></svg></span>`;
-    const t=Math.max(1,Number(o.t)||1), v=Math.max(0,Number(o.v)||0), small=t<=12, n=small?Math.max(1,Math.round(t)):12;
-    let done=small?Math.floor(v):Math.round(v/t*12);
-    if(!small && v>0) done=Math.max(1,done);   // a start always shows
-    done=Math.min(n-(v<t?1:0), done);           // and it's never full until it's met
-    let s='';
-    if(n===1) s=`<circle cx="24" cy="24" r="19" fill="none" stroke="${done?'var(--text)':col}" stroke-width="8"/>`;
-    else { const step=360/n, gap=step*.16; for(let i=0;i<n;i++) s+=`<path d="${dialArc(19,i*step+gap/2,(i+1)*step-gap/2)}" fill="none" stroke="${i<done?'var(--text)':col}" stroke-width="8"/>`; }
-    return `<span class="w-dial" data-done="${done}" data-of="${n}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${s}</svg></span>`;
+    const col=o.col||(o.tab==='gim'?'var(--c-gim)':'var(--c-spec)');
+    const t=Math.max(1,Number(o.t)||1), v=Math.max(0,Number(o.v)||0);
+    const done=o.done!==undefined ? !!o.done : (o.num ? v>=t : false);
+    const el=dialMark(o.key, done), snap=el>=0 && !reduceMotion(), at=snap?` style="--t:-${el}ms"`:'';
+    if(!o.num) return `<span class="w-dial ${done?'done':''} ${snap?'snap':''}"${at}><svg class="wd-disc" ${DIAL_SVG}><rect x="13" y="13" width="22" height="22" rx="6.5" fill="${done?'var(--c-quick)':col}" stroke="${done?'#1E1E1E':'var(--text)'}" stroke-width="2.5"/>${done?'<path class="wd-tick" style="--l:18" d="M18.5 24.2l3.8 3.8 7.5-8.2" fill="none" stroke="#1E1E1E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg></span>`;
+    const small=t<=12, n=small?Math.max(1,Math.round(t)):12;
+    if(done) return `<span class="w-dial done ${snap?'snap':''}"${at} data-done="${n}" data-of="${n}">${snap?`<svg class="wd-pieces" ${DIAL_SVG}>${dialPieces(n,n,col)}</svg>`:''}<svg class="wd-disc" ${DIAL_SVG}><circle cx="24" cy="24" r="21" fill="var(--c-quick)" stroke="#1E1E1E" stroke-width="2.5"/><path class="wd-tick" style="--l:26" d="M16 24.5l5.5 5.5 11-12" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    let d=small?Math.floor(v):Math.round(v/t*12);
+    if(!small && v>0) d=Math.max(1,d);   // a start always shows
+    d=Math.min(n-1, d);                  // and it's never full until it's met
+    return `<span class="w-dial" data-done="${d}" data-of="${n}"><svg ${DIAL_SVG}>${dialPieces(n,d,col)}</svg></span>`;
   }
   // From two weeks before the portfolio locks the ARCP card turns amber, then red for the last 3 days
   function lockAlarm(p){
@@ -7713,6 +7747,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     try{ if(arcpReadyHome()) return ''; }catch(e){}
     return p.lockDays<=3 ? 'red' : 'amber';
   }
+  let homePrev=null, homeJust=[], homeJustT=null;   // Still to close as it was last time, and what's just been finished
   function renderHome(){
     const sp=specCfg();
     const spec=calcReqsWithExtra(specReqs(),specDopsStats());
@@ -7748,9 +7783,14 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     window.__wStampNew=false;
 
     const showAll=!!window.__wAllOpen, shown=showAll?open:open.slice(0,6);
-    const openRows=open.length
+    const now=Date.now(); homeJust=homeJust.filter(j=>now-j.at<2600 && j.year===currentYear);
+    if(homePrev && homePrev.year===currentYear && !yearLocked()) homePrev.items.forEach((it,k)=>{ if(!open.some(o=>o.key===k) && !homeJust.some(j=>j.key===k) && dialWillSnap(k)){ let m=false; try{ m=it.met(); }catch(e){} if(m) homeJust.push({...it, at:now, year:currentYear}); } });
+    homePrev={year:currentYear, items:new Map(open.filter(o=>o.key).map(o=>[o.key,o]))};
+    if(homeJust.length){ clearTimeout(homeJustT); homeJustT=setTimeout(()=>{ if(currentTab==='home') render(); }, 2700); }
+    const justRows=homeJust.map(o=>`<button class="w-row w-just" onclick="setTab('${o.tab}')">${dial({...o, done:true})}<span class="w-row-m"><span class="w-row-t">${safe(o.label)}</span><span class="w-row-s">${safe(o.lab)}</span></span><span class="w-row-r"><span class="w-row-v pos">Done</span></span></button>`).join('');
+    const openRows=justRows+(open.length
       ? shown.map(o=>`<button class="w-row" onclick="setTab('${o.tab}')">${dial(o)}<span class="w-row-m"><span class="w-row-t">${safe(o.label)}</span><span class="w-row-s">${safe(o.lab)} · ${safe(o.due)}</span></span><span class="w-row-r"><span class="w-row-v">${safe(o.val)}</span><span class="w-row-s">${safe(o.s2)}</span></span></button>`).join('')+(open.length>6?`<button class="w-more" onclick="window.__wAllOpen=!window.__wAllOpen;render()">${showAll?'Show fewer':`Show all ${open.length}`}</button>`:'')
-      : `<div class="w-empty">${yearLocked()?`${currentYear} is signed off. Nothing left to close.`:'Everything due this year is met.'}</div>`;
+      : `<div class="w-empty">${yearLocked()?`${currentYear} is signed off. Nothing left to close.`:'Everything due this year is met.'}</div>`);
     const recent=feed();
     const recentRows=recent.length
       ? recent.slice(0,6).map(feedRow).join('')+`<button class="w-more" onclick="setTab('logbook')">Open logbook</button>`
@@ -8799,7 +8839,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   function needsSection(){
     const blocks=[]; const prev=prevYearOf(currentYear), oc=outcome();
     const block=(yr,note)=>{ const list=devNeeds(yr); if(!list.length) return;
-      const rows=list.map((n,i)=>{ const d=needDone(yr,i); return `<button class="w-row" onclick="wNeedToggle('${yr}',${i})" aria-pressed="${d}">${d?doneTile():`<span class="w-tile">${I('flag',22)}</span>`}<span class="w-row-m"><span class="w-row-t" style="${d?'text-decoration:line-through;opacity:.6':''}">${safe(n)}</span><span class="w-row-s">${d?'Done · tap to undo':'Tap when addressed'}</span></span></button>`; }).join('');
+      const rows=list.map((n,i)=>{ const d=needDone(yr,i); return `<button class="w-row" onclick="wNeedToggle('${yr}',${i})" aria-pressed="${d}">${d?dial({num:false, done:true}):`<span class="w-tile">${I('flag',22)}</span>`}<span class="w-row-m"><span class="w-row-t" style="${d?'text-decoration:line-through;opacity:.6':''}">${safe(n)}</span><span class="w-row-s">${d?'Done · tap to undo':'Tap when addressed'}</span></span></button>`; }).join('');
       blocks.push(`<section class="section"><div class="sec-head"><span class="sec-title">Development needs</span><span class="sec-note">${note} · <button class="w-textbtn" onclick="wCelebrate('${yr}','${outcome(yr)}',true)">Edit</button></span></div><div class="w-list">${rows}</div></section>`); };
     if(['2','3','5'].includes(oc)) block(currentYear, `From your ${currentYear} panel`);
     if(prev && outcome(prev)) block(prev, `From your ${prev} ARCP`);
@@ -11697,11 +11737,11 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   window.wReqOpen=function(id){ const r=specReqs()[id]; if(!r) return; __wReq[id]=r; wReqCard(id); };
   function roadItems(y){
     const mine=k=>state.req?.[`road.${y}.${k}`]===true;
-    const num=(v,t,unit)=>({ on:v>=t, pct:Math.min(100,Math.round(v/t*100)), v:`${r1(v)} of ${t}${unit?' '+unit:''}` });
+    const num=(v,t,unit)=>({ on:v>=t, pct:Math.min(100,Math.round(v/t*100)), nv:v, nt:t, v:`${r1(v)} of ${t}${unit?' '+unit:''}` });
     const dp=Object.keys(specCfg().dopsBy||{}), signed=new Set(entries('procedures').filter(e=>e.dops==='Yes').map(e=>String(e.type||''))), dn=dp.filter(p=>signed.has(p)).length;
     const als={ k:'als', auto:1, t:'ALS in date', d:'A valid Advanced Life Support certificate.', on:alsOk(), v:state.als?`${alsOk()?'Valid':'Expired'} · ${shortDate(state.als)}`:'Not set', go:['ALS date','wGoAls()'] };
     const mp=MRCP_PARTS.filter(([p])=>mrcpPassed(p)).length;
-    const mrcp={ k:'mrcp', auto:1, t:'Full MRCP(UK)', d:'Part 1, Part 2 written and PACES all passed.', on:mp===3, pct:Math.round(mp/3*100), v:mp===3?'Passed':`${mp} of 3 parts`, go:['Open MRCP',"wSub('mrcp')"] };
+    const mrcp={ k:'mrcp', auto:1, t:'Full MRCP(UK)', d:'Part 1, Part 2 written and PACES all passed.', on:mp===3, pct:Math.round(mp/3*100), nv:mp, nt:3, v:mp===3?'Passed':`${mp} of 3 parts`, go:['Open MRCP',"wSub('mrcp')"] };
     const take={ k:'take', auto:1, t:'3 MCRs from the acute take', d:`At least 3 of your ${y} MCRs from consultants who supervised you on the acute take or post-take.`, ...num(rqv(`${y}.imt_mcr_take`),3), go:['Open MCRs','wImtMcrs()'] };
     const tick=(k,t,d,hint,list)=>({ k, t, d, hint, list, on:mine(k) });
     const cips=y=>cipList(y).map(([n,l])=>[n,l]);
@@ -11755,7 +11795,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const y=roadYear(); if(!y){ currentTab='home'; return render(); }
     const it=roadItems(y), done=it.filter(x=>x.on).length, next=it.find(x=>!x.on);
     main().innerHTML='';
-    const row=x=>`<button class="w-row" onclick="wRoadItem('${x.k}')">${x.on?doneTile():ring(x.pct||0)}<span class="w-row-m"><span class="w-row-t">${safe(x.t)}</span><span class="w-row-s">${safe(x.auto?x.v:(x.on?'Done':x.hint))}</span></span><span class="w-row-r">${I('chev',18)}</span></button>`;
+    const row=x=>`<button class="w-row" onclick="wRoadItem('${x.k}')">${dial({num:x.nt!==undefined||x.pct!==undefined, v:x.nt!==undefined?x.nv:(x.pct||0), t:x.nt!==undefined?x.nt:100, done:!!x.on, col:'var(--c-road)', key:`road.${y}.${x.k}`})}<span class="w-row-m"><span class="w-row-t">${safe(x.t)}</span><span class="w-row-s">${safe(x.auto?x.v:(x.on?'Done':x.hint))}</span></span><span class="w-row-r">${I('chev',18)}</span></button>`;
     const sec=(t,a)=>a.length?`<section class="section"><div class="sec-head"><span class="sec-title">${t}</span><span class="sec-note">${a.filter(x=>x.on).length} of ${a.length}</span></div><div class="w-list">${a.map(row).join('')}</div></section>`:'';
     append(sec('Counted for you', it.filter(x=>x.auto)) + sec('Tick when done', it.filter(x=>!x.auto))
       + (y==='IMY2'?`<section class="section"><button class="w-more" onclick="wImtRoute()">Stopping after IMY2?</button></section>`:''));
@@ -11794,7 +11834,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const y=currentYear, rows=ps.map(p=>({p, st:procStatus(p,y)})).filter(x=>x.st.lv), met=rows.filter(x=>x.st.met).length;
     const dp=Object.keys(specCfg().dopsBy||{}), dn=dp.filter(p=>procStatus(p,y).signed).length;
     main().innerHTML='';
-    const row=({p,st})=>`<button class="w-row" onclick="wProcLv(${safe(JSON.stringify(p))})">${st.met?doneTile():ring(0)}<span class="w-row-m"><span class="w-row-t">${safe(p)}</span><span class="w-row-s">${safe(PROC_LV_TXT[st.lv])}</span>${procChip(st)?`<span class="w-rt-tags">${procChip(st)}</span>`:''}</span><span class="w-row-r">${I('chev',18)}</span></button>`;
+    const row=({p,st})=>`<button class="w-row" onclick="wProcLv(${safe(JSON.stringify(p))})">${dial({num:false, done:!!st.met, col:'var(--c-spec)', key:`lv.${y}.${procSlug(p)}`})}<span class="w-row-m"><span class="w-row-t">${safe(p)}</span><span class="w-row-s">${safe(PROC_LV_TXT[st.lv])}</span>${procChip(st)?`<span class="w-rt-tags">${procChip(st)}</span>`:''}</span><span class="w-row-r">${I('chev',18)}</span></button>`;
     const open=rows.filter(x=>!x.st.met), done=rows.filter(x=>x.st.met);
     append((open.length?`<section class="section"><div class="sec-head"><span class="sec-title">To do in ${safe(y)}</span><span class="sec-note">${open.length}</span></div><div class="w-list">${open.map(row).join('')}</div></section>`:'')
       +(done.length?`<section class="section"><div class="sec-head"><span class="sec-title">Met</span><span class="sec-note">${done.length}</span></div><div class="w-list">${done.map(row).join('')}</div></section>`:''));
@@ -11841,7 +11881,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       const L=mrcpSits(p).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))), tries=L.filter(x=>x.result!=='Booked').length, ok=mrcpPassed(p);
       const note=ok?'Passed':tries?`${tries} attempt${tries===1?'':'s'}`:'';
       const rows=L.length ? L.map(x=>{ const [ic,l]=MRCP_RES[x.result]||MRCP_RES.Booked;
-          return `<button class="w-row" onclick="wMrcpEdit('${p}',${JSON.stringify(x.id)})">${x.result==='Pass'?doneTile():`<span class="w-tile">${I(ic,20)}</span>`}<span class="w-row-m"><span class="w-row-t">${l}</span><span class="w-row-s">${x.date?suDate(x.date):'Date not recorded'}</span></span><span class="w-row-r">${I('chev',18)}</span></button>`; }).join('')
+          return `<button class="w-row" onclick="wMrcpEdit('${p}',${JSON.stringify(x.id)})">${x.result==='Pass'?dial({num:true, v:1, t:1}):`<span class="w-tile">${I(ic,20)}</span>`}<span class="w-row-m"><span class="w-row-t">${l}</span><span class="w-row-s">${x.date?suDate(x.date):'Date not recorded'}</span></span><span class="w-row-r">${I('chev',18)}</span></button>`; }).join('')
         : `<div class="w-empty">No sittings yet.</div>`;
       return `<section class="section"><div class="sec-head"><span class="sec-title">${name}</span><span class="sec-note">${note}</span></div><div class="w-list">${rows}${ok?'':`<button class="w-more" onclick="wMrcpAdd('${p}')">Add a ${name} sitting</button>`}</div></section>`;
     }).join(''));
