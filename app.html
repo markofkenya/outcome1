@@ -1052,6 +1052,10 @@ div.w-row{cursor:default}
 @keyframes wdDisc{0%{transform:scale(.35);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes wdTick{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.w-dial.snap .wd-pieces{display:none}.w-dial.snap .wd-disc,.w-dial.snap .wd-tick{animation:none!important}}
+/* Opening: the wallet cards drop in back to front and settle (once, when the app first shows Home) */
+.w-card.w-dropin{animation:wDropIn .3s backwards}
+@keyframes wDropIn{0%{transform:translateY(-44px);opacity:0;animation-timing-function:cubic-bezier(.25,.6,.35,1)}45%{opacity:1}78%{transform:translateY(4px);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.w-card.w-dropin{animation:none}}
 .w-just{animation:wdJust 2.6s ease both}
 @keyframes wdJust{0%,85%{opacity:1}100%{opacity:.35}}
 .w-tile.done{background:var(--c-quick);color:#1E1E1E}
@@ -5153,6 +5157,7 @@ function authHide(){
   document.getElementById('auth-gate')?.classList.remove('show');
   document.getElementById('boot-loader')?.remove();
   try{ window.setTheme && window.setTheme(); }catch(e){}
+  try{ window.wHomeUncovered && wHomeUncovered(); }catch(e){}
   // What happens next depends on whether this user has remote data:
   //   - firebase-load fires for returning users → render() will hide the onboarding gate
   //   - firebase-no-data fires for new sign-ups → we show the onboarding gate explicitly here
@@ -6669,7 +6674,7 @@ window.updateReadiness=updateReadiness; window.renderGIM=renderGIM; window.rende
   var sp = document.getElementById('o1-splash');
   if(!sp) return;
   // Play on every load, then fade out and remove
-  setTimeout(function(){ sp.classList.add('gone'); setTimeout(function(){ try{ sp.remove(); }catch(e){} }, 560); }, 1300);
+  setTimeout(function(){ sp.classList.add('gone'); try{ window.wHomeUncovered && wHomeUncovered(); }catch(e){} setTimeout(function(){ try{ sp.remove(); }catch(e){} }, 560); }, 1300);
 })();
 try{ render(); forceLiveStatus(); }catch(e){ console.warn('V13 refresh skipped',e); }
 
@@ -7748,6 +7753,34 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     return p.lockDays<=3 ? 'red' : 'amber';
   }
   let homePrev=null, homeJust=[], homeJustT=null;   // Still to close as it was last time, and what's just been finished
+  // ── Opening: the wallet cards drop in, back to front, the first time Home is seen after the app opens ──
+  // Once per load, and only when Home is what the loading screen uncovers: switching tabs, closing a form or coming back
+  // from Wrapped shows Home as it is. A render mid-drop picks up where it was; tapping a card finishes it.
+  const DROP={ lead:200, step:30, dur:300 };
+  let dropAt=null, dropOver=false, dropT=null;
+  const dropCards=()=>[...main().querySelectorAll('.w-homegrid .w-wrcard, .w-stack > .w-card')];
+  function dropStop(){ clearTimeout(dropT); dropAt=null; document.querySelectorAll('.w-dropin').forEach(c=>{ c.classList.remove('w-dropin'); c.style.animationDelay=''; }); }
+  function dropApply(){
+    if(dropAt===null) return;
+    const el=Date.now()-dropAt, cards=dropCards(), end=DROP.lead+DROP.step*Math.max(0,cards.length-1)+DROP.dur;
+    if(el>=end){ dropStop(); return; }
+    cards.forEach((c,i)=>{ c.classList.add('w-dropin'); c.style.animationDelay=`${DROP.lead+DROP.step*i-el}ms`; });
+    clearTimeout(dropT); dropT=setTimeout(dropTidy, end-el+40);
+  }
+  function dropTidy(){   // tidy up once the cards have landed (later if the page was held up)
+    const busy=typeof Element.prototype.getAnimations==='function' && [...document.querySelectorAll('.w-dropin')].some(c=>c.getAnimations().some(a=>a.animationName==='wDropIn' && a.playState!=='finished'));
+    if(busy){ dropT=setTimeout(dropTidy,120); return; }
+    dropStop();
+  }
+  window.wHomeUncovered=function(){
+    if(dropOver) return;
+    const shown=id=>{ const e=document.getElementById(id); return !!e && getComputedStyle(e).display!=='none'; };
+    const sp=document.getElementById('o1-splash');
+    if((sp && !sp.classList.contains('gone')) || shown('boot-loader') || shown('auth-gate') || shown('gate')) return;   // still covered: wait
+    dropOver=true;
+    if(currentTab!=='home' || reduceMotion() || document.getElementById('wrapped-overlay') || !main().querySelector('.w-stack')) return;
+    dropAt=Date.now(); dropApply();
+  };
   function renderHome(){
     const sp=specCfg();
     const spec=calcReqsWithExtra(specReqs(),specDopsStats());
@@ -7817,7 +7850,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
         </aside>
       </div>
     </div>`;
-    wQSync(); qlFitPill();
+    wQSync(); qlFitPill(); dropApply();
   }
   // "Renal procedure" doesn't fit beside the title on narrower phones: shorten to "Renal proc" only when it overflows
   function qlFitPill(){
@@ -8640,7 +8673,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   // Like every Home card, it grows into its screen: the white card opens out to the whole screen and darkens,
   // then the deck appears on top and the fan deals in
   window.wWrGrow=function(btn, y, m){
-    const card=btn.closest('.w-card'); let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    dropStop(); const card=btn.closest('.w-card'); let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
     if(wrMusicPref()) WrMusic.prime();
     if(!card || still || typeof Element.prototype.animate!=='function' || document.querySelector('.wr-grow')){ openWrapped(y,m); return; }
     const r=card.getBoundingClientRect(), W=innerWidth, H=innerHeight, cut=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round 30px)`;
@@ -10397,6 +10430,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   function goTab(tab){ if(tab==='logbook') logSubTab='all'; if(tab==='logbook-form'){ const q=qlLoad(); logSubTab=KINDS.includes(q.type)?q.type:'clinics'; window.__wQScope=q.scope; } setTab(tab); }
   function homeSource(tab){ return tab==='admin' ? main().querySelector('.w-avatar') : tab==='logbook-form' ? main().querySelector('.w-qcard') : main().querySelector(`.w-cardlink[onclick*="'${tab}'"]`)?.closest('.w-card'); }
   window.wOpenCard = function(src, tab){
+    dropStop();
     const card=src.classList.contains('w-avatar') ? src : (src.closest('.w-card')||src);
     if(animBusy || reduceMotion() || currentTab!=='home' || !ANIM_TABS.includes(tab) || typeof Element.prototype.animate!=='function'){ goTab(tab); return; }
     animBusy=true;
