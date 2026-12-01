@@ -3921,11 +3921,11 @@ function inCurrentYear(e){
   return true; // no year/date info → always show
 }
 function tableFiltered(k, filterFn, cols, mapper){ const arr=entries(k).filter(filterFn).filter(inCurrentYear).slice().sort((a,b)=>(b.date||b.start||'').localeCompare(a.date||a.start||'')); return tableFromArray(k, arr, cols, mapper); }
-function canEditEntry(e){ return Date.now() - Number(e.createdAt || e.id || 0) <= 7*86400000; }
-function tableFromArray(k, arr, cols, mapper){ if(!arr.length) return `<div class="hint">No entries yet</div>`; return `<div class="table-wrap o1-stack"><table class="table"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${arr.map(e=>`<tr>${mapper(e).map((x,i)=>`<td data-l="${safe(cols[i]||'')}">${safe(x)}</td>`).join('')}<td class="o1-td-acts"><div class="row" style="gap:4px;justify-content:flex-end">${k==='teaching'?`<button class="btn tiny action" onclick="openFeedback(${e.id})">Feedback${e.feedbackCount?' \u00b7 '+e.feedbackCount:''}</button>`:''}${canEditEntry(e)?`<button class="btn tiny" title="Edit available for 7 days after adding" onclick="editEntry('${k}',${e.id})">Edit</button>`:`<span class="hint" title="Editing window has passed">locked</span>`}<button class="btn tiny danger" onclick="deleteEntry('${k}',${e.id})">✕</button></div></td></tr>`).join('')}</tbody></table></div>`; }
+function canEditEntry(e){ return Date.now() - Number(e.createdAt || e.id || 0) <= 30*86400000; }
+function tableFromArray(k, arr, cols, mapper){ if(!arr.length) return `<div class="hint">No entries yet</div>`; return `<div class="table-wrap o1-stack"><table class="table"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${arr.map(e=>`<tr>${mapper(e).map((x,i)=>`<td data-l="${safe(cols[i]||'')}">${safe(x)}</td>`).join('')}<td class="o1-td-acts"><div class="row" style="gap:4px;justify-content:flex-end">${k==='teaching'?`<button class="btn tiny action" onclick="openFeedback(${e.id})">Feedback${e.feedbackCount?' \u00b7 '+e.feedbackCount:''}</button>`:''}${canEditEntry(e)?`<button class="btn tiny" title="Edit available for 30 days after adding" onclick="editEntry('${k}',${e.id})">Edit</button>`:`<span class="hint" title="Editing window has passed">locked</span>`}<button class="btn tiny danger" onclick="deleteEntry('${k}',${e.id})">✕</button></div></td></tr>`).join('')}</tbody></table></div>`; }
 function addEntry(k, data){ if(yearLocked()) return alert('This year is locked. Unlock it before editing.'); const now=Date.now(); const arr=entries(k); arr.push({...data,id:now,createdAt:now,updatedAt:now,year:data.year||currentYear}); saveEntries(k,arr); render(); }
 function deleteEntry(k,id){ if(yearLocked()) return alert('This year is locked. Unlock it before editing.'); if(!o1Confirm('Delete this entry?', ()=>deleteEntry(k,id), {sub:'It’s removed from your logbook on all your devices.', yes:'Delete', danger:true})) return; state.tombstones=state.tombstones||{}; state.tombstones[k]=state.tombstones[k]||{}; state.tombstones[k][String(id)]=Date.now(); saveEntries(k, entries(k).filter(e=>e.id!==id)); render(); }
-function editEntry(k,id){ if(yearLocked()) return alert('This year is locked. Unlock it before editing.'); const arr=entries(k); const idx=arr.findIndex(e=>e.id===id); if(idx<0) return; const e=arr[idx]; if(!canEditEntry(e)) return alert('Editing closes 7 days after an entry is added. You can still delete it.'); const editable=Object.keys(e).filter(x=>!['id','createdAt','updatedAt'].includes(x)); for(const field of editable){ const current=e[field]??''; const next=prompt(`Edit ${field}`, current); if(next===null) return; e[field]=next; } e.updatedAt=Date.now(); arr[idx]=e; saveEntries(k,arr); render(); }
+function editEntry(k,id){ if(yearLocked()) return alert('This year is locked. Unlock it before editing.'); const arr=entries(k); const idx=arr.findIndex(e=>e.id===id); if(idx<0) return; const e=arr[idx]; if(!canEditEntry(e)) return alert('Editing closes 30 days after an entry is added. You can still delete it.'); const editable=Object.keys(e).filter(x=>!['id','createdAt','updatedAt'].includes(x)); for(const field of editable){ const current=e[field]??''; const next=prompt(`Edit ${field}`, current); if(next===null) return; e[field]=next; } e.updatedAt=Date.now(); arr[idx]=e; saveEntries(k,arr); render(); }
 function logSummaryCards(items){ return `<div class="summary-grid" style="margin-bottom:16px;">${items.map(it=>`<div class="summary"><div class="big ${it.cls||'primary'}">${it.value}</div><div class="hint">${it.label}</div></div>`).join('')}</div>`; }
 function otherClinicControl(id, list){ const sc=list[0]==='Specialty clinic'; return `<select class="input" id="${id}" onchange="document.getElementById('${id}-other-wrap').style.display=(this.value==='Other'||this.value==='Specialty clinic')?'flex':'none'">${optionsHtml(list)}</select><div class="field" id="${id}-other-wrap" style="display:${sc?'flex':'none'};margin-top:6px"><label>${sc?'Clinic name':'Specify clinic type'}</label><input class="input" id="${id}-other" placeholder="Type clinic name"></div>`; }
 // Procedures the person names under "Other" are kept per stream (specialty or GIM) and offered next time, in any
@@ -7979,13 +7979,19 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const years=YEARS.filter(y=>{ const o=outcome(y); return OC_META[o] && !['3','4','5'].includes(o); }).reverse();
     const chips=[];
     if(years.some(y=>outcome(y)==='6')) chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('all')"><b>${I('spark',16)}${wrWholeName()} Wrapped</b><span>${YEARS[0]} to ${YEARS[YEARS.length-1]}</span></button>`);
+    const cy=[]; for(let Y=wrNow().getFullYear(); Y>=2020; Y--) if(wrCalOut(Y) && wrCalReady(Y)) cy.push(Y);
+    cy.forEach(Y=>chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('${Y}')"><b>${I('spark',16)}${Y} Wrapped</b><span>January to November</span></button>`));
     years.forEach(y=>chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('${y}')"><b>${I('spark',16)}${y} Wrapped</b><span>Whole year · Outcome ${outcome(y)}</span></button>`));
     const cols=['var(--c-spec)','var(--c-gim)','var(--c-cpd)','var(--c-log)','var(--c-quick)'];
     months.forEach((w,i)=>chips.push(`<button class="w-wrchip" style="--c:${cols[i%cols.length]}" onclick="openWrapped(${w.y},${w.m})"><b>${w.label}</b><span>${w.n} entr${w.n===1?'y':'ies'}${w.persona?' · '+safe(w.persona):''}</span></button>`));
     if(!chips.length) return '';
-    const bits=[years.length?`${years.length+(years.some(y=>outcome(y)==='6')?1:0)} year${years.length>1?'s':''}`:'', months.length?`${months.length} month${months.length===1?'':'s'}`:''].filter(Boolean).join(' · ');
+    const ny=years.length+cy.length+(years.some(y=>outcome(y)==='6')?1:0);
+    const bits=[ny?`${ny} year${ny>1?'s':''}`:'', months.length?`${months.length} month${months.length===1?'':'s'}`:''].filter(Boolean).join(' · ');
     return `<div class="w-wrpast ${wrPastOpen?'open':''}"><button class="w-wrpast-h" aria-expanded="${wrPastOpen}" onclick="wToggleWrPast(this)">${I('reset',16)}<span>Past Wrapped</span><small>${bits}</small>${I('chev',20)}</button><div class="w-wrchips" ${wrPastOpen?'':'hidden'}>${chips.join('')}</div></div>`;
   };
+  // A calendar year is worth wrapping once there are at least 10 entries across two or more months, January to November
+  const wrCalReady=Y=>{ let n=0, ms=0; for(let m=1;m<=11;m++){ const c=wrCount(wrKey(Y,m)); n+=c; if(c) ms++; } return n>=10 && ms>=2; };
+  const wrCalOut=Y=>{ const now=wrNow(); return Y<now.getFullYear() || (Y===now.getFullYear() && now.getMonth()===11); };   // out from 1 December
   // ✦ on Home: last month's Wrapped, or a card saying there's nothing in it yet
   window.wWrapped = function(){ const lc=lastCompletedMonth(); openWrapped(lc.year, lc.month); };
   window.openWrapped = function(y, m, opts){
@@ -7998,6 +8004,14 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(!state.profile) return;
     if(typeof remoteReady!=='undefined' && !remoteReady) return;   // last month's pops up on the first device only: wait for the cloud copy
     const lc=lastCompletedMonth(), tag=lc.year+'-'+lc.month, seen=state.profile.wrappedSeen||[];
+    // In December the year so far gets its own Wrapped, once, the way other apps do theirs. It stands in for November's
+    // pop-up that day (November's is still on Home and behind ✦).
+    const now=wrNow(), CY=now.getFullYear(), ytag='Y'+CY;
+    if(now.getMonth()===11 && !seen.includes(ytag) && wrCalReady(CY)){
+      state.profile.wrappedSeen=[...new Set(seen.concat([ytag, tag]))]; saveState();
+      setTimeout(()=>{ if(!document.querySelector('#wrapped-overlay,.w-ask,#w-cele,#w-welcome')) wYearWrapped(String(CY)); }, 800);
+      return;
+    }
     if(seen.includes(tag) || wrCount(wrKey(lc.year,lc.month))<3) return;
     state.profile.wrappedSeen=seen.concat([tag]); saveState();
     setTimeout(()=>{ if(!document.querySelector('#wrapped-overlay,.w-ask,#w-cele,#w-welcome')) openWrapped(lc.year, lc.month); }, 800);
@@ -8076,25 +8090,42 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   // ── Wrapped: what happened when ──
   // A month can say what you ticked off, which trophies you earned and which procedures moved up a level. Requirement
   // and Road ticks are dated as they happen (state.wrMet; dots in keys become ~ for Firebase), and so are trophy grades
-  // (state.badges.at, noted with the trophy check). On the first run, what's already met takes the date it last
-  // changed, if the app knows it, or no date at all, so it never lands in this month by mistake.
+  // (state.badges.at, noted with the trophy check).
+  // The date is the item's own change time (state.reqTs, which travels with it between devices), so a tick made on your
+  // phone and first seen on your laptop keeps its real day. A count's last change only dates it when that change is the
+  // one that reached the target; once it has gone past, the day it was reached isn't known, so it gets no date rather
+  // than a wrong one. Nothing is dated until this session's cloud copy is in (cloudIn), so a device opened with an
+  // out-of-date copy can't take things ticked elsewhere for new ones.
+  // wrMetV 2: dates written by the first version, which took a count's last change as the day it was met, are put right once.
+  // True once this session's cloud copy has been merged in, or when there's no cloud to wait for (Firebase didn't load)
+  const cloudIn=()=> (typeof remoteReady!=='undefined' && remoteReady) || (document.readyState==='complete' && !window.ARCP_FB);
   const wrMk=k=>String(k).replace(/\./g,'~');
   const wrIso=t=>{ const d=new Date(t); return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
   function wrStamp(){
-    if(!state.profile || yearLocked()) return;
+    if(!state.profile || yearLocked() || !cloudIn()) return;
     const today=wrIso(wrNow());
     try{ if(impYearFor(today)!==currentYear) return; }catch(e){ return; }   // only the year you're in now
-    const seed=!state.wrMet, M=state.wrMet=state.wrMet||{}, ts=state.reqTs||{};
-    let dirty=seed;
-    const note=(k,on,l,extra)=>{
-      const id=wrMk(k);
-      if(on && !M[id]){ M[id]={d:seed?(ts[k]?wrIso(ts[k]):''):today, l:String(l||''), ...extra}; dirty=true; }
-      else if(!on && M[id]){ delete M[id]; dirty=true; }   // unticked: ticking it again dates it again
+    const seed=!state.wrMet, fix=!seed && state.wrMetV!==2, M=state.wrMet=state.wrMet||{}, ts=state.reqTs||{};
+    let dirty=seed||fix;
+    // when it was reached: its own change time if that change is what reached it (a tick, or a count landing on the target)
+    const when=(k,cnt)=>{ const t=ts[k]?wrIso(ts[k]):''; return t && t<=today && (!cnt || cnt.v===cnt.t) ? t : ''; };
+    const note=(k,on,l,extra,cnt)=>{
+      const id=wrMk(k), c=M[id];
+      if(on && !c){ const t=when(k,cnt); M[id]={d:seed?t:(t||today), l:String(l||''), ...extra}; dirty=true; }
+      else if(!on && c){ delete M[id]; dirty=true; }   // unticked: ticking it again dates it again
+      else if(on && c && fix && c.d){   // put right a date from the first version
+        const t=when(k,cnt), last=ts[k]?wrIso(ts[k]):'';
+        if(t && t<c.d) c.d=t;                                // ticked earlier than it was dated
+        else if(cnt && cnt.v>cnt.t && last && c.d>=last) c.d='';   // dated from a count's last change: the real day isn't known
+      }
     };
     [[specReqs(),'s'],[visibleGimReqs(),'g']].forEach(([reqs,g])=>Object.entries(reqs||{}).forEach(([id,r])=>{
-      try{ const st=reqStatus(id,r); if(st==='na') return; note(keyForReq(id,r), st==='met', r.label, {g}); }catch(e){}
+      try{ const st=reqStatus(id,r); if(st==='na') return;
+        const cnt=r.type==='number' ? {v:Number(getReqVal(id,r))||0, t:Number(r.target)||1} : null;
+        note(keyForReq(id,r), st==='met', r.label, {g}, cnt); }catch(e){}
     }));
     const ry=roadYear(); if(ry) try{ roadItems(ry).forEach(it=>note(`road.${ry}.${it.k}`, !!it.on, it.t, {g:'r', y:ry, k:it.k})); }catch(e){}
+    if(seed||fix) state.wrMetV=2;
     if(dirty) saveState();
   }
   function wrTrophies(pred){
@@ -8303,22 +8334,28 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   }
 
   // ── Wrapped for a whole training year (y) or the whole of training ('all') ──
+  // y: a training year ('ST4'), 'all' for the whole of training, or a calendar year ('2026'), which covers January to
+  // November and comes out on 1 December, the way other apps do theirs
   function buildYearDeck(y){
-    const whole=y==='all', lastY=YEARS[YEARS.length-1], yy=whole?lastY:y, oc=outcome(yy), imt=isIMT();
-    const s=periodStats(whole?(()=>true):(e=>inYearOf(e,y)));
-    const label=whole?`${YEARS[0]}–${lastY}`:y, head=whole&&imt?'IMT':label, per=whole?'training':'year';
+    const cal=/^\d{4}$/.test(String(y)), CY=cal?Number(y):0, inCal=d=>{ const iso=String(d||'').slice(0,10); return !!iso && iso>=`${CY}-01-01` && iso<=`${CY}-11-30`; };
+    const whole=y==='all', lastY=YEARS[YEARS.length-1], imt=isIMT();
+    // a calendar year's verdict is the ARCP signed off in it, if there was one
+    const calY=cal?YEARS.filter(t=>OC_META[outcome(t)] && inCal(wrIso(signedOff(t)))).pop():'';
+    const yy=whole?lastY:cal?calY:y, oc=yy?outcome(yy):'';
+    const s=periodStats(whole?(()=>true):cal?(e=>inCal(e.date||e.start)):(e=>inYearOf(e,y)));
+    const label=whole?`${YEARS[0]}–${lastY}`:cal?String(CY):y, head=whole&&imt?'IMT':label, per=whole?'training':'year';
     const panel=new Date(state.arcpDates?.[yy]||ARCP_DEFAULTS[yy]);
     const span=whole?(s.first&&s.last&&s.first.slice(0,4)!==s.last.slice(0,4)?`${s.first.slice(0,4)}–${s.last.slice(2,4)}`:(s.first||'').slice(0,4))
-                    :(isNaN(panel)?'':`${panel.getFullYear()-1}–${String(panel.getFullYear()).slice(2)}`);
-    const inPer=d=>{ const iso=String(d||'').slice(0,10); return !!iso && (whole || impYearFor(iso)===y); };
+                    :cal?'Jan to Nov':(isNaN(panel)?'':`${panel.getFullYear()-1}–${String(panel.getFullYear()).slice(2)}`);
+    const inPer=d=>{ const iso=String(d||'').slice(0,10); return !!iso && (whole || (cal?inCal(iso):impYearFor(iso)===y)); };
     const cards=[{ type:'intro', k:'intro', head:`${head},\nwrapped.`, sub:'A look back at everything you logged.\nTap to start.' }];
     if(OC_META[oc] && !['3','4','5'].includes(oc)){
-      const next=whole?(imt?'ST3':'Consultant'):nextYearOf(y);
-      cards.push({ type:'big', k:oc==='2'?'orange':oc==='8'?'lilac':'lime', title:'The verdict', head:`Outcome ${oc}.`, huge:true,
+      const next=whole?(imt?'ST3':'Consultant'):nextYearOf(yy);
+      cards.push({ type:'big', k:oc==='2'?'orange':oc==='8'?'lilac':'lime', title:cal?`Your ${yy} ARCP`:'The verdict', head:`Outcome ${oc}.`, huge:true,
         sub:`${imt&&oc==='6'?'IMT complete':ocShort(oc)}. Signed off ${fmtD(signedOff(yy),{day:'numeric',month:'long',year:'numeric'})}.`,
         tile:next?{dark:true, k:'Next stop', t:next, s:whole?`${wrPl(s.total,'entry','entries')} across ${imt?'IMT':'training'}.`:''}:null });
     }
-    const mcrs=imt?entries('mcrs').filter(e=>e.status!=='Requested' && (whole || (e.year||impYearFor(String(e.date||'').slice(0,10)||isoToday()))===y)):[];
+    const mcrs=imt?entries('mcrs').filter(e=>e.status!=='Requested' && (whole || (cal?inCal(e.date):(e.year||impYearFor(String(e.date||'').slice(0,10)||isoToday()))===y))):[];
     const rows=[];
     if(s.clinics) rows.push({l:'Clinics', s:s.clinicPts?`${s.clinicPts.toLocaleString('en-GB')} patients`:'', v:s.clinics});
     if(s.procs) rows.push({l:'Procedures', s:s.dops?`${s.dops} signed by DOPS`:'', v:s.procs});
@@ -8327,7 +8364,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(s.teachN) rows.push({l:'Teaching', s:s.feedback?`${s.feedback} feedback responses`:wrPl(s.teachN,'session'), v:s.teachH?r1(s.teachH)+'h':s.teachN});
     if(s.simH) rows.push({l:'Simulation', s:'', v:r1(s.simH)+'h'});
     if(mcrs.length) rows.push({l:'MCRs', s:'', v:mcrs.length});
-    if(rows.length) cards.push({ type:'rows', k:'salmon', title:`Your ${per} in numbers`, rows:rows.slice(0,6), foot:whole?`Across ${wrPl(YEARS.length,'year')} of training.`:`Everything you logged in ${y}.` });
+    if(rows.length) cards.push({ type:'rows', k:'salmon', title:`Your ${per} in numbers`, rows:rows.slice(0,6), foot:whole?`Across ${wrPl(YEARS.length,'year')} of training.`:cal?`Everything you logged from January to November ${CY}.`:`Everything you logged in ${y}.` });
     const flex=[];
     if(s.procRank.length && s.procRank[0].count>=2) flex.push({score:60+s.procRank[0].count, c:{ type:'big', k:'salmon', title:'Your most-logged procedures', ranks:s.procRank.slice(0,4),
       text:s.dops?`${wrPl(s.dops,'DOPS','DOPS')} signed along the way.`:'' }});
@@ -8345,7 +8382,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       const passes=MRCP_PARTS.flatMap(([p,n])=>mrcpSits(p).filter(x=>x.result==='Pass' && inPer(x.date)).map(()=>n));
       if(passes.length){ const got=MRCP_PARTS.filter(([p])=>mrcpPassed(p)).length;
         flex.push({score:95, c:{ type:'big', k:'lime', title:'MRCP(UK)', head:`You passed ${passes.map(n=>n==='Part 2 written'?'Part 2':n).join(' and ')}.`, sub:got===3?'That’s the full diploma.':`${got} of 3 parts done.` }}); }
-      if(mcrs.length) flex.push({score:58, c:{ type:'big', k:'orange', title:'Consultant reports', n:mcrs.length, side:true, unit:`MCRs ${whole?'across IMT':`in ${y}`}`,
+      if(mcrs.length) flex.push({score:58, c:{ type:'big', k:'orange', title:'Consultant reports', n:mcrs.length, side:true, unit:`MCRs ${whole?'across IMT':cal?'this year':`in ${y}`}`,
         text:mcrs.filter(e=>e.take==='Yes').length?`${mcrs.filter(e=>e.take==='Yes').length} from the acute take.`:'' }});
     }
     if(s.busiest && s.busiest[1]>=4){ const [by,bm]=s.busiest[0].split('-').map(Number), mn=WR_MONTHS[bm-1];
@@ -8355,7 +8392,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(s.hospitals.length>=2) flex.push({score:25+s.hospitals.length*3, c:{ type:'big', k:'road', title:'On the move', head:`${s.hospitals.length} sites, one trainee.`,
       text:`${s.hospitals.slice(0,3).join(', ')}${s.hospitals.length>3?' and more':''}.` }});
     flex.sort((a,b)=>b.score-a.score).slice(0,6).forEach(x=>cards.push(x.c));
-    if(!whole){
+    if(!whole && !cal){
       const rq=reqSummary(y);
       if(rq && rq.spec.total+rq.gim.total){
         const r=[]; if(rq.spec.total) r.push({l:`${specCfg().short} list`, v:`${rq.spec.met}/${rq.spec.total}`});
@@ -8368,14 +8405,15 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const tr=wrTrophies(inPer); if(tr.length) cards.push(wrTrophyCard(tr, per));
     const takesAll=s.takesAll||0, pc=wrPersonCard(wrMix(s, takesAll), per, whole?'Across your training you were':'This year you were');
     cards.push(pc);
-    cards.push({ type:'share', k:'share', share:{ label:`${label}${span?' · '+span:''}`, title:whole?(imt?'My IMT':'My training'):`My ${y} in training`,
-      who:whole?(imt?'Internal Medicine Training':specCfg().label||specCfg().short):wrSpecLab(y), whoName:wrWho()?`${wrWho()} · ${whole?(imt?'IMT':specCfg().short):wrSpecLab(y)}`:'',
+    const who=whole||cal?(imt?'Internal Medicine Training':specCfg().label||specCfg().short):wrSpecLab(y);
+    cards.push({ type:'share', k:'share', share:{ label:`${label}${span?' · '+span:''}`, title:whole?(imt?'My IMT':'My training'):`My ${label} in training`,
+      who, whoName:wrWho()?`${wrWho()} · ${whole||cal?(imt?'IMT':specCfg().short):wrSpecLab(y)}`:'',
       tiles:wrShareTiles([{v:s.acutePts?s.acutePts.toLocaleString('en-GB'):0,l:'take patients'},{v:s.clinics,l:'clinics'},{v:s.cpdH?r1(s.cpdH)+'h':0,l:'CPD'},{v:s.procs,l:'procedures'},{v:s.feedback,l:'feedback responses'},{v:s.teachH?r1(s.teachH)+'h':0,l:'teaching'},{v:mcrs.length,l:'MCRs'}]),
-      pLab:whole?'Across my training I was':'This year I was', persona:pc.persona, file:`outcome1-wrapped-${whole?'training':y}` } });
+      pLab:whole?'Across my training I was':'This year I was', persona:pc.persona, file:`outcome1-wrapped-${whole?'training':label}` } });
     return { label:`${label}${span?' · '+span:''}`, cards:wrNoRepeats(cards) };
   }
-  window.wYearWrapped = function(y){
-    try{ WrappedUI.open(buildYearDeck(y||currentYear)); }
+  window.wYearWrapped = function(y, opts){
+    try{ WrappedUI.open(buildYearDeck(y||currentYear), opts); }
     catch(e){ console.error('[Outcome1] year Wrapped failed', e); try{ wToast('Could not open Wrapped'); }catch(x){} }
   };
 
@@ -8393,7 +8431,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const e=v=>safe(String(v??'')), hex=WR_HEX[c.k]||'#F4F3EE';
     if(c.type==='intro') return `<div class="wr-in"><div class="wr-ib">${WR_FAN('wr-ibfan',14,false)}<span>Your Wrapped</span></div><h2 class="wr-head">${e(c.head)}</h2><p class="wr-sub">${e(c.sub)}</p></div>${WR_FAN('wr-ifan',7,true)}`;
     if(c.type==='share') return wrShareHTML(c.share);
-    if(c.type==='empty') return `<div class="wr-in">${WR_FAN('wr-efan',9,false)}<h2 class="wr-head">${e(c.head)}</h2><p class="wr-text dim">${e(c.text)}</p><div class="wr-acts">${c.acts.map(a=>`<button class="wr-act ${a.primary?'pri':''}" onclick="${a.on}">${e(a.t)}</button>`).join('')}</div></div>`;
+    if(c.type==='empty') return `<div class="wr-in">${WR_FAN('wr-efan',9,false)}<h2 class="wr-head">${e(c.head)}</h2><p class="wr-text dim">${e(c.text)}</p><div class="wr-acts">${c.acts.map(a=>`<button class="wr-act ${a.primary?'pri':''}" onclick="${e(a.on)}">${e(a.t)}</button>`).join('')}</div></div>`;
     let h=`<h2 class="wr-t">${e(c.title)}</h2>`;
     if(c.head) h+=`<p class="wr-head ${c.long?'long':''} ${c.huge?'huge':''}">${e(c.head)}</p>`;
     if(c.n!==undefined) h+=`<div class="wr-big ${c.side?'side':''}"><b class="${String(c.n).length>3?'wide':''}">${e(c.n)}</b>${c.unit?`<span>${e(c.unit)}</span>`:''}</div>`;
@@ -8412,7 +8450,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(c.text) h+=`<p class="wr-text">${e(c.text)}</p>`;
     if(c.traits) h+=`<div class="wr-pills">${c.traits.map(t=>`<span class="wr-pill">${e(t)}</span>`).join('')}</div>`;
     if(c.pills?.length) h+=`<div class="wr-pills">${c.pills.map(p=>`<span class="wr-pill">${p.icon?I(p.icon,16):''}<span>${e(p.t)}</span></span>`).join('')}</div>`;
-    if(c.pill) h+=c.pill.on ? `<button class="wr-pill solo ${c.pill.ink?'ink':''}" onclick="${c.pill.on}">${c.pill.icon?I(c.pill.icon,16):''}<span>${e(c.pill.t)}</span></button>`
+    if(c.pill) h+=c.pill.on ? `<button class="wr-pill solo ${c.pill.ink?'ink':''}" onclick="${e(c.pill.on)}">${c.pill.icon?I(c.pill.icon,16):''}<span>${e(c.pill.t)}</span></button>`
                             : `<span class="wr-pill solo">${c.pill.icon?I(c.pill.icon,16):''}<span>${e(c.pill.t)}</span></span>`;
     if(c.foot) h+=`<p class="wr-foot">${e(c.foot)}</p>`;
     return `<div class="wr-in">${h}</div>`;
@@ -8665,7 +8703,10 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   });
   // Home: for the first week of a month, last month's Wrapped sits on top of the card stack
   function wrHomeCard(){
-    if(wrNow().getDate()>7) return '';
+    const now=wrNow(), CY=now.getFullYear(), ykey='Y'+CY;
+    if(now.getMonth()===11 && wrCalReady(CY) && state.profile?.wrappedHomeOff!==ykey)   // all of December: the year's Wrapped
+      return `<div class="w-card w-wrcard yr" style="--c:#FFFFFF"><button class="w-cardlink" aria-label="Open your ${CY} Wrapped" onclick="wWrGrow(this,'Y',${CY})"></button><span class="l"><span class="w-lrow"><b>${CY}, wrapped</b></span><small>January to November. Tap to open.</small></span><span class="r"><span class="w-rrow">${WR_FAN('w-wrfan',14,false)}<button class="w-wrx" onclick="wWrHide('${ykey}')" aria-label="Remove your ${CY} Wrapped from Home" title="Remove from Home">${I('x',18)}</button></span></span></div>`;
+    if(now.getDate()>7) return '';
     const lc=lastCompletedMonth(), key=wrKey(lc.year,lc.month), n=wrCount(key), mn=WR_MONTHS[lc.month-1];
     if(!n || state.profile?.wrappedHomeOff===key) return '';
     return `<div class="w-card w-wrcard" style="--c:#FFFFFF"><button class="w-cardlink" aria-label="Open your ${mn} Wrapped" onclick="wWrGrow(this,${lc.year},${lc.month})"></button><span class="l"><span class="w-lrow"><b>${mn}, wrapped</b></span><small>${wrPl(n,'entry','entries')}. Tap to open.</small></span><span class="r"><span class="w-rrow">${WR_FAN('w-wrfan',14,false)}<button class="w-wrx" onclick="wWrHide('${key}')" aria-label="Remove ${mn}’s Wrapped from Home" title="Remove from Home">${I('x',18)}</button></span></span></div>`;
@@ -8675,11 +8716,12 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   window.wWrGrow=function(btn, y, m){
     dropStop(); const card=btn.closest('.w-card'); let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
     if(wrMusicPref()) WrMusic.prime();
-    if(!card || still || typeof Element.prototype.animate!=='function' || document.querySelector('.wr-grow')){ openWrapped(y,m); return; }
+    const open=o=>y==='Y'?wYearWrapped(String(m),o):openWrapped(y,m,o);   // 'Y': the calendar year's Wrapped
+    if(!card || still || typeof Element.prototype.animate!=='function' || document.querySelector('.wr-grow')){ open(); return; }
     const r=card.getBoundingClientRect(), W=innerWidth, H=innerHeight, cut=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round 30px)`;
     const g=document.createElement('div'); g.className='wr-grow'; g.setAttribute('aria-hidden','true'); g.style.clipPath=cut; document.body.appendChild(g);
     const a=g.animate([{clipPath:cut, background:'#FFFFFF'},{clipPath:'inset(0px 0px 0px 0px round 0px)', background:'#1E1E1E'}],{duration:440, easing:'cubic-bezier(.3,.7,.2,1)', fill:'forwards'});
-    let done=false; const go=()=>{ if(done) return; done=true; openWrapped(y,m,{grown:true}); setTimeout(()=>g.remove(),60); };
+    let done=false; const go=()=>{ if(done) return; done=true; open({grown:true}); setTimeout(()=>g.remove(),60); };
     a.onfinish=go; setTimeout(go,900);   // never left waiting if the animation is dropped
   };
   window.wWrHide=function(key){
@@ -9446,7 +9488,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   const TEACH_TYPES=['Bedside teaching','Tutorial / seminar','Grand round presentation','Journal club','Simulation facilitation','Medical student supervision','Other'];
   const KIND_NAME={clinics:'clinic',procedures:'procedure',cpd:'CPD entry',simulation:'simulation session',teaching:'teaching session',acute:'acute take placement',ward:'ward cover placement',rotations:'rotation',mcrs:'MCR'};
   const KIND_TITLE={clinics:'Clinics',procedures:'Procedures',cpd:'CPD',simulation:'Simulation',teaching:'Teaching',acute:'Acute take',ward:'Ward cover',rotations:'Rotations',mcrs:'MCRs'};
-  const EDIT_DAYS=7;   // matches canEditEntry()
+  const EDIT_DAYS=30;   // matches canEditEntry() (set in build.py)
   function fieldLabel(f,k){
     const sp=specCfg().short;
     return ({date:'Date', scope:`${sp} or GIM`, type:k==='clinics'?'Clinic type':k==='procedures'?'Procedure':k==='cpd'?'CPD type':'Type',
@@ -9511,10 +9553,10 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(k==='teaching' && typeof openFeedback==='function') acts.push({ label:e.feedbackCount?`Feedback · ${e.feedbackCount}`:'Collect feedback', on:()=>{ setTimeout(()=>openFeedback(e.id),0); } });
     if(!locked) acts.push({ label:'Delete', cls:'w-sus-alt w-sus-del', on:()=>{ setTimeout(()=>wEntryDelete(k,e.id),0); } });
     const note = locked ? `${safe(e.year||currentYear)} is signed off, so its entries are locked.`
-      : !editable ? `Editing has closed for this entry. Entries can be changed for ${EDIT_DAYS} days after they’re added, then only deleted.` : '';
+      : !editable ? `Editing has closed for this entry. Entries can be changed for ${EDIT_DAYS} days after they are added.` : '';
     suSheet({ title:safe(entryTitle(k,e)), sub:safe(entrySub(k,e)), body:`<div class="w-ent">${rows}</div>${note?`<div class="w-sus-note">${note}</div>`:''}`, actions:acts });
   };
-  // Feedback status changes after the session (Pending → Yes), so it stays open after the 7-day edit window
+  // Feedback status changes after the session (Pending → Yes), so it stays open after the 30-day edit window
   window.wFbUp = function(id, v){
     const arr=entries('teaching'), e=arr.find(x=>String(x.id)===String(id)); if(!e || yearLocked(e.year||currentYear)) return;
     e.feedbackUploaded=v; e.updatedAt=Date.now(); saveEntries('teaching', arr);
@@ -9529,7 +9571,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
           arr.forEach(e=>{ if(ids.has(String(e.id))){ e.feedbackUploaded='Yes'; e.updatedAt=now; } }); saveEntries('teaching', arr); render(); wToast(`${ids.size} marked as uploaded`); } },
         { label:'One at a time', on:()=>{ setTimeout(()=>wGoLog('teaching'),0); } } ]});
   };
-  // CPD has its own editor: the same 7-day rule applies
+  // CPD has its own editor: the same 30-day rule applies
   const __editCpd=window.editCpdEntry;
   if(typeof __editCpd==='function') window.editCpdEntry=function(id){
     const e=entries('cpd').find(x=>String(x.id)===String(id));
@@ -11972,7 +12014,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   //  · Clean sweep: noted the day every requirement is met; taken back if that stops being true while the year
   //    it was earned in is still open (checked against that year, whichever year is on screen).
   function bdMoments(){
-    if(!state.profile || !bdOn()) return;
+    if(!state.profile || !bdOn() || !cloudIn()) return;
     const b=state.badges=state.badges||{}, mo=b.moments=b.moments||{}, today=bdDay(Date.now()); let dirty=false;
     try{ if(arcpReadyHome()){ mo.ready=mo.ready||{}; if(!mo.ready[currentYear]){ mo.ready[currentYear]=today; dirty=true; } }
       else if(mo.ready?.[currentYear] && !yearLocked() && panelInfo().days>=0){ delete mo.ready[currentYear]; dirty=true; } }catch(e){}
@@ -11986,7 +12028,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   }
   function bdCheck(){
     if(!bdOn()) return;
-    if(document.querySelector('#gate.show,#auth-gate.show,#beta-expired-lock.show')){ clearTimeout(bdT); bdT=setTimeout(bdCheck,2500); return; }   // try again once signed in
+    if(document.querySelector('#gate.show,#auth-gate.show,#beta-expired-lock.show') || !cloudIn()){ clearTimeout(bdT); bdT=setTimeout(bdCheck,2500); return; }   // try again once signed in and synced
     bdMoments();
     const b=state.badges=state.badges||{}; let dirty=false;
     const list=badgeList(), lv=Object.fromEntries(list.map(x=>[x.id,bdLvl(x)])), pl=bdPlat(list); lv.plat=pl.L;
@@ -12020,6 +12062,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   let wrStampT=null;
   const __renderWr=window.render;
   window.render=function(){ const r=__renderWr.apply(this,arguments); clearTimeout(wrStampT); wrStampT=setTimeout(()=>{ try{ wrStamp(); }catch(e){ console.warn('[Outcome1] Wrapped dates', e); } },900); return r; };
+  // and once the cloud copy has come in, even if it changed nothing on screen
+  ['firebase-load','firebase-no-data'].forEach(ev=>window.addEventListener(ev, ()=>{ clearTimeout(wrStampT); wrStampT=setTimeout(()=>{ try{ wrStamp(); }catch(e){ console.warn('[Outcome1] Wrapped dates', e); } },1200); }));
 
   // ═══ Portfolio lock heads-up ═══
   // Once each at two weeks, one week and one day before the portfolio locks (whichever is reached first, if the app
