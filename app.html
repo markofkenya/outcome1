@@ -2563,7 +2563,7 @@ button.wr-pill:focus-visible{outline:3px solid #1E1E1E;outline-offset:2px}
    No grey tap flash and no accidental text selection on controls, in the browser as well as the installed app. */
 .o1-press{scale:.96;transition:scale .08s ease-out}
 .o1-press-lg{scale:.985;transition:scale .08s ease-out}
-:where(button,a[href],[onclick],[role="button"],summary,label[for],select,.w-card){transition:scale .34s cubic-bezier(.3,1.45,.5,1)}
+:where(button,a[href],[onclick],[role="button"],summary,label[for],.w-card){transition:scale .34s cubic-bezier(.3,1.45,.5,1)}
 @media (prefers-reduced-motion:reduce){.o1-press,.o1-press-lg{scale:none;filter:brightness(.92)}}
 html{-webkit-tap-highlight-color:transparent}
 button,[onclick],[role="button"],summary,label,.w-card,.w-pill,.w-cpill,.w-row,.w-tile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -5264,7 +5264,7 @@ function reconcileRemote(remoteRaw, remoteTs){
 // otherwise a sync arriving mid-typing would replace the box and kick the cursor out.
 function renderWhenIdle(){
   const a=document.activeElement;
-  const typing=a && a.closest && a.closest('#main') && (a.tagName==='TEXTAREA' || (a.tagName==='INPUT' && !['checkbox','radio','button'].includes(a.type)));
+  const typing=a && a.closest && a.closest('#main') && (a.tagName==='TEXTAREA' || a.tagName==='SELECT' || (a.tagName==='INPUT' && !['checkbox','radio','button'].includes(a.type)));
   if(!typing){ render(); return; }
   if(window.__renderPending) return; window.__renderPending=true;
   a.addEventListener('blur', ()=>{ window.__renderPending=false; setTimeout(()=>{ const n=document.activeElement; if(!(n && n.closest && n.closest('#main') && (n.tagName==='TEXTAREA'||n.tagName==='INPUT'))) render(); else renderWhenIdle(); },50); }, {once:true});
@@ -8218,7 +8218,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   // ── Wrapped: what happened when ──
   // A month can say what you ticked off, which trophies you earned and which procedures moved up a level. Requirement
   // and Road ticks are dated as they happen (state.wrMet; dots in keys become ~ for Firebase), and so are trophy grades
-  // (state.badges.at, noted with the trophy check).
+  // (state.badges.when, noted with the trophy check).
   // The date is the item's own change time (state.reqTs, which travels with it between devices), so a tick made on your
   // phone and first seen on your laptop keeps its real day. A count's last change only dates it when that change is the
   // one that reached the target; once it has gone past, the day it was reached isn't known, so it gets no date rather
@@ -8258,8 +8258,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   }
   function wrTrophies(pred){
     if(!bdOn()) return [];
-    const at=state.badges?.at||{}; let list=[]; try{ list=badgeList(); }catch(e){ return []; }
-    return list.map((b,i)=>({b,i,c:at[b.id]})).filter(x=>x.c && x.c.d && pred(x.c.d) && bdLvl(x.b)>=1).sort((a,b)=>b.c.L-a.c.L);
+    const at=state.badges?.when||state.badges?.at||{}; let list=[]; try{ list=badgeList(); }catch(e){ return []; }
+    return list.map((b,i)=>({b,i,c:at[b.id]})).filter(x=>x.c && x.c.d && pred(x.c.d) && bdLvl(x.b)>=x.c.L).sort((a,b)=>b.c.L-a.c.L);
   }
   // IMT procedures that reached this year's level in a month: the first DOPS, the skills lab tick, or the first entry
   const LV_SHORT={s:'Skills lab', d:'Signed off by DOPS', m:'Maintained', c2:'CPR team', c3:'Leading the CPR team'};
@@ -8576,11 +8576,11 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     // how many days had something in the logbook
     const dayN=new Set(all.map(e=>String(e.date||'').slice(0,10)).filter(Boolean)).size;
     if(dayN>=8){ const more=(CY+1)%2===0, n=near(dayN,more);
-      qs.push({ q:`More or fewer than ${n} days with an entry this year?`, o:['More','Fewer'], a:more?0:1, r:`${more?'More':'Fewer'}. ${dayN} days had an entry.` }); }
+      qs.push({ q:'How many days this year did you log something?', o:[`More than ${n}`,`Fewer than ${n}`], a:more?0:1, r:`You logged something on ${dayN} days.` }); }
     // how many different procedures: more or fewer than a number near it
     const kinds=new Set(entries('procedures').filter(inY).map(e=>normProcName(e.type)||e.type).filter(Boolean)).size;
     if(qs.length<3 && kinds>=4){ const more=CY%2===0, n=near(kinds,more);
-      qs.push({ q:`More or fewer than ${n} different procedures this year?`, o:['More','Fewer'], a:more?0:1, r:`${more?'More':'Fewer'}. You did ${kinds} different procedures.` }); }
+      qs.push({ q:'How many types of procedure did you log this year?', o:[`More than ${n}`,`Fewer than ${n}`], a:more?0:1, r:`You logged ${kinds} types of procedure.` }); }
     return qs.length>=2 ? { type:'quiz', k:'lilac', id:'quiz', title:'Quick quiz', qs:qs.slice(0,3) } : null;
   }
   const WR_YEAR_MAX=15;   // a month stops at 8
@@ -10915,16 +10915,17 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
 
   // ═══ Press ═══
   // Buttons, cards, chips and rows press in the moment a finger lands and spring back on release. Never the page or a
-  // backdrop (anything larger than most of the screen), never a text field. Reduce Motion gets a darker tint instead.
+  // backdrop (anything larger than most of the screen), never a text field or a dropdown (the phone draws its own picker
+  // over those), and a card only through its face, not a tap on its empty space. Reduce Motion gets a darker tint instead.
   (function(){
-    const SEL='button,a[href],[onclick],[role="button"],summary,label[for],select,.w-card';
+    const SEL='button,a[href],[onclick],[role="button"],summary,label[for]';
     let cur=null;
     const off=()=>{ if(cur){ cur.classList.remove('o1-press','o1-press-lg'); cur=null; } };
     document.addEventListener('pointerdown',e=>{
       if(e.button>0) return;
       let el=e.target.closest&&e.target.closest(SEL);
       if(el && el.classList.contains('w-cardlink')) el=el.closest('.w-card')||el;   // a card's whole face is its button
-      if(!el || el.matches('input,textarea,[contenteditable],:disabled,[aria-disabled="true"],.w-ask,.w-anim') || el.closest('[data-nopress]')) return;
+      if(!el || el.matches('input,textarea,select,[contenteditable],:disabled,[aria-disabled="true"],.w-ask,.w-anim') || el.closest('[data-nopress]') || e.target.closest('input,textarea,select,[contenteditable]')) return;
       const b=el.getBoundingClientRect(); if(b.width*b.height > innerWidth*innerHeight*.55) return;
       off(); cur=el; el.classList.add(b.height>96 ? 'o1-press-lg' : 'o1-press');
     },{capture:true,passive:true});
@@ -10938,6 +10939,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   const DEPTH={home:0,'logbook-form':2,road:2,rotations:2};
   const __setTabBase=window.setTab;
   window.setTab = function(t){
+    if(currentTab==='home' && !animBusy) window.__wHomeY=window.scrollY||0;   // Home keeps its place however you leave it
     const from=currentTab, r=__setTabBase.apply(this,arguments), to=currentTab;
     try{
       if(from!==to && from!=='home' && to!=='home' && !animBusy && !reduceMotion() && !navigator.webdriver && typeof Element.prototype.animate==='function'){
@@ -11226,7 +11228,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   // Badges: on or off from the start. Three sample stamps show what they look like.
   function suBadges(){
     const demo=[{icon:'line',cat:'Clinical',tiers:[1],grades:['b'],v:1},{icon:'qr',cat:'Teaching',tiers:[1],grades:['s'],v:1},{icon:'bed',cat:'Learning',tiers:[1],grades:['g'],v:1}];
-    const set=on=>{ state.badges=state.badges||{}; state.badges.off=!on; if(on) state.badges.seen=Object.fromEntries(badgeList().map(b=>[b.id,bdLvl(b)])); suMark('badges'); };
+    const set=on=>{ state.badges=state.badges||{}; state.badges.off=!on; if(on){ state.badges.seen=Object.fromEntries(badgeList().map(b=>[b.id,bdLvl(b)])); state.badges.told={...(state.badges.told||{}), ...state.badges.seen}; } suMark('badges'); };
     suSheet({ title:'Badges', sub:'Earn Bronze, Silver and Gold trophies as your logbook grows.',
       body:`<div class="w-su-bd" aria-hidden="true">${demo.map((b,i)=>bdStamp(b,i)).join('')}</div>`,
       actions:[ { label:'Turn badges on', primary:true, on:()=>set(true) }, { label:'No badges for me', on:()=>set(false) } ]});
@@ -12393,7 +12395,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   };
   window.wBadgesToggle=function(){
     state.badges=state.badges||{};
-    if(state.badges.off){ state.badges.off=false; state.badges.seen=Object.fromEntries(badgeList().map(b=>[b.id,bdLvl(b)])); wToast('Badges are on'); }
+    if(state.badges.off){ state.badges.off=false; state.badges.seen=Object.fromEntries(badgeList().map(b=>[b.id,bdLvl(b)])); state.badges.told={...(state.badges.told||{}), ...state.badges.seen}; wToast('Badges are on'); }
     else state.badges.off=true;
     saveState(); render();
   };
@@ -12441,26 +12443,33 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     bdMoments();
     const b=state.badges=state.badges||{}; let dirty=false;
     const list=badgeList(), lv=Object.fromEntries(list.map(x=>[x.id,bdLvl(x)])), pl=bdPlat(list); lv.plat=pl.L;
-    // the day each grade was reached, for Wrapped (grades reached before this was kept have no date)
-    const at=b.at=b.at||{}, seedAt=!b.atV, day=bdDay(Date.now());
-    list.forEach(x=>{ const L=lv[x.id]||0, c=at[x.id];
-      if(L && (!c || c.L<L)){ at[x.id]={L, d:seedAt?'':day}; dirty=true; }
-      else if(c && L<c.L){ if(L) at[x.id]={L, d:c.d}; else delete at[x.id]; dirty=true; } });
-    if(seedAt){ b.atV=1; dirty=true; }
-    if(!b.seen){ b.seen=lv; saveState(); return; }   // first time: what's already earned is simply there in the cabinet
-    list.forEach(x=>{ if(lv[x.id]<(b.seen[x.id]||0)){ b.seen[x.id]=lv[x.id]; dirty=true; } });
-    if(!pl.L && b.seen.plat){ b.seen.plat=0; dirty=true; }
-    if(pl.L && !b.seen.plat && !document.querySelector('.w-ask')){ b.seen.plat=1; dirty=true; setTimeout(()=>bdReveal({id:'plat',name:pl.name,d:pl.d,plat:true,tiers:[1],grades:['p'],v:1,icon:'medal',cat:'Hidden'}),400); }
-    const fresh=list.filter(x=>lv[x.id]>(b.seen[x.id]||0)), vis=fresh.filter(x=>!x.hidden), hid=fresh.filter(x=>x.hidden);
+    // Here grades only ever go up. A device still running an older copy of the app can count differently for a while
+    // (a renamed procedure, say) and keeps writing its own lower numbers into the shared copy. Answering it bounced the
+    // two devices off each other on every sync: the same trophy announced again and again, and the screen redrawn under
+    // your fingers each time. So what has been announced (told) and the day each grade was first reached (when) live
+    // in fields older copies never touch, and nothing is taken back. (The old seen/at are left to older copies.)
+    // the day each grade was reached, for Wrapped (grades reached before dates were kept have none)
+    const seedAt=!b.when && !b.atV, day=bdDay(Date.now());
+    if(!b.when){ b.when=JSON.parse(JSON.stringify(b.at||{})); dirty=true; }
+    const when=b.when;
+    list.forEach(x=>{ const L=lv[x.id]||0, c=when[x.id];
+      if(L && (!c || c.L<L)){ when[x.id]={L, d:seedAt?'':day}; dirty=true; } });
+    if(!b.told){
+      if(!b.seen){ b.told={...lv}; saveState(); return; }   // first time: what's already earned is simply there in the cabinet
+      b.told={...b.seen}; dirty=true;
+    }
+    const told=b.told;
+    if(pl.L && !told.plat && !document.querySelector('.w-ask')){ told.plat=1; dirty=true; setTimeout(()=>bdReveal({id:'plat',name:pl.name,d:pl.d,plat:true,tiers:[1],grades:['p'],v:1,icon:'medal',cat:'Hidden'}),400); }
+    const fresh=list.filter(x=>lv[x.id]>(told[x.id]||0)), vis=fresh.filter(x=>!x.hidden), hid=fresh.filter(x=>x.hidden);
     if(vis.length){
-      vis.forEach(x=>{ b.seen[x.id]=lv[x.id]; }); dirty=true;
+      vis.forEach(x=>{ told[x.id]=lv[x.id]; }); dirty=true;
       const x=vis[0], got=vis.map(v=>[v.id,lv[v.id]]);
       bdToast(vis.length>1 ? `${vis.length} trophies earned` : `${GRADE[x.grades[lv[x.id]-1]]}: ${x.name}`, ()=>got.some(([id,L])=>bdHas(id,L)));
     }
     // Hidden ones get their moment, but never over setup, another sheet or a celebration: they wait for a clear screen
     const setupBusy=state.setup && !state.setup.completedAt && !state.setup.dismissed;
     if(hid.length && !setupBusy && !document.querySelector('.w-ask,#w-cele,#w-welcome,#wrapped-overlay.show,#fb-modal,#print-style-modal,#cpd-edit-modal,.w-cont')){
-      const x=hid[0]; b.seen[x.id]=lv[x.id]; dirty=true; setTimeout(()=>bdReveal(x), vis.length?3300:0);
+      const x=hid[0]; told[x.id]=lv[x.id]; dirty=true; setTimeout(()=>bdReveal(x), vis.length?3300:0);
     }
     if(dirty) saveState();
   }
