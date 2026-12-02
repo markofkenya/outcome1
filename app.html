@@ -2404,9 +2404,7 @@ button.wr-pill:focus-visible{outline:3px solid #1E1E1E;outline-offset:2px}
 /* the intro: a collectible card on two others, in place of the fan */
 .k-intro .wr-in{position:relative;z-index:1}
 .wr-icard{position:absolute;left:50%;bottom:7%;width:max(120px,min(62%,260px,calc((100vh - 470px) * .7)));aspect-ratio:238/340;transform:translateX(-50%);pointer-events:none}
-.wr-icard i{position:absolute;inset:0;border:3px solid #1E1E1E;border-radius:30px}
-.wr-icard i.a{background:#C8BFF1;transform:translate(-11%,6%) rotate(-14deg)}
-.wr-icard i.b{background:#EE9F98;transform:translate(8%,3%) rotate(9deg)}
+.wr-icard i.m{position:absolute;inset:0;border:3px solid #1E1E1E;border-radius:30px;background:var(--c);transform:translateY(calc(var(--i) * -2px)) rotate(var(--r));padding:16px 18px;font:900 18px/1 var(--font);font-style:normal;color:#1E1E1E}
 .wr-icf{position:absolute;inset:0;overflow:hidden;border:3px solid #1E1E1E;border-radius:30px;padding:9px;transform:rotate(-3deg)}
 .wr-icin{height:100%;border:2.5px solid #1E1E1E;border-radius:22px;padding:8% 8% 7%;display:flex;flex-direction:column;justify-content:space-between;color:#1E1E1E}
 .wr-ict{display:flex;align-items:flex-start;justify-content:space-between}
@@ -2415,6 +2413,10 @@ button.wr-pill:focus-visible{outline:3px solid #1E1E1E;outline-offset:2px}
 .wr-icb{display:flex;flex-direction:column;gap:4px}
 .wr-icb b{font:900 clamp(15px,2.4vh,20px)/1 var(--font);letter-spacing:-.03em}
 .wr-icb span{font:700 clamp(12px,1.7vh,14px)/1.2 var(--font)}
+/* the year's tops: the names first, then the top one with its number */
+.wr-names{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wr-names li{padding:12px 0;border-bottom:2px solid rgba(30,30,30,.16);font:800 21px/1.12 var(--font);letter-spacing:-.025em}
+.wr-names li:first-child{font-size:30px;font-weight:900;letter-spacing:-.04em;padding-top:4px}
 /* top fives */
 .wr-top5{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .wr-top5 li{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:2px solid rgba(30,30,30,.16)}
@@ -8073,7 +8075,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const chips=[];
     if(years.some(y=>outcome(y)==='6')) chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('all')"><b>${I('spark',16)}${wrWholeName()} Wrapped</b><span>${YEARS[0]} to ${YEARS[YEARS.length-1]}</span></button>`);
     const cy=[]; for(let Y=wrNow().getFullYear(); Y>=2020; Y--) if(wrCalOut(Y) && wrCalReady(Y)) cy.push(Y);
-    cy.forEach(Y=>chips.push(`<button class="w-wrchip yr wr-foil" onclick="wYearWrapped('${Y}')"><b>${I('spark',16)}${Y} Wrapped</b><span>January to November</span></button>`));
+    cy.forEach(Y=>chips.push(`<button class="w-wrchip yr wr-foil" onclick="wYearWrapped('${Y}')"><b>${I('spark',16)}${Y} Wrapped</b><span>Collector’s edition</span></button>`));
     years.forEach(y=>chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('${y}')"><b>${I('spark',16)}${y} Wrapped</b><span>Whole year · Outcome ${outcome(y)}</span></button>`));
     const cols=['var(--c-spec)','var(--c-gim)','var(--c-cpd)','var(--c-log)','var(--c-quick)'];
     months.forEach((w,i)=>chips.push(`<button class="w-wrchip" style="--c:${cols[i%cols.length]}" onclick="openWrapped(${w.y},${w.m})"><b>${w.label}</b><span>${w.n} entr${w.n===1?'y':'ies'}${w.persona?' · '+safe(w.persona):''}</span></button>`));
@@ -8439,9 +8441,9 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const label=whole?`${YEARS[0]}–${lastY}`:cal?String(CY):y, head=whole&&imt?'IMT':label, per=whole?'training':'year';
     const panel=new Date(state.arcpDates?.[yy]||ARCP_DEFAULTS[yy]);
     const span=whole?(s.first&&s.last&&s.first.slice(0,4)!==s.last.slice(0,4)?`${s.first.slice(0,4)}–${s.last.slice(2,4)}`:(s.first||'').slice(0,4))
-                    :cal?'Jan to Nov':(isNaN(panel)?'':`${panel.getFullYear()-1}–${String(panel.getFullYear()).slice(2)}`);
+                    :cal?'':(isNaN(panel)?'':`${panel.getFullYear()-1}–${String(panel.getFullYear()).slice(2)}`);
     const inPer=d=>{ const iso=String(d||'').slice(0,10); return !!iso && (whole || (cal?inCal(iso):impYearFor(iso)===y)); };
-    const cards=[{ type:'intro', k:'intro', head:`${head},\nwrapped.`, sub:'A look back at everything you logged.\nTap to start.' }];
+    const cards=[{ type:'intro', k:'intro', head:`${head},\nwrapped.`, sub:cal?'Let’s unpack your year.\nTap to start.':'A look back at everything you logged.\nTap to start.' }];
     if(OC_META[oc] && !['3','4','5'].includes(oc)){
       const next=whole?(imt?'ST3':'Consultant'):nextYearOf(yy);
       cards.push({ type:'big', k:oc==='2'?'orange':oc==='8'?'lilac':'lime', title:cal?`Your ${yy} ARCP`:'The verdict', head:`Outcome ${oc}.`, huge:true,
@@ -8452,20 +8454,23 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const rows=[];
     if(s.clinics) rows.push({l:'Clinics', s:s.clinicPts?`${s.clinicPts.toLocaleString('en-GB')} patients`:'', v:s.clinics});
     if(s.procs) rows.push({l:'Procedures', s:s.dops?`${s.dops} signed by DOPS`:'', v:s.procs});
-    if(s.acutePts) rows.push({l:'Acute take', s:'Patients, Firth estimate', v:s.acutePts.toLocaleString('en-GB')});
+    if(s.acutePts) rows.push({l:'Acute take', s:cal?'Patients':'Patients, Firth estimate', v:s.acutePts.toLocaleString('en-GB')});
     if(s.cpdN) rows.push({l:'CPD and learning', s:wrPl(s.cpdN,'session'), v:r1(s.cpdH)+'h'});
     if(s.teachN) rows.push({l:'Teaching', s:s.feedback?`${s.feedback} feedback responses`:wrPl(s.teachN,'session'), v:s.teachH?r1(s.teachH)+'h':s.teachN});
     if(s.simH) rows.push({l:'Simulation', s:'', v:r1(s.simH)+'h'});
     if(mcrs.length) rows.push({l:'MCRs', s:'', v:mcrs.length});
-    if(rows.length) cards.push({ type:'rows', k:'salmon', title:`Your ${per} in numbers`, rows:rows.slice(0,6), foot:whole?`Across ${wrPl(YEARS.length,'year')} of training.`:cal?`Everything you logged from January to November ${CY}.`:`Everything you logged in ${y}.` });
+    if(rows.length) cards.push({ type:'rows', k:'salmon', title:`Your ${per} in numbers`, rows:rows.slice(0,6), foot:whole?`Across ${wrPl(YEARS.length,'year')} of training.`:cal?`Everything you logged in ${CY}.`:`Everything you logged in ${y}.` });
     const flex=[];
     if(s.procRank.length && s.procRank[0].count>=2) flex.push({score:60+s.procRank[0].count, id:'ranks', c:{ type:'big', k:'salmon', title:'Your most-logged procedures', ranks:s.procRank.slice(0,4),
       text:s.dops?`${wrPl(s.dops,'DOPS','DOPS')} signed along the way.`:'' }});
     if(s.firsts.length) flex.push({score:85, c:{ type:'big', k:'lime', title:whole?'Firsts along the way':'A first this year', head:`Your first ${s.firsts[0].toLowerCase()}.`, long:s.firsts[0].length>18,
       text:wrFirstText(s.firsts) }});
-    if(s.acutePts>0) flex.push({score:70, c:{ type:'big', k:'salmon', title:'On the take', n:s.acutePts.toLocaleString('en-GB'), unit:'acute take patients, Firth estimate',
-      text:`Across ${wrPl(s.acuteN,'placement')}.` }});
-    if(s.clinicPts>0) flex.push({score:55, c:{ type:'big', k:'lilac', title:'In clinic', n:s.clinicPts.toLocaleString('en-GB'), unit:'patients seen in clinic',
+    const tk=s.takesAll||s.takes||0, per1=tk?Math.round(s.acutePts/tk):0;
+    if(s.acutePts>0) flex.push({score:70, id:'take', c:cal
+      ? { type:'big', k:'salmon', title:'On the take', n:s.acutePts.toLocaleString('en-GB'), unit:'patients you saw on the take',
+          text:tk?`${wrPl(Math.round(tk),'take')} this year${per1?`, about ${per1} patients each`:''}.`:`Across ${wrPl(s.acuteN,'placement')} this year.` }
+      : { type:'big', k:'salmon', title:'On the take', n:s.acutePts.toLocaleString('en-GB'), unit:'acute take patients, Firth estimate', text:`Across ${wrPl(s.acuteN,'placement')}.` }});
+    if(s.clinicPts>0) flex.push({score:55, id:'clinic', c:{ type:'big', k:'lilac', title:'In clinic', n:s.clinicPts.toLocaleString('en-GB'), unit:'patients seen in clinic',
       text:`${wrPl(s.clinics,'clinic')}${s.clinicRank[0]?`, mostly ${s.clinicRank[0].name}`:''}.` }});
     if(s.teachH>=1) flex.push({score:50+s.teachH, c:{ type:'big', k:'cyan', title:'Hours you gave back', n:r1(s.teachH), unit:'hours of teaching delivered',
       text:s.feedback?`${wrPl(s.feedback,'feedback response')} collected.`:`${wrPl(s.teachN,'session')}.` }});
@@ -8515,24 +8520,57 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const key=wrKey(CY,m), st=periodStats(e=>wrMonthOf(e.date)===key), mix=wrMix(st, Math.round(wrTakes(CY,m)[0])).sort((a,b)=>b.n-a.n);
     return { m:WR_MONTHS[m-1], n, mostly:mix[0]?`Mostly ${WR_MOSTLY[mix[0].k]||mix[0].l.toLowerCase()}`:'', who:wrPersona(mix,'month').name };
   }
-  // Three questions about your tops, each with one right answer and two others from your own year
-  function wrQuizCard(CY, s, ms){
-    const qs=[];
-    const add=(q, right, others, r)=>{ const o=[right, ...others.slice(0,2)], k=(CY+qs.length)%3, opts=o.map((x,i)=>o[(i+k)%3]); qs.push({q, o:opts, a:opts.indexOf(right), r}); };
-    const pr=s.procRank; if(pr.length>=3 && pr[0].count>pr[1].count) add('Which procedure did you log most?', pr[0].name, [pr[1].name, pr[2].name], `${pr[0].name}, ${pr[0].count} times.`);
-    const mo=ms.filter(x=>x.n>0).sort((a,b)=>b.n-a.n); if(mo.length>=3 && mo[0].n>mo[1].n) add('Which was your busiest month?', WR_MONTHS[mo[0].m-1], [WR_MONTHS[mo[1].m-1], WR_MONTHS[mo[mo.length-1].m-1]], `${WR_MONTHS[mo[0].m-1]}, with ${wrPl(mo[0].n,'entry','entries')}.`);
-    const cr=s.clinicRank; if(cr.length>=3 && cr[0].count>cr[1].count) add('Which clinic did you do most?', cr[0].name, [cr[1].name, cr[2].name], `${cr[0].name}, ${wrPl(cr[0].count,'clinic')}.`);
-    if(qs.length<3){ const mix=wrMix(s, s.takesAll||0).sort((a,b)=>b.n-a.n); if(mix.length>=3 && mix[0].n>mix[1].n) add('What did you log most?', mix[0].l, [mix[1].l, mix[2].l], `${mix[0].l}, ${mix[0].n}.`); }
+  // Three questions about things the deck never shows: the day of the week you were busiest, when you tend to log,
+  // where you logged most, and a more-or-fewer guess at how many different procedures you did. Each has one right
+  // answer; the others come from your own year. A question only goes in when its answer is clear-cut.
+  const WR_DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function wrQuizCard(CY, s, inY){
+    const qs=[], all=['clinics','procedures','teaching','cpd','simulation'].flatMap(k=>entries(k).filter(inY));
+    const add=(q, right, others, r)=>{ const o=[right, ...others.slice(0,2)], k=(CY+qs.length)%o.length, opts=o.map((x,i)=>o[(i+k)%o.length]); qs.push({q, o:opts, a:opts.indexOf(right), r}); };
+    const tally=list=>{ const m={}; list.forEach(x=>{ if(x) m[x]=(m[x]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
+    const clear=t=>t.length>=2 && t[0][1]>t[1][1];
+    // the day of the week
+    const days=tally(all.map(e=>{ const d=new Date(String(e.date||'').slice(0,10)+'T12:00:00'); return isNaN(d)?'':WR_DAYS[d.getDay()]; }));
+    if(all.length>=10 && clear(days)){ const others=WR_DAYS.filter(d=>d!==days[0][0]).sort((a,b)=>(days.find(x=>x[0]===b)?.[1]||0)-(days.find(x=>x[0]===a)?.[1]||0));
+      add('Which day of the week were you busiest?', days[0][0], [others[0], others[others.length-1]], `${days[0][0]}, with ${wrPl(days[0][1],'entry','entries')}.`); }
+    // when you log: the time of day you added things, for what you added this year
+    const slot=h=>h>=6&&h<12?'Morning':h>=12&&h<17?'Afternoon':h>=17&&h<22?'Evening':'Late at night';
+    const logged=all.filter(e=>{ const t=Number(e.createdAt); return t && wrIso(t).slice(0,4)===String(CY) && wrIso(t)<=`${CY}-11-30`; });
+    const times=tally(logged.map(e=>slot(new Date(Number(e.createdAt)).getHours())));
+    if(logged.length>=10 && clear(times)){ const others=['Morning','Afternoon','Evening','Late at night'].filter(x=>x!==times[0][0]);
+      add('When do you usually log things?', times[0][0], [others[(CY)%3], others[(CY+1)%3]], `${times[0][0]}. ${times[0][1]} of your entries went in then.`); }
+    // where
+    // the same hospital typed two ways ("NGH" and "Northern General Hospital") counts as one, under its full name
+    const raw=[...entries('clinics'),...entries('procedures')].filter(inY).map(e=>String(e.hospital||'').trim()).filter(Boolean);
+    const longs=[...new Set(raw)].filter(n=>/\s/.test(n)), initials=n=>n.split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).map(w=>w[0].toUpperCase()).join('');
+    const full=n=>/^[A-Z]{2,6}$/.test(n) ? (longs.find(l=>initials(l)===n)||n) : n;
+    const sites=tally(raw.map(full));
+    if(clear(sites)) add('Where did you log the most?', sites[0][0], sites.slice(1,3).map(x=>x[0]), `${sites[0][0]}, ${wrPl(sites[0][1],'entry','entries')}.`);
+    // how many different procedures: more or fewer than a number near it
+    const kinds=new Set(entries('procedures').filter(inY).map(e=>normProcName(e.type)||e.type).filter(Boolean)).size;
+    if(qs.length<3 && kinds>=4){ const off=Math.max(1,Math.round(kinds*.25)), more=CY%2===0, n=more?kinds-off:kinds+off;
+      qs.push({ q:`More or fewer than ${n} different procedures this year?`, o:['More','Fewer'], a:more?0:1, r:`${more?'More':'Fewer'}. You did ${kinds} different procedures.` }); }
     return qs.length>=2 ? { type:'quiz', k:'lilac', id:'quiz', title:'Quick quiz', qs:qs.slice(0,3) } : null;
   }
+  const WR_YEAR_MAX=15;   // a month stops at 8
   function wrCalDeck(o){
     const {CY, s, base, flex, inPer, label, span, imt, mcrs}=o;
     base[0].ed=true;   // the intro: a collectible card in place of the fan
-    const mid=[];
-    if(s.procRank.length>=3) mid.push({ type:'big', k:'lime', id:'top5p', title:'Your top five procedures', top:s.procRank.slice(0,5),
-      text:`${wrPl(s.procs,'procedure')} in all.${s.dops?` ${s.dops} signed off by DOPS.`:''}` });
-    if(s.clinicRank.length>=3) mid.push({ type:'big', k:'lilac', id:'top5c', title:'Your top five clinics', top:s.clinicRank.slice(0,5),
-      text:`${wrPl(s.clinics,'clinic')}${s.clinicPts?`, ${s.clinicPts.toLocaleString('en-GB')} patients`:''}.` });
+    const mid=[], inY=e=>inPer(e.date), pName=e=>normProcName(e.type)||e.type||'Procedure';
+    if(s.procRank.length>=3){
+      const t=s.procRank[0], dops=entries('procedures').filter(e=>inY(e) && pName(e)===t.name && e.dops==='Yes').length;
+      mid.push({ type:'big', k:'lime', id:'top5p', title:'Your top procedures', names:s.procRank.slice(0,5).map(r=>r.name),
+        text:`${wrPl(s.procs,'procedure')} this year.${s.dops?` ${s.dops} signed off by DOPS.`:''}` });
+      if(t.count>=2) mid.push({ type:'big', k:'salmon', id:'top1p', title:'Your top procedure', head:`${t.name}.`, long:t.name.length>18, n:t.count, side:true, unit:'times this year',
+        text:dops===1?'One of them signed off by DOPS.':dops?`${dops} of them signed off by DOPS.`:'' });
+    }
+    if(s.clinicRank.length>=3){
+      const t=s.clinicRank[0], pts=entries('clinics').filter(e=>inY(e) && (e.type||'Clinic')===t.name).reduce((a,e)=>a+(parseInt(e.patients,10)||0),0);
+      mid.push({ type:'big', k:'lilac', id:'top5c', title:'Your top clinics', names:s.clinicRank.slice(0,5).map(r=>r.name),
+        text:`${wrPl(s.clinics,'clinic')}${s.clinicPts?`, ${s.clinicPts.toLocaleString('en-GB')} patients`:''}.` });
+      if(t.count>=2) mid.push({ type:'big', k:'cyan', id:'top1c', title:'Your top clinic', head:`${t.name}.`, long:t.name.length>18, n:t.count, side:true, unit:'clinics this year',
+        text:pts?`${pts.toLocaleString('en-GB')} patients seen there.`:'' });
+    }
     const ms=[]; for(let m=1;m<=11;m++) ms.push({m, n:wrCount(wrKey(CY,m))});
     const act=ms.filter(x=>x.n>=3);
     if(act.length>=2){
@@ -8546,19 +8584,19 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
         months:ms.map(x=>({l:WR_MONTHS[x.m-1][0], full:WR_MONTHS[x.m-1], n:x.n, p:top?Math.round(x.n/top*100):0, best:x===best})), text:`${wrPl(best.n,'entry','entries')}, your most in a month.` }); }
     const tr=wrTrophies(inPer), trophy=tr.length?wrTrophyCard(tr,'year'):null;
     const pc=wrPersonCard(wrMix(s, s.takesAll||0), 'year', 'This year you were');
-    const quiz=wrQuizCard(CY, s, ms);
+    const quiz=wrQuizCard(CY, s, inY);
     const fin={ type:'finale', k:'intro', id:'finale', n:s.total, CY };
     const spec=imt?'Internal Medicine Training':(specCfg().label||specCfg().short);
     const tiles=[[s.acutePts?s.acutePts.toLocaleString('en-GB'):0,'take patients'],[s.clinics,'clinics'],[s.cpdH?r1(s.cpdH)+'h':0,'CPD'],[s.procs,'procedures'],
       [s.teachH?r1(s.teachH)+'h':s.teachN,'teaching'],[s.feedback,'feedback'],[mcrs.length,'MCRs']].filter(([v])=>v && v!=='0' && v!=='0h').slice(0,6).map(([v,l])=>({v:String(v), l}));
-    const share={ type:'share', k:'share', share:{ player:true, label:`${label} · ${span}`, year:String(CY), span, title:`My ${CY} in training`, who:'My year in training', whoName:wrWho(),
+    const share={ type:'share', k:'share', share:{ player:true, label, year:String(CY), span:'', title:`My ${CY} in training`, who:'My year in training', whoName:wrWho(),
       sub:imt?spec:`${spec} · ${currentYear}`, persona:pc.persona, tiles, file:`outcome1-wrapped-${CY}` } };
     // up to 12: the cards only the year has come first, then the best of the rest
     let fixed=[...base, ...mid, ...(trophy?[trophy]:[]), pc, ...(quiz?[quiz]:[]), fin, share];
-    for(const id of ['top5c','vs','best']){ if(fixed.length<=12) break; fixed=fixed.filter(c=>c.id!==id); }
-    const room=Math.max(0, 12-fixed.length), extra=flex.filter(x=>x.id!=='busiest' && x.id!=='ranks').sort((a,b)=>b.score-a.score).slice(0,room).map(x=>x.c);
+    for(const id of ['top1c','vs','top5c','best']){ if(fixed.length<=WR_YEAR_MAX) break; fixed=fixed.filter(c=>c.id!==id); }
+    const room=Math.max(0, WR_YEAR_MAX-fixed.length), extra=flex.filter(x=>!['busiest','ranks','clinic'].includes(x.id)).sort((a,b)=>b.score-a.score).slice(0,room).map(x=>x.c);
     const at=fixed.indexOf(trophy||pc), cards=[...fixed.slice(0,at), ...extra, ...fixed.slice(at)];
-    return { label:`${label} · ${span}`, cards:wrNoRepeats(cards), ed:true, music:'wrapped-year-music.mp3' };
+    return { label, cards:wrNoRepeats(cards), ed:true, music:'wrapped-year-music.mp3' };
   }
   window.wYearWrapped = function(y, opts){
     try{ WrappedUI.open(buildYearDeck(y||currentYear), opts); }
@@ -8578,10 +8616,10 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   function wrCardHTML(c){
     const e=v=>safe(String(v??'')), hex=WR_HEX[c.k]||'#F4F3EE';
     if(c.type==='intro') return `<div class="wr-in"><div class="wr-ib">${WR_FAN('wr-ibfan',14,false)}<span>Your Wrapped</span></div><h2 class="wr-head">${e(c.head)}</h2><p class="wr-sub">${e(c.sub)}</p></div>`
-      + (c.ed ? `<div class="wr-icard" aria-hidden="true"><i class="a"></i><i class="b"></i><div class="wr-icf wr-foil"><div class="wr-icin"><div class="wr-ict"><span>${e(String(c.head).slice(0,2))}<br>${e(String(c.head).slice(2,4))}</span>${WR_FAN('wr-icfan',13,true)}</div><div class="wr-icb"><b>Collector’s edition</b><span>January to November</span></div></div></div></div>`
+      + (c.ed ? `<div class="wr-icard" aria-hidden="true">${WR_MONTHS.slice(0,11).map((mn,i)=>`<i class="m" style="--i:${i};--c:${WR_MCOL[i%WR_MCOL.length]};--r:${WR_MROT[i]}deg">${mn.slice(0,3)}</i>`).join('')}<div class="wr-icf wr-foil"><div class="wr-icin"><div class="wr-ict"><span>${e(String(c.head).slice(0,2))}<br>${e(String(c.head).slice(2,4))}</span>${WR_FAN('wr-icfan',13,true)}</div><div class="wr-icb"><b>Collector’s edition</b></div></div></div></div>`
               : WR_FAN('wr-ifan',7,true));
     if(c.type==='quiz') return `<div class="wr-in wr-quiz">${wrQuizInner(c, wrQz)}</div>`;
-    if(c.type==='finale') return `<div class="wr-in wr-fin"><p class="wr-fl">In ${e(c.CY)} you logged</p><div class="wr-fn wr-foil"><b data-to="${Number(c.n)||0}">${(Number(c.n)||0).toLocaleString('en-GB')}</b></div><p class="wr-head">${c.n===1?'entry.':'entries.'}</p><p class="wr-text dim">Everything you logged, January to November.</p></div>`;
+    if(c.type==='finale') return `<div class="wr-in wr-fin"><p class="wr-fl">In ${e(c.CY)} you logged</p><div class="wr-fn wr-foil"><b data-to="${Number(c.n)||0}">${(Number(c.n)||0).toLocaleString('en-GB')}</b></div><p class="wr-head">${c.n===1?'entry.':'entries.'}</p></div>`;
     if(c.type==='share') return wrShareHTML(c.share);
     if(c.type==='empty') return `<div class="wr-in">${WR_FAN('wr-efan',9,false)}<h2 class="wr-head">${e(c.head)}</h2><p class="wr-text dim">${e(c.text)}</p><div class="wr-acts">${c.acts.map(a=>`<button class="wr-act ${a.primary?'pri':''}" onclick="${e(a.on)}">${e(a.t)}</button>`).join('')}</div></div>`;
     let h=`<h2 class="wr-t">${e(c.title)}</h2>`;
@@ -8590,6 +8628,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(c.sub) h+=`<p class="wr-sub">${e(c.sub)}</p>`;
     if(c.stamp) h+=`<div class="wr-trophy">${c.stamp}</div><div class="wr-tname"><b>${e(c.name)}</b>${c.desc?`<span>${e(c.desc)}</span>`:''}</div>`;
     if(c.rows) h+=`<div class="wr-rows">${c.rows.map(r=>`<div class="wr-row"><span class="l"><b>${e(r.l)}</b>${r.s?`<small>${e(r.s)}</small>`:''}</span><span class="v">${e(r.v)}</span></div>`).join('')}</div>`;
+    if(c.names) h+=`<ol class="wr-names">${c.names.map(n=>`<li>${e(n)}</li>`).join('')}</ol>`;
     if(c.top) h+=`<ol class="wr-top5">${c.top.map((r,i)=>`<li><i>${i+1}</i><b>${e(r.name)}</b><span>${e(r.count)}</span></li>`).join('')}</ol>`;
     if(c.vs) h+=`<div class="wr-vs">${c.vs.map(x=>`<div><small>${e(x.m)}</small><b>${e(x.n)}</b><span>entries</span>${x.mostly?`<em>${e(x.mostly)}</em>`:''}<strong>${e(x.who)}</strong></div>`).join('')}</div>`;
     if(c.months) h+=`<div class="wr-mbars" role="img" aria-label="${e('Entries each month: '+c.months.map(x=>`${x.full} ${x.n}`).join(', '))}">${c.months.map(x=>`<div><i class="${x.best?'best wr-foil':''}" style="height:calc((100% - 22px) * ${Math.max(3,x.p)/100})"></i><span>${e(x.l)}</span></div>`).join('')}</div>`;
@@ -8610,6 +8649,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(c.foot) h+=`<p class="wr-foot">${e(c.foot)}</p>`;
     return `<div class="wr-in">${h}</div>`;
   }
+  const WR_MCOL=['#C8BFF1','#EE9F98','#F4B683','#A3EEF2','#D3F69C','#A9C6F2'], WR_MROT=[-7,5,-4,8,-6,3,-8,6,-3,7,-5];
   // The quiz keeps its place while the deck is open: question, your pick, how many you've got right
   let wrQz={i:0, pick:null, right:0};
   function wrQuizInner(c, st){
@@ -8642,7 +8682,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     return `<div class="wr-in">
       <div class="wr-story wr-player wr-foil" role="img" aria-label="Your share image: ${e(sh.title)}, ${e(sh.label)}">
         <div class="wr-pc">
-          <div class="wr-pct"><div class="wr-pcy"><b>${e(sh.year)}</b><span>${e(sh.span)}</span></div><div class="wr-pos wr-foil"><small>Position</small><b>${e(sh.persona)}</b></div></div>
+          <div class="wr-pct"><div class="wr-pcy"><b>${e(sh.year)}</b>${sh.span?`<span>${e(sh.span)}</span>`:''}</div><div class="wr-pos wr-foil"><small>Position</small><b>${e(sh.persona)}</b></div></div>
           <div class="wr-pcf">${WR_FAN('wr-pcfan',12,true)}</div>
           <div class="wr-pcn"><b class="wr-who">${e(on?sh.whoName:sh.who)}</b><span>${e(sh.sub)}</span></div>
           <div class="wr-pcs">${sh.tiles.map(t=>`<div><b>${e(t.v)}</b><span>${e(t.l)}</span></div>`).join('')}</div>
@@ -8686,7 +8726,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const IX=X+11, IY=Y+11, IW=CW-22, IH=CH-22; wrRR(x,IX,IY,IW,IH,22); x.fillStyle='#1E1E1E'; x.fill();
     const P=IX+18, R=IX+IW-18;
     x.fillStyle='#F4F3EE'; x.font=F(800,52); x.fillText(sh.year, P, IY+62);
-    x.fillStyle='rgba(244,243,238,.74)'; x.font=F(800,14); x.fillText(sh.span, P, IY+84);
+    if(sh.span){ x.fillStyle='rgba(244,243,238,.74)'; x.font=F(800,14); x.fillText(sh.span, P, IY+84); }
     // the position badge: your persona
     x.font=F(900,52); const yw=x.measureText(sh.year).width;
     const pw=Math.max(96, Math.min(150, R-(P+yw+14))), px0=R-pw, py=IY+18;
@@ -8838,7 +8878,12 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     wrShow(0);
     try{ ov.querySelector('.wr-close').focus({preventScroll:true}); }catch(e){}
     let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-    if(!still) ov.querySelector('.wr-icard')?.animate?.([{translate:'0 140px',rotate:'8deg',opacity:0},{translate:'0 0',rotate:'0deg',opacity:1}],{duration:800,easing:'cubic-bezier(.2,.8,.2,1)',delay:140,fill:'backwards'});
+    if(!still && ov.querySelector('.wr-icard')){   // the year's intro: eleven months deal into a stack, then the year lands on top
+      const ms=[...ov.querySelectorAll('.wr-icard .m')], D=70;
+      ms.forEach((m,i)=>m.animate?.([{translate:`${i%2?'60':'-60'}vw 70vh`,rotate:`${i%2?40:-40}deg`,opacity:0},{opacity:1,offset:.25},{translate:'0 0',rotate:'0deg',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.8,.25,1)',delay:200+i*D,fill:'backwards'}));
+      ov.querySelector('.wr-icf')?.animate?.([{scale:'1.5',translate:'0 -40px',opacity:0},{scale:'.94',translate:'0 0',opacity:1,offset:.7},{scale:'1',translate:'0 0',opacity:1}],{duration:520,easing:'cubic-bezier(.3,.7,.3,1)',delay:200+ms.length*D+260,fill:'backwards'});
+      ov.querySelector('.wr-icard')?.animate?.([{translate:'0 0'},{translate:'0 6px'},{translate:'0 0'}],{duration:220,delay:200+ms.length*D+600,easing:'ease-out'});
+    }
     if(!still) ov.querySelector('.wr-ifan')?.animate?.([{translate:'0 110px',opacity:0},{translate:'0 0',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.8,.2,1)',delay:120,fill:'backwards'});   // works whichever way the fan is placed
   };
   WrappedUI.close=function(quiet){
