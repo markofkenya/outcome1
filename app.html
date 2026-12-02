@@ -2390,6 +2390,99 @@ button.wr-pill:focus-visible{outline:3px solid #1E1E1E;outline-offset:2px}
 .wr-share{all:unset;box-sizing:border-box;cursor:pointer;flex:none;height:56px;border-radius:28px;background:#D3F69C;color:#1E1E1E;font:800 18px var(--font);display:flex;align-items:center;justify-content:center;gap:10px}
 .wr-save{all:unset;box-sizing:border-box;cursor:pointer;flex:none;height:44px;color:#F4F3EE;font:700 16px var(--font);display:flex;align-items:center;justify-content:center}
 .wr-share:disabled,.wr-save:disabled{opacity:.6;cursor:progress}
+/* ── Collector's edition: the calendar year's Wrapped ──
+   Foil made of the app's five colours on a slant, a fine grain over it and a band of light that sweeps across.
+   Each element that wears it sets its own position and clips the sheen. */
+@keyframes wrFoilShift{0%{background-position:0% 40%}100%{background-position:100% 60%}}
+@keyframes wrFoilSheen{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(330%) skewX(-18deg)}}
+.wr-foil{isolation:isolate;background:linear-gradient(115deg,#C8BFF1 0%,#A3EEF2 17%,#D3F69C 33%,#F4B683 50%,#EE9F98 66%,#C8BFF1 83%,#A3EEF2 100%);background-size:260% 260%;animation:wrFoilShift 7s ease-in-out infinite alternate}
+.wr-foil::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(135deg,rgba(255,255,255,.34) 0 2px,rgba(255,255,255,0) 2px 7px);mix-blend-mode:soft-light;pointer-events:none;z-index:-1}
+.wr-foil::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:34%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0));animation:wrFoilSheen 4.6s ease-in-out infinite;pointer-events:none;z-index:-1}
+/* every card in the year's deck sits in a foil frame (the frame holds still; only the light moves) */
+#wrapped-overlay.ed .wr-card.wr-foil{padding:8px;border-radius:38px;animation:none}
+#wrapped-overlay.ed .wr-card.wr-foil>.wr-in{background:var(--k);border:2.5px solid #1E1E1E;border-radius:30px}
+/* the intro: a collectible card on two others, in place of the fan */
+.k-intro .wr-in{position:relative;z-index:1}
+.wr-icard{position:absolute;left:50%;bottom:7%;width:max(120px,min(62%,260px,calc((100vh - 470px) * .7)));aspect-ratio:238/340;transform:translateX(-50%);pointer-events:none}
+.wr-icard i{position:absolute;inset:0;border:3px solid #1E1E1E;border-radius:30px}
+.wr-icard i.a{background:#C8BFF1;transform:translate(-11%,6%) rotate(-14deg)}
+.wr-icard i.b{background:#EE9F98;transform:translate(8%,3%) rotate(9deg)}
+.wr-icf{position:absolute;inset:0;overflow:hidden;border:3px solid #1E1E1E;border-radius:30px;padding:9px;transform:rotate(-3deg)}
+.wr-icin{height:100%;border:2.5px solid #1E1E1E;border-radius:22px;padding:8% 8% 7%;display:flex;flex-direction:column;justify-content:space-between;color:#1E1E1E}
+.wr-ict{display:flex;align-items:flex-start;justify-content:space-between}
+.wr-ict span{font:900 clamp(34px,6.4vh,58px)/.86 var(--font);letter-spacing:-.06em}
+.wr-icfan{width:24%;aspect-ratio:472/366}
+.wr-icb{display:flex;flex-direction:column;gap:4px}
+.wr-icb b{font:900 clamp(15px,2.4vh,20px)/1 var(--font);letter-spacing:-.03em}
+.wr-icb span{font:700 clamp(12px,1.7vh,14px)/1.2 var(--font)}
+/* top fives */
+.wr-top5{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wr-top5 li{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:2px solid rgba(30,30,30,.16)}
+.wr-top5 i{flex:none;width:38px;height:38px;border-radius:50%;background:#1E1E1E;color:#F4F3EE;display:grid;place-items:center;font:900 18px/1 var(--font);font-style:normal}
+.wr-top5 b{flex:1;min-width:0;font:800 18px/1.15 var(--font);letter-spacing:-.02em}
+.wr-top5 span{font:900 32px/.9 var(--font);letter-spacing:-.05em}
+.wr-top5 li:first-child b{font-size:21px}
+.wr-top5 li:first-child span{font-size:40px}
+/* first month against last */
+.wr-vs{display:flex;gap:10px}
+.wr-vs>div{flex:1;min-width:0;border:2.5px solid #1E1E1E;border-radius:24px;background:#F4F3EE;padding:16px 14px 18px;display:flex;flex-direction:column;gap:8px}
+.wr-vs small{font:800 15px/1 var(--font)}
+.wr-vs b{font:900 64px/.85 var(--font);letter-spacing:-.06em}
+.wr-vs span{font:700 14px/1 var(--font);color:#57544E}
+.wr-vs em{margin-top:6px;font:700 15px/1.2 var(--font);font-style:normal}
+.wr-vs strong{font:900 21px/1.02 var(--font);letter-spacing:-.035em}
+/* month by month, the best one in foil */
+.wr-mbars{margin-top:auto;flex:none;height:clamp(150px,30vh,262px);display:flex;align-items:flex-end;gap:6px}
+.wr-mbars>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.wr-mbars i{position:relative;overflow:hidden;width:100%;border:2.5px solid #1E1E1E;border-radius:10px}
+.wr-mbars i:not(.best){background:#F4F3EE}
+.wr-mbars i.best{background-size:260% 260%}
+.wr-mbars span{font:700 14px/1 var(--font)}
+/* the quiz */
+.wr-qh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wr-qn{flex:none;padding:4px 12px;border:2.5px solid #1E1E1E;border-radius:999px;background:#F4F3EE;font:800 14px/1.2 var(--font)}
+.wr-qq{margin:0;font:800 clamp(26px,4.2vh,32px)/1.04 var(--font);letter-spacing:-.035em}
+.wr-qo{display:flex;flex-direction:column;gap:10px}
+.wr-qb{all:unset;box-sizing:border-box;cursor:pointer;min-height:58px;border:2.5px solid #1E1E1E;border-radius:20px;background:#F4F3EE;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:800 19px/1.15 var(--font);color:#1E1E1E;transition:opacity .2s ease,background .2s ease}
+.wr-qb.right{background:#D3F69C}
+.wr-qb.wrong{background:#EE9F98}
+.wr-qb.fade{opacity:.45}
+.wr-qb[aria-disabled="true"]{cursor:default}
+.wr-qb b{font:900 22px/1 var(--font)}
+.wr-qb:focus-visible,.wr-quiz .wr-act:focus-visible{outline:3px solid #1E1E1E;outline-offset:3px}
+.wr-qa{margin:0;font:800 20px/1.25 var(--font)}
+.wr-qscore{margin:16px 0 0;font:900 clamp(72px,12vh,96px)/.85 var(--font);letter-spacing:-.06em}
+.wr-quiz .wr-act{flex:none}
+/* the finale: the year's total, counting up */
+.k-intro .wr-fin{justify-content:center;gap:18px;padding-bottom:10vh}
+.wr-fl{margin:0;font:800 24px/1.2 var(--font);color:rgba(244,243,238,.8)}
+.wr-fn{position:relative;overflow:hidden;align-self:flex-start;max-width:100%;border:3px solid #1E1E1E;border-radius:34px;padding:10px 26px 14px;color:#1E1E1E}
+.wr-fn b{display:block;font:900 clamp(84px,16vh,132px)/.9 var(--font);letter-spacing:-.07em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k-intro .wr-fin .wr-head{font-size:44px}
+/* the player card: what you share */
+.wr-story.wr-player{position:relative;overflow:hidden;border:3px solid #1E1E1E;border-radius:28px;padding:3.2cqw}
+.wr-pc{height:100%;border-radius:5.6cqw;background:#1E1E1E;color:#F4F3EE;padding:5.6cqw 5.6cqw 4.4cqw;display:flex;flex-direction:column;gap:3.4cqw}
+.wr-pct{display:flex;align-items:flex-start;justify-content:space-between;gap:3cqw}
+.wr-pcy{display:flex;flex-direction:column;gap:1.4cqw}
+.wr-pcy b{font:900 16cqw/.86 var(--font);letter-spacing:-.06em}
+.wr-pcy span,.wr-pcn span,.wr-pcs span,.wr-pcb{font:800 3.9cqw/1.2 var(--font);color:rgba(244,243,238,.74)}
+.wr-pos{position:relative;overflow:hidden;max-width:54%;border:.6cqw solid #F4F3EE;border-radius:4.4cqw;padding:1.8cqw 3cqw;display:flex;flex-direction:column;align-items:flex-end;text-align:right;color:#1E1E1E}
+.wr-pos small{font:800 3.4cqw/1.2 var(--font)}
+.wr-pos b{font:900 5cqw/1 var(--font);letter-spacing:-.02em}
+.wr-pcf{flex:1;min-height:0;display:flex;justify-content:center}
+.wr-pcfan{height:100%;max-width:62%;aspect-ratio:472/366}
+.wr-pcn{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.6cqw}
+.wr-pcn b{font:900 7.2cqw/1.05 var(--font);letter-spacing:-.03em;white-space:nowrap}
+.wr-pcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.4cqw 2.4cqw;padding-top:3.4cqw;border-top:.6cqw solid rgba(244,243,238,.2)}
+.wr-pcs div{display:flex;flex-direction:column;gap:.6cqw;min-width:0}
+.wr-pcs b{font:900 8.2cqw/1 var(--font);letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-pcb{display:flex;justify-content:space-between;gap:2cqw}
+/* Home in December, and Past Wrapped */
+.w-wrcard.yr.wr-foil{overflow:hidden;color:#1E1E1E}
+.w-wrcard.yr.wr-foil small{color:#1E1E1E}
+.w-wrchip.yr.wr-foil{position:relative;overflow:hidden;color:#1E1E1E}
+.w-wrchip.yr.wr-foil .w-i,body.focus .w-wrchip.yr.wr-foil{color:#1E1E1E}
+@media (prefers-reduced-motion:reduce){.wr-foil{animation:none!important}.wr-foil::after{animation:none!important;display:none}}
 /* wide screens: arrows either side of the deck */
 .wr-nav{display:none}
 @media (min-width:720px) and (hover:hover){
@@ -7980,7 +8073,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const chips=[];
     if(years.some(y=>outcome(y)==='6')) chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('all')"><b>${I('spark',16)}${wrWholeName()} Wrapped</b><span>${YEARS[0]} to ${YEARS[YEARS.length-1]}</span></button>`);
     const cy=[]; for(let Y=wrNow().getFullYear(); Y>=2020; Y--) if(wrCalOut(Y) && wrCalReady(Y)) cy.push(Y);
-    cy.forEach(Y=>chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('${Y}')"><b>${I('spark',16)}${Y} Wrapped</b><span>January to November</span></button>`));
+    cy.forEach(Y=>chips.push(`<button class="w-wrchip yr wr-foil" onclick="wYearWrapped('${Y}')"><b>${I('spark',16)}${Y} Wrapped</b><span>January to November</span></button>`));
     years.forEach(y=>chips.push(`<button class="w-wrchip yr" onclick="wYearWrapped('${y}')"><b>${I('spark',16)}${y} Wrapped</b><span>Whole year · Outcome ${outcome(y)}</span></button>`));
     const cols=['var(--c-spec)','var(--c-gim)','var(--c-cpd)','var(--c-log)','var(--c-quick)'];
     months.forEach((w,i)=>chips.push(`<button class="w-wrchip" style="--c:${cols[i%cols.length]}" onclick="openWrapped(${w.y},${w.m})"><b>${w.label}</b><span>${w.n} entr${w.n===1?'y':'ies'}${w.persona?' · '+safe(w.persona):''}</span></button>`));
@@ -8366,7 +8459,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(mcrs.length) rows.push({l:'MCRs', s:'', v:mcrs.length});
     if(rows.length) cards.push({ type:'rows', k:'salmon', title:`Your ${per} in numbers`, rows:rows.slice(0,6), foot:whole?`Across ${wrPl(YEARS.length,'year')} of training.`:cal?`Everything you logged from January to November ${CY}.`:`Everything you logged in ${y}.` });
     const flex=[];
-    if(s.procRank.length && s.procRank[0].count>=2) flex.push({score:60+s.procRank[0].count, c:{ type:'big', k:'salmon', title:'Your most-logged procedures', ranks:s.procRank.slice(0,4),
+    if(s.procRank.length && s.procRank[0].count>=2) flex.push({score:60+s.procRank[0].count, id:'ranks', c:{ type:'big', k:'salmon', title:'Your most-logged procedures', ranks:s.procRank.slice(0,4),
       text:s.dops?`${wrPl(s.dops,'DOPS','DOPS')} signed along the way.`:'' }});
     if(s.firsts.length) flex.push({score:85, c:{ type:'big', k:'lime', title:whole?'Firsts along the way':'A first this year', head:`Your first ${s.firsts[0].toLowerCase()}.`, long:s.firsts[0].length>18,
       text:wrFirstText(s.firsts) }});
@@ -8386,11 +8479,12 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
         text:mcrs.filter(e=>e.take==='Yes').length?`${mcrs.filter(e=>e.take==='Yes').length} from the acute take.`:'' }});
     }
     if(s.busiest && s.busiest[1]>=4){ const [by,bm]=s.busiest[0].split('-').map(Number), mn=WR_MONTHS[bm-1];
-      flex.push({score:40+s.busiest[1], c:{ type:'big', k:'road', title:'Your busiest month', head:`${mn} was full throttle.`, text:`${s.busiest[1]} entries in ${mn} ${by}.` }}); }
+      flex.push({score:40+s.busiest[1], id:'busiest', c:{ type:'big', k:'road', title:'Your busiest month', head:`${mn} was full throttle.`, text:`${s.busiest[1]} entries in ${mn} ${by}.` }}); }
     if(s.streak.len>=3) flex.push({score:35+s.streak.len*3, c:{ type:'big', k:'lilac', title:'Your longest streak', n:s.streak.len, side:true, unit:'days in a row with an entry',
       text:`${fmtD(new Date(s.streak.start))} to ${fmtD(new Date(s.streak.end))}.` }});
     if(s.hospitals.length>=2) flex.push({score:25+s.hospitals.length*3, c:{ type:'big', k:'road', title:'On the move', head:`${s.hospitals.length} sites, one trainee.`,
       text:`${s.hospitals.slice(0,3).join(', ')}${s.hospitals.length>3?' and more':''}.` }});
+    if(cal) return wrCalDeck({CY, s, base:cards, flex, inPer, label, span, imt, mcrs, yy});
     flex.sort((a,b)=>b.score-a.score).slice(0,6).forEach(x=>cards.push(x.c));
     if(!whole && !cal){
       const rq=reqSummary(y);
@@ -8412,6 +8506,60 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       pLab:whole?'Across my training I was':'This year I was', persona:pc.persona, file:`outcome1-wrapped-${whole?'training':label}` } });
     return { label:`${label}${span?' · '+span:''}`, cards:wrNoRepeats(cards) };
   }
+  // ── The calendar year: the collector's edition ──
+  // Every card sits in a foil frame. It has cards only the year gets (top fives, first month against last, the month
+  // by month bars, a three-question quiz and a finale that counts up), up to 12 cards (a month stops at 8), its own
+  // music, and a trading-card share image.
+  const WR_MOSTLY={takes:'the take', clinics:'clinics', cpd:'CPD', procedures:'procedures', teaching:'teaching', sim:'simulation'};
+  function wrMonthSide(CY, m, n){
+    const key=wrKey(CY,m), st=periodStats(e=>wrMonthOf(e.date)===key), mix=wrMix(st, Math.round(wrTakes(CY,m)[0])).sort((a,b)=>b.n-a.n);
+    return { m:WR_MONTHS[m-1], n, mostly:mix[0]?`Mostly ${WR_MOSTLY[mix[0].k]||mix[0].l.toLowerCase()}`:'', who:wrPersona(mix,'month').name };
+  }
+  // Three questions about your tops, each with one right answer and two others from your own year
+  function wrQuizCard(CY, s, ms){
+    const qs=[];
+    const add=(q, right, others, r)=>{ const o=[right, ...others.slice(0,2)], k=(CY+qs.length)%3, opts=o.map((x,i)=>o[(i+k)%3]); qs.push({q, o:opts, a:opts.indexOf(right), r}); };
+    const pr=s.procRank; if(pr.length>=3 && pr[0].count>pr[1].count) add('Which procedure did you log most?', pr[0].name, [pr[1].name, pr[2].name], `${pr[0].name}, ${pr[0].count} times.`);
+    const mo=ms.filter(x=>x.n>0).sort((a,b)=>b.n-a.n); if(mo.length>=3 && mo[0].n>mo[1].n) add('Which was your busiest month?', WR_MONTHS[mo[0].m-1], [WR_MONTHS[mo[1].m-1], WR_MONTHS[mo[mo.length-1].m-1]], `${WR_MONTHS[mo[0].m-1]}, with ${wrPl(mo[0].n,'entry','entries')}.`);
+    const cr=s.clinicRank; if(cr.length>=3 && cr[0].count>cr[1].count) add('Which clinic did you do most?', cr[0].name, [cr[1].name, cr[2].name], `${cr[0].name}, ${wrPl(cr[0].count,'clinic')}.`);
+    if(qs.length<3){ const mix=wrMix(s, s.takesAll||0).sort((a,b)=>b.n-a.n); if(mix.length>=3 && mix[0].n>mix[1].n) add('What did you log most?', mix[0].l, [mix[1].l, mix[2].l], `${mix[0].l}, ${mix[0].n}.`); }
+    return qs.length>=2 ? { type:'quiz', k:'lilac', id:'quiz', title:'Quick quiz', qs:qs.slice(0,3) } : null;
+  }
+  function wrCalDeck(o){
+    const {CY, s, base, flex, inPer, label, span, imt, mcrs}=o;
+    base[0].ed=true;   // the intro: a collectible card in place of the fan
+    const mid=[];
+    if(s.procRank.length>=3) mid.push({ type:'big', k:'lime', id:'top5p', title:'Your top five procedures', top:s.procRank.slice(0,5),
+      text:`${wrPl(s.procs,'procedure')} in all.${s.dops?` ${s.dops} signed off by DOPS.`:''}` });
+    if(s.clinicRank.length>=3) mid.push({ type:'big', k:'lilac', id:'top5c', title:'Your top five clinics', top:s.clinicRank.slice(0,5),
+      text:`${wrPl(s.clinics,'clinic')}${s.clinicPts?`, ${s.clinicPts.toLocaleString('en-GB')} patients`:''}.` });
+    const ms=[]; for(let m=1;m<=11;m++) ms.push({m, n:wrCount(wrKey(CY,m))});
+    const act=ms.filter(x=>x.n>=3);
+    if(act.length>=2){
+      const a=act[0], b=act[act.length-1], A=wrMonthSide(CY,a.m,a.n), B=wrMonthSide(CY,b.m,b.n);
+      const t=b.n>=a.n*2?`More than twice as busy by ${B.m}.`:b.n>a.n*1.2?`Busier by ${B.m}.`:a.n>=b.n*2?`You started the year flat out.`:a.n>b.n*1.2?`A quieter ${B.m} than ${A.m}.`:'Steady all year.';
+      mid.push({ type:'big', k:'cyan', id:'vs', title:`${A.m} you vs ${B.m} you`, vs:[A,B], text:t });
+    }
+    const top=Math.max(0,...ms.map(x=>x.n));
+    if(ms.filter(x=>x.n>0).length>=3){ const best=ms.find(x=>x.n===top);
+      mid.push({ type:'big', k:'orange', id:'best', title:'Your best month', head:`${WR_MONTHS[best.m-1]} was your month.`,
+        months:ms.map(x=>({l:WR_MONTHS[x.m-1][0], full:WR_MONTHS[x.m-1], n:x.n, p:top?Math.round(x.n/top*100):0, best:x===best})), text:`${wrPl(best.n,'entry','entries')}, your most in a month.` }); }
+    const tr=wrTrophies(inPer), trophy=tr.length?wrTrophyCard(tr,'year'):null;
+    const pc=wrPersonCard(wrMix(s, s.takesAll||0), 'year', 'This year you were');
+    const quiz=wrQuizCard(CY, s, ms);
+    const fin={ type:'finale', k:'intro', id:'finale', n:s.total, CY };
+    const spec=imt?'Internal Medicine Training':(specCfg().label||specCfg().short);
+    const tiles=[[s.acutePts?s.acutePts.toLocaleString('en-GB'):0,'take patients'],[s.clinics,'clinics'],[s.cpdH?r1(s.cpdH)+'h':0,'CPD'],[s.procs,'procedures'],
+      [s.teachH?r1(s.teachH)+'h':s.teachN,'teaching'],[s.feedback,'feedback'],[mcrs.length,'MCRs']].filter(([v])=>v && v!=='0' && v!=='0h').slice(0,6).map(([v,l])=>({v:String(v), l}));
+    const share={ type:'share', k:'share', share:{ player:true, label:`${label} · ${span}`, year:String(CY), span, title:`My ${CY} in training`, who:'My year in training', whoName:wrWho(),
+      sub:imt?spec:`${spec} · ${currentYear}`, persona:pc.persona, tiles, file:`outcome1-wrapped-${CY}` } };
+    // up to 12: the cards only the year has come first, then the best of the rest
+    let fixed=[...base, ...mid, ...(trophy?[trophy]:[]), pc, ...(quiz?[quiz]:[]), fin, share];
+    for(const id of ['top5c','vs','best']){ if(fixed.length<=12) break; fixed=fixed.filter(c=>c.id!==id); }
+    const room=Math.max(0, 12-fixed.length), extra=flex.filter(x=>x.id!=='busiest' && x.id!=='ranks').sort((a,b)=>b.score-a.score).slice(0,room).map(x=>x.c);
+    const at=fixed.indexOf(trophy||pc), cards=[...fixed.slice(0,at), ...extra, ...fixed.slice(at)];
+    return { label:`${label} · ${span}`, cards:wrNoRepeats(cards), ed:true, music:'wrapped-year-music.mp3' };
+  }
   window.wYearWrapped = function(y, opts){
     try{ WrappedUI.open(buildYearDeck(y||currentYear), opts); }
     catch(e){ console.error('[Outcome1] year Wrapped failed', e); try{ wToast('Could not open Wrapped'); }catch(x){} }
@@ -8429,7 +8577,11 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   const wrNameOn=()=>{ try{ return localStorage.getItem('w_wr_name')==='1'; }catch(e){ return false; } };
   function wrCardHTML(c){
     const e=v=>safe(String(v??'')), hex=WR_HEX[c.k]||'#F4F3EE';
-    if(c.type==='intro') return `<div class="wr-in"><div class="wr-ib">${WR_FAN('wr-ibfan',14,false)}<span>Your Wrapped</span></div><h2 class="wr-head">${e(c.head)}</h2><p class="wr-sub">${e(c.sub)}</p></div>${WR_FAN('wr-ifan',7,true)}`;
+    if(c.type==='intro') return `<div class="wr-in"><div class="wr-ib">${WR_FAN('wr-ibfan',14,false)}<span>Your Wrapped</span></div><h2 class="wr-head">${e(c.head)}</h2><p class="wr-sub">${e(c.sub)}</p></div>`
+      + (c.ed ? `<div class="wr-icard" aria-hidden="true"><i class="a"></i><i class="b"></i><div class="wr-icf wr-foil"><div class="wr-icin"><div class="wr-ict"><span>${e(String(c.head).slice(0,2))}<br>${e(String(c.head).slice(2,4))}</span>${WR_FAN('wr-icfan',13,true)}</div><div class="wr-icb"><b>Collector’s edition</b><span>January to November</span></div></div></div></div>`
+              : WR_FAN('wr-ifan',7,true));
+    if(c.type==='quiz') return `<div class="wr-in wr-quiz">${wrQuizInner(c, wrQz)}</div>`;
+    if(c.type==='finale') return `<div class="wr-in wr-fin"><p class="wr-fl">In ${e(c.CY)} you logged</p><div class="wr-fn wr-foil"><b data-to="${Number(c.n)||0}">${(Number(c.n)||0).toLocaleString('en-GB')}</b></div><p class="wr-head">${c.n===1?'entry.':'entries.'}</p><p class="wr-text dim">Everything you logged, January to November.</p></div>`;
     if(c.type==='share') return wrShareHTML(c.share);
     if(c.type==='empty') return `<div class="wr-in">${WR_FAN('wr-efan',9,false)}<h2 class="wr-head">${e(c.head)}</h2><p class="wr-text dim">${e(c.text)}</p><div class="wr-acts">${c.acts.map(a=>`<button class="wr-act ${a.primary?'pri':''}" onclick="${e(a.on)}">${e(a.t)}</button>`).join('')}</div></div>`;
     let h=`<h2 class="wr-t">${e(c.title)}</h2>`;
@@ -8438,6 +8590,9 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(c.sub) h+=`<p class="wr-sub">${e(c.sub)}</p>`;
     if(c.stamp) h+=`<div class="wr-trophy">${c.stamp}</div><div class="wr-tname"><b>${e(c.name)}</b>${c.desc?`<span>${e(c.desc)}</span>`:''}</div>`;
     if(c.rows) h+=`<div class="wr-rows">${c.rows.map(r=>`<div class="wr-row"><span class="l"><b>${e(r.l)}</b>${r.s?`<small>${e(r.s)}</small>`:''}</span><span class="v">${e(r.v)}</span></div>`).join('')}</div>`;
+    if(c.top) h+=`<ol class="wr-top5">${c.top.map((r,i)=>`<li><i>${i+1}</i><b>${e(r.name)}</b><span>${e(r.count)}</span></li>`).join('')}</ol>`;
+    if(c.vs) h+=`<div class="wr-vs">${c.vs.map(x=>`<div><small>${e(x.m)}</small><b>${e(x.n)}</b><span>entries</span>${x.mostly?`<em>${e(x.mostly)}</em>`:''}<strong>${e(x.who)}</strong></div>`).join('')}</div>`;
+    if(c.months) h+=`<div class="wr-mbars" role="img" aria-label="${e('Entries each month: '+c.months.map(x=>`${x.full} ${x.n}`).join(', '))}">${c.months.map(x=>`<div><i class="${x.best?'best wr-foil':''}" style="height:calc((100% - 22px) * ${Math.max(3,x.p)/100})"></i><span>${e(x.l)}</span></div>`).join('')}</div>`;
     if(c.ranks) h+=`<ol class="wr-ranks">${c.ranks.map(r=>`<li><b>${e(r.name)}</b><span>×${e(r.count)}</span></li>`).join('')}</ol>`;
     if(c.segs) h+=`<div class="wr-segs" style="--n:${c.segs.length}" aria-hidden="true">${c.segs.map(x=>`<i class="${x}"></i>`).join('')}</div>`;
     if(c.list) h+=`<div class="wr-lgrp">${c.lh?`<p class="wr-lh">${e(c.lh)}</p>`:''}<ul class="wr-list">${c.list.map(t=>`<li>${c.fresh?WR_NEW:WR_TICK(hex)}<span>${e(t)}</span></li>`).join('')}</ul></div>`;
@@ -8455,7 +8610,19 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(c.foot) h+=`<p class="wr-foot">${e(c.foot)}</p>`;
     return `<div class="wr-in">${h}</div>`;
   }
+  // The quiz keeps its place while the deck is open: question, your pick, how many you've got right
+  let wrQz={i:0, pick:null, right:0};
+  function wrQuizInner(c, st){
+    const e=v=>safe(String(v??'')), n=c.qs.length, hd=t=>`<div class="wr-qh"><h2 class="wr-t">${e(c.title)}</h2><span class="wr-qn">${t}</span></div>`;
+    if(st.i>=n) return hd('Done')+`<p class="wr-qscore">${st.right} of ${n}</p><p class="wr-head">${st.right===n?'You know your year inside out.':st.right>=n-1?'You know your year.':'Your year surprised you.'}</p><button class="wr-act pri wr-qgo" onclick="WrappedUI.quiz('on')">Carry on</button>`;
+    const q=c.qs[st.i], ans=st.pick!==null;
+    return hd(`${st.i+1} of ${n}`)+`<p class="wr-qq">${e(q.q)}</p><div class="wr-qo">${q.o.map((o,j)=>{
+        const cls=!ans?'':j===q.a?'right':j===st.pick?'wrong':'fade', mk=!ans?'':j===q.a?'✓':j===st.pick?'✕':'';
+        return `<button class="wr-qb ${cls}" ${ans?'aria-disabled="true"':''} onclick="WrappedUI.quiz('pick',${j})"><span>${e(o)}</span>${mk?`<b aria-hidden="true">${mk}</b>`:''}</button>`; }).join('')}</div>`
+      + (ans?`<p class="wr-qa">${st.pick===q.a?'Right.':'Not quite.'} ${e(q.r)}</p><button class="wr-act pri wr-qgo" onclick="WrappedUI.quiz('next')">${st.i===n-1?'See how you did':'Next question'}</button>`:'');
+  }
   function wrShareHTML(sh){
+    if(sh.player) return wrPlayerHTML(sh);
     const e=v=>safe(String(v??'')), on=wrNameOn() && !!sh.whoName;
     return `<div class="wr-in">
       <div class="wr-story" role="img" aria-label="Your share image: ${e(sh.title)}, ${e(sh.label)}">
@@ -8470,18 +8637,82 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       <button class="wr-save" onclick="WrappedUI.save()">Save image</button>
     </div>`;
   }
+  function wrPlayerHTML(sh){
+    const e=v=>safe(String(v??'')), on=wrNameOn() && !!sh.whoName;
+    return `<div class="wr-in">
+      <div class="wr-story wr-player wr-foil" role="img" aria-label="Your share image: ${e(sh.title)}, ${e(sh.label)}">
+        <div class="wr-pc">
+          <div class="wr-pct"><div class="wr-pcy"><b>${e(sh.year)}</b><span>${e(sh.span)}</span></div><div class="wr-pos wr-foil"><small>Position</small><b>${e(sh.persona)}</b></div></div>
+          <div class="wr-pcf">${WR_FAN('wr-pcfan',12,true)}</div>
+          <div class="wr-pcn"><b class="wr-who">${e(on?sh.whoName:sh.who)}</b><span>${e(sh.sub)}</span></div>
+          <div class="wr-pcs">${sh.tiles.map(t=>`<div><b>${e(t.v)}</b><span>${e(t.l)}</span></div>`).join('')}</div>
+          <div class="wr-pcb"><span>Collector’s edition</span><span>outcome1.uk</span></div>
+        </div>
+      </div>
+      ${sh.whoName?`<div class="wr-swrow"><span id="wr-sw-l">Show my name</span><button class="wr-sw" role="switch" aria-checked="${on}" aria-labelledby="wr-sw-l" onclick="WrappedUI.toggleName(this)"></button></div>`:''}
+      <button class="wr-share" onclick="WrappedUI.share()">${WR_SHARE_IC}<span>Share</span></button>
+      <button class="wr-save" onclick="WrappedUI.save()">Save image</button>
+    </div>`;
+  }
   // The share image: drawn straight onto a canvas, 1080 × 1920, sized for stories
   const wrRR=(x,X,Y,w,h,r)=>{ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); };
-  function wrFanDraw(x,X,Y,w){
+  function wrFanDraw(x,X,Y,w,one){
     const k=w/472; x.save(); x.translate(X-20*k, Y-78*k); x.scale(k,k);
     [['#C8BFF1',-24,0,0],['#EE9F98',24,0,0],['#F4B683',-12,0,0],['#A3EEF2',12,0,0],['#D3F69C',3,-4,8]].forEach(([c,r,tx,ty])=>{
       x.save(); x.translate(256+tx,420+ty); x.rotate(r*Math.PI/180); x.translate(-256,-420); wrRR(x,148,104,216,284,48);
-      x.fillStyle=c; x.fill(); x.lineWidth=14; x.strokeStyle='#1E1E1E'; x.stroke(); x.restore(); });
+      x.fillStyle=c; x.fill(); x.lineWidth=14; x.strokeStyle='#1E1E1E'; x.stroke();
+      if(one && c==='#D3F69C'){ x.lineWidth=54; x.lineCap='round'; x.lineJoin='round'; x.beginPath(); x.moveTo(214,196); x.lineTo(268,158); x.lineTo(268,334); x.stroke();
+        x.fillStyle='#1E1E1E'; x.fill(new Path2D('M326 150 q3.5 22 25 25 q-21.5 3.5 -25 25 q-3.5 -21.5 -25 -25 q21.5 -3 25 -25z')); x.fill(new Path2D('M318 226 q2 12 14 14 q-12 2 -14 14 q-2 -12 -14 -14 q12 -2 14 -14z')); }
+      x.restore(); });
     x.restore();
+  }
+  function wrFoilFill(x,X,Y,w,h){   // the foil on a canvas: the five colours on a slant, a fine grain, one band of light
+    const g=x.createLinearGradient(X,Y+h,X+w,Y);
+    [['#C8BFF1',0],['#A3EEF2',.17],['#D3F69C',.33],['#F4B683',.5],['#EE9F98',.66],['#C8BFF1',.83],['#A3EEF2',1]].forEach(([c,o])=>g.addColorStop(o,c));
+    x.fillStyle=g; x.fill();
+    x.save(); x.clip(); x.strokeStyle='rgba(255,255,255,.22)'; x.lineWidth=1.4;
+    for(let d=-h; d<w+h; d+=5){ x.beginPath(); x.moveTo(X+d,Y); x.lineTo(X+d+h,Y+h); x.stroke(); }
+    const s=x.createLinearGradient(X+w*.28,0,X+w*.62,0); s.addColorStop(0,'rgba(255,255,255,0)'); s.addColorStop(.5,'rgba(255,255,255,.5)'); s.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=s; x.fillRect(X,Y,w,h); x.restore();
+  }
+  async function wrDrawPlayer(sh, on){
+    const fam='"Hanken Grotesk", -apple-system, "Segoe UI", sans-serif', F=(w,px)=>`${w} ${px}px ${fam}`;
+    const S=3, W=360, H=640, cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S;
+    const x=cv.getContext('2d'); x.scale(S,S); x.textBaseline='alphabetic';
+    const fit=(t,w,px,min,wt=800)=>{ let p=px; do{ x.font=F(wt,p); if(x.measureText(t).width<=w) break; p-=1; }while(p>min); return p; };
+    x.fillStyle='#1E1E1E'; x.fillRect(0,0,W,H);
+    const X=22, Y=44, CW=W-44, CH=H-88;
+    wrRR(x,X,Y,CW,CH,30); wrFoilFill(x,X,Y,CW,CH);
+    const IX=X+11, IY=Y+11, IW=CW-22, IH=CH-22; wrRR(x,IX,IY,IW,IH,22); x.fillStyle='#1E1E1E'; x.fill();
+    const P=IX+18, R=IX+IW-18;
+    x.fillStyle='#F4F3EE'; x.font=F(800,52); x.fillText(sh.year, P, IY+62);
+    x.fillStyle='rgba(244,243,238,.74)'; x.font=F(800,14); x.fillText(sh.span, P, IY+84);
+    // the position badge: your persona
+    x.font=F(900,52); const yw=x.measureText(sh.year).width;
+    const pw=Math.max(96, Math.min(150, R-(P+yw+14))), px0=R-pw, py=IY+18;
+    let lines=[sh.persona]; x.font=F(900,15);
+    if(x.measureText(sh.persona).width>pw-20){   // a long persona goes over two lines, split where it balances best
+      const w=String(sh.persona).split(/\s+/); let best=null;
+      for(let i=1;i<w.length;i++){ const a=w.slice(0,i).join(' '), b=w.slice(i).join(' '), m=Math.max(x.measureText(a).width, x.measureText(b).width); if(!best || m<best.m) best={m, l:[a,b]}; }
+      if(best) lines=best.l;
+    }
+    const ph=lines.length>1?74:58; wrRR(x,px0,py,pw,ph,14); wrFoilFill(x,px0,py,pw,ph); x.lineWidth=2; x.strokeStyle='#F4F3EE'; x.stroke();
+    x.fillStyle='#1E1E1E'; x.textAlign='right'; x.font=F(800,11); x.fillText('Position', R-10, py+19);
+    lines.forEach((l,i)=>{ fit(l, pw-20, 15, 10, 900); x.fillText(l, R-10, py+40+i*17); }); x.textAlign='left';
+    wrFanDraw(x, W/2-88, IY+112, 176, true);
+    const ny=IY+112+137+30; x.textAlign='center'; x.fillStyle='#F4F3EE';
+    const who=on&&sh.whoName?sh.whoName:sh.who; fit(who, IW-36, 24, 14, 900); x.fillText(who, W/2, ny);
+    x.fillStyle='rgba(244,243,238,.74)'; x.font=F(700,13); x.fillText(sh.sub, W/2, ny+20); x.textAlign='left';
+    const gy=ny+40; x.strokeStyle='rgba(244,243,238,.2)'; x.lineWidth=2; x.beginPath(); x.moveTo(P,gy); x.lineTo(R,gy); x.stroke();
+    const cw=(R-P)/3; sh.tiles.forEach((t,i)=>{ const cx=P+(i%3)*cw, cy=gy+36+Math.floor(i/3)*56;
+      x.fillStyle='#F4F3EE'; fit(t.v, cw-8, 27, 14, 900); x.fillText(t.v, cx, cy); x.fillStyle='rgba(244,243,238,.74)'; x.font=F(800,12); x.fillText(t.l, cx, cy+17); });
+    x.fillStyle='rgba(244,243,238,.74)'; x.font=F(800,12); x.fillText('Collector’s edition', P, IY+IH-16); x.textAlign='right'; x.fillText('outcome1.uk', R, IY+IH-16); x.textAlign='left';
+    return cv;
   }
   async function wrDrawShare(sh, on){
     const fam='"Hanken Grotesk", -apple-system, "Segoe UI", sans-serif', F=(w,px)=>`${w} ${px}px ${fam}`;
-    try{ if(document.fonts?.load) await Promise.race([Promise.all(['700','600'].map(w=>document.fonts.load(`${w} 40px "Hanken Grotesk"`))), new Promise(r=>setTimeout(r,1500))]); }catch(e){}
+    try{ if(document.fonts?.load) await Promise.race([Promise.all(['700','600','800','900'].map(w=>document.fonts.load(`${w} 40px "Hanken Grotesk"`))), new Promise(r=>setTimeout(r,1500))]); }catch(e){}
+    if(sh.player) return wrDrawPlayer(sh, on);
     const S=3, W=360, H=640, cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S;
     const x=cv.getContext('2d'); x.scale(S,S); x.textBaseline='alphabetic';
     const wrap=(t,w)=>{ const out=[]; let line=''; String(t).split(/\s+/).forEach(word=>{ const tryL=line?line+' '+word:word; if(x.measureText(tryL).width>w && line){ out.push(line); line=word; } else line=tryL; }); if(line) out.push(line); return out; };
@@ -8524,11 +8755,36 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const pv=ov.querySelector('.wr-nav.prev'), nx=ov.querySelector('.wr-nav.next'); if(pv) pv.disabled=wrIdx===0; if(nx) nx.disabled=wrIdx===N-1;
     const live=ov.querySelector('.wr-live'), c=wrDeck.cards[wrIdx]; if(live) live.textContent=`Card ${wrIdx+1} of ${N}${c.title?': '+c.title:''}`;
     if(c.type==='share' && (!wrImg || wrImg.on!==wrNameOn())) wrPrepare();
+    if(c.type==='finale' && !wrFinDone){ wrFinDone=true; wrFinale(ov.querySelectorAll('.wr-card')[wrIdx]); }
   }
+  // The finale: the year's total counts up, and the confetti goes off
+  let wrFinDone=false;
+  function wrFinale(card){
+    const b=card?.querySelector('.wr-fn b'); if(!b) return; const to=Number(b.dataset.to)||0;
+    let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    if(still || to<2) return;
+    const t0=performance.now(), dur=Math.min(2200, 900+to*4);
+    const step=now=>{ if(!b.isConnected) return; const p=Math.min(1,(now-t0)/dur), v=Math.round(to*(1-Math.pow(1-p,3))); b.textContent=v.toLocaleString('en-GB'); if(p<1) requestAnimationFrame(step); };
+    b.textContent='0'; requestAnimationFrame(step);
+    const ov=document.getElementById('wrapped-overlay'); if(ov){ confetti(ov,'party'); const cv=ov.querySelector('.w-confetti'); if(cv) cv.style.zIndex='20'; }
+  }
+  WrappedUI.quiz=function(act, j){
+    const c=wrDeck?.cards[wrIdx]; if(!c || c.type!=='quiz') return;
+    const q=c.qs[wrQz.i];
+    if(act==='pick'){ if(!q || wrQz.pick!==null) return; wrQz.pick=j; if(j===q.a) wrQz.right++; }
+    else if(act==='next'){ wrQz.i++; wrQz.pick=null; }
+    else if(act==='on'){ wrShow(wrIdx+1); return; }
+    const box=document.querySelectorAll('#wrapped-overlay .wr-card')[wrIdx]?.querySelector('.wr-quiz'); if(!box) return;
+    box.innerHTML=wrQuizInner(c, wrQz);
+    const live=document.querySelector('#wrapped-overlay .wr-live');
+    if(live && act==='pick') live.textContent=box.querySelector('.wr-qa')?.textContent||'';
+    try{ (box.querySelector('.wr-qgo')||box.querySelector('.wr-qb'))?.focus({preventScroll:true}); }catch(e){}
+    wrFit();
+  };
   WrappedUI._show=wrShow;
   function wrFit(){
     const ov=document.getElementById('wrapped-overlay'); if(!ov) return;
-    ov.querySelectorAll('.wr-head,.wr-tname b,.wr-big b,.wr-tile b,.wr-sh b,.wr-sp b').forEach(el=>{
+    ov.querySelectorAll('.wr-head,.wr-tname b,.wr-big b,.wr-tile b,.wr-sh b,.wr-sp b,.wr-fn b,.wr-pcn b,.wr-pcy b').forEach(el=>{
       el.style.fontSize=''; el.style.overflowWrap='';
       const box=el.matches('.wr-big b')?el.parentElement:el, over=()=>box.scrollWidth>box.clientWidth+1;
       let fs=parseFloat(getComputedStyle(el).fontSize), n=0;
@@ -8541,11 +8797,12 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     WrappedUI.close(true);
     wrDeck=deck; wrIdx=0; wrPrevFocus=document.activeElement;
     const N=deck.cards.length, ov=document.createElement('div');
-    ov.id='wrapped-overlay'; ov.className='show'+(opts?.grown?' grown':''); ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',`${deck.label} Wrapped`);
+    wrQz={i:0, pick:null, right:0}; wrFinDone=false;
+    ov.id='wrapped-overlay'; ov.className='show'+(opts?.grown?' grown':'')+(deck.ed?' ed':''); ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',`${deck.label} Wrapped`);
     ov.innerHTML=`<div class="wr-screen">
       ${N>1?`<div class="wr-segments" aria-hidden="true">${deck.cards.map(()=>'<div class="wr-seg"><span class="f"></span></div>').join('')}</div>`:''}
       <div class="wr-top"><span class="wr-brand">${safe(deck.label)}</span><span class="wr-btns"><button class="wr-snd" aria-label="Music" aria-pressed="false">${WR_SND}</button><button class="wr-close" aria-label="Close Wrapped">${I('x',20)}</button></span></div>
-      <div class="wr-deck">${deck.cards.map((c,i)=>`<section class="wr-card k-${c.k}" style="--k:${WR_HEX[c.k]||'#F4F3EE'}" data-type="${c.type}" data-pos="${i>3?3:i}">${wrCardHTML(c)}</section>`).join('')}</div>
+      <div class="wr-deck">${deck.cards.map((c,i)=>`<section class="wr-card k-${c.k}${deck.ed && c.type!=='intro' && c.type!=='share' && c.type!=='finale'?' wr-foil':''}" style="--k:${WR_HEX[c.k]||'#F4F3EE'}" data-type="${c.type}" data-pos="${i>3?3:i}">${wrCardHTML(c)}</section>`).join('')}</div>
       <p class="wr-live" aria-live="polite"></p></div>
       ${N>1?`<button class="wr-nav prev" aria-label="Previous card">${I('chev',24)}</button><button class="wr-nav next" aria-label="Next card">${I('chev',24)}</button>`:''}`;
     document.body.appendChild(ov);
@@ -8555,6 +8812,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     ov.querySelector('.wr-close').addEventListener('click', ()=>WrappedUI.close());
     ov.querySelector('.wr-snd').addEventListener('click', ()=>WrappedUI.music());
     if(wrMusicPref()) wrMusicGo();   // you left it on last time
+    else WrMusic.use(deck.music);
     ov.querySelector('.wr-nav.prev')?.addEventListener('click', ()=>wrShow(wrIdx-1));
     ov.querySelector('.wr-nav.next')?.addEventListener('click', ()=>wrShow(wrIdx+1));
     deckEl.addEventListener('click', e=>{
@@ -8580,6 +8838,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     wrShow(0);
     try{ ov.querySelector('.wr-close').focus({preventScroll:true}); }catch(e){}
     let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    if(!still) ov.querySelector('.wr-icard')?.animate?.([{translate:'0 140px',rotate:'8deg',opacity:0},{translate:'0 0',rotate:'0deg',opacity:1}],{duration:800,easing:'cubic-bezier(.2,.8,.2,1)',delay:140,fill:'backwards'});
     if(!still) ov.querySelector('.wr-ifan')?.animate?.([{translate:'0 110px',opacity:0},{translate:'0 0',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.8,.2,1)',delay:120,fill:'backwards'});   // works whichever way the fan is placed
   };
   WrappedUI.close=function(quiet){
@@ -8628,8 +8887,13 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   // downloads the first time you turn the music on; after that the phone keeps a copy. Off until you turn it on with
   // the speaker button, then kept on. Phones only allow sound straight after a tap, so it starts from one.
   const WrMusic=(()=>{
-    const SRC='wrapped-music.mp3', VOL=.8;
-    let ctx=null, gain=null, buf=null, loading=null, node=null, on=false, stopT=null, span=[0,0];
+    const SRC='wrapped-music.mp3', VOL=.8, missing=new Set();
+    let ctx=null, gain=null, buf=null, loading=null, node=null, on=false, stopT=null, span=[0,0], cur=SRC;
+    function use(src){   // the year has its own track; until it's on the site, the month's plays
+      src=src && !missing.has(src) ? src : SRC; if(src===cur) return;
+      if(node){ try{ node.stop(); node.disconnect(); }catch(e){} node=null; }
+      cur=src; buf=null; loading=null;
+    }
     // where the sound starts and ends in the decoded file (MP3s carry a few milliseconds of silence either side)
     function edges(b){
       const d=b.getChannelData(0), e=b.numberOfChannels>1?b.getChannelData(1):d, th=1e-4; let a=0, z=d.length-1;
@@ -8640,13 +8904,14 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     function load(){
       if(buf) return Promise.resolve(buf);
       if(!loading) loading=new Promise((res,rej)=>{
-        const x=new XMLHttpRequest(); x.open('GET', SRC); x.responseType='arraybuffer';
+        const x=new XMLHttpRequest(), src=cur; x.open('GET', src); x.responseType='arraybuffer';
+        const fallback=err=>{ if(src===SRC) return rej(err); missing.add(src); loading=null; cur=SRC; load().then(res, rej); };
         x.onload=()=>{
-          if(x.status && x.status!==200) return rej(new Error('music '+x.status));
+          if(x.status && x.status!==200) return fallback(new Error('music '+x.status));
           const ok=b=>{ if(buf) return; buf=b; span=edges(b); res(b); };
-          try{ const p=ctx.decodeAudioData(x.response, ok, rej); if(p && p.then) p.then(ok, rej); }catch(e){ rej(e); }
+          try{ const p=ctx.decodeAudioData(x.response, ok, ()=>fallback(new Error('music decode'))); if(p && p.then) p.then(ok, ()=>{}); }catch(e){ fallback(e); }
         };
-        x.onerror=()=>rej(new Error('music download')); x.send();
+        x.onerror=()=>fallback(new Error('music download')); x.send();
       }).catch(e=>{ loading=null; throw e; });
       return loading;
     }
@@ -8681,19 +8946,19 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       let sum=0; for(let i=a;i<=z;i+=7) sum+=d[i]*d[i];
       return { loop:span[1]-span[0], seam:Math.abs(d[z]-d[a]), rms:Math.sqrt(sum/((z-a)/7)) };
     }
-    return {start, stop, prime, on:()=>on, state:()=>ctx?ctx.state:'none', playing:()=>!!node, check};
+    return {start, stop, prime, use, on:()=>on, state:()=>ctx?ctx.state:'none', playing:()=>!!node, src:()=>cur, check};
   })();
   const wrMusicPref=()=>{ try{ return localStorage.getItem('w_wr_music')==='1'; }catch(e){ return false; } };
   const WR_SND='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   function wrSndShow(playing){ const b=document.querySelector('#wrapped-overlay .wr-snd'); if(b) b.setAttribute('aria-pressed', String(!!playing)); }
-  function wrMusicGo(){ wrSndShow(true); WrMusic.start().then(ok=>{
+  function wrMusicGo(){ WrMusic.use(wrDeck?.music); wrSndShow(true); WrMusic.start().then(ok=>{
     if(!document.getElementById('wrapped-overlay')) return; wrSndShow(ok && WrMusic.on());
     if(!ok && navigator.onLine===false) try{ wToast('The music needs a connection the first time'); }catch(e){} }); }
   WrappedUI.music=function(){
     if(WrMusic.on()){ WrMusic.stop(); wrSndShow(false); try{ localStorage.setItem('w_wr_music','0'); }catch(e){} }
     else { try{ localStorage.setItem('w_wr_music','1'); }catch(e){} wrMusicGo(); }
   };
-  WrappedUI._music=()=>({on:WrMusic.on(), state:WrMusic.state(), playing:WrMusic.playing()});
+  WrappedUI._music=()=>({on:WrMusic.on(), state:WrMusic.state(), playing:WrMusic.playing(), src:WrMusic.src()});
   WrappedUI._musicCheck=()=>WrMusic.check();
   // switching away pauses it; coming back picks it up again
   let wrMusicHeld=false;
@@ -8705,7 +8970,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   function wrHomeCard(){
     const now=wrNow(), CY=now.getFullYear(), ykey='Y'+CY;
     if(now.getMonth()===11 && wrCalReady(CY) && state.profile?.wrappedHomeOff!==ykey)   // all of December: the year's Wrapped
-      return `<div class="w-card w-wrcard yr" style="--c:#FFFFFF"><button class="w-cardlink" aria-label="Open your ${CY} Wrapped" onclick="wWrGrow(this,'Y',${CY})"></button><span class="l"><span class="w-lrow"><b>${CY}, wrapped</b></span><small>January to November. Tap to open.</small></span><span class="r"><span class="w-rrow">${WR_FAN('w-wrfan',14,false)}<button class="w-wrx" onclick="wWrHide('${ykey}')" aria-label="Remove your ${CY} Wrapped from Home" title="Remove from Home">${I('x',18)}</button></span></span></div>`;
+      return `<div class="w-card w-wrcard yr wr-foil" style="--c:#FFFFFF"><button class="w-cardlink" aria-label="Open your ${CY} Wrapped" onclick="wWrGrow(this,'Y',${CY})"></button><span class="l"><span class="w-lrow"><b>${CY}, wrapped</b></span><small>Tap to open.</small></span><span class="r"><span class="w-rrow">${WR_FAN('w-wrfan',14,false)}<button class="w-wrx" onclick="wWrHide('${ykey}')" aria-label="Remove your ${CY} Wrapped from Home" title="Remove from Home">${I('x',18)}</button></span></span></div>`;
     if(now.getDate()>7) return '';
     const lc=lastCompletedMonth(), key=wrKey(lc.year,lc.month), n=wrCount(key), mn=WR_MONTHS[lc.month-1];
     if(!n || state.profile?.wrappedHomeOff===key) return '';
@@ -8715,7 +8980,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   // then the deck appears on top and the fan deals in
   window.wWrGrow=function(btn, y, m){
     dropStop(); const card=btn.closest('.w-card'); let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-    if(wrMusicPref()) WrMusic.prime();
+    if(wrMusicPref()){ WrMusic.use(y==='Y'?'wrapped-year-music.mp3':null); WrMusic.prime(); }
     const open=o=>y==='Y'?wYearWrapped(String(m),o):openWrapped(y,m,o);   // 'Y': the calendar year's Wrapped
     if(!card || still || typeof Element.prototype.animate!=='function' || document.querySelector('.wr-grow')){ open(); return; }
     const r=card.getBoundingClientRect(), W=innerWidth, H=innerHeight, cut=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round 30px)`;
