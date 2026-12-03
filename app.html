@@ -8517,8 +8517,6 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       flex.push({score:40+s.busiest[1], id:'busiest', c:{ type:'big', k:'road', title:'Your busiest month', head:`${mn} was full throttle.`, text:`${s.busiest[1]} entries in ${mn} ${by}.` }}); }
     if(s.streak.len>=3) flex.push({score:35+s.streak.len*3, c:{ type:'big', k:'lilac', title:'Your longest streak', n:s.streak.len, side:true, unit:'days in a row with an entry',
       text:`${fmtD(new Date(s.streak.start))} to ${fmtD(new Date(s.streak.end))}.` }});
-    if(s.hospitals.length>=2) flex.push({score:25+s.hospitals.length*3, c:{ type:'big', k:'road', title:'On the move', head:`${s.hospitals.length} sites, one trainee.`,
-      text:`${s.hospitals.slice(0,3).join(', ')}${s.hospitals.length>3?' and more':''}.` }});
     if(cal) return wrCalDeck({CY, s, base:cards, flex, inPer, label, span, imt, mcrs, yy});
     flex.sort((a,b)=>b.score-a.score).slice(0,6).forEach(x=>cards.push(x.c));
     if(!whole && !cal){
@@ -9067,14 +9065,20 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     if(document.visibilityState==='hidden'){ if(WrMusic.on()){ WrMusic.stop(true); wrMusicHeld=true; } }
     else if(wrMusicHeld){ wrMusicHeld=false; if(document.getElementById('wrapped-overlay')) wrMusicGo(); }
   });
-  // Home: for the first week of a month, last month's Wrapped sits on top of the card stack
+  // Home: for the first week of a month, last month's Wrapped sits on top of the card stack.
+  // Each ✕ is remembered by itself (it used to be one slot, so hiding the year brought November back and hiding
+  // November brought the year back). Once the year's Wrapped is ready, December shows it and nothing else:
+  // removing it clears Wrapped from Home for the month.
+  const wrOff=()=>{ const v=state.profile?.wrappedHomeOff; return Array.isArray(v)?v:(v?[v]:[]); };
   function wrHomeCard(){
     const now=wrNow(), CY=now.getFullYear(), ykey='Y'+CY;
-    if(now.getMonth()===11 && wrCalReady(CY) && state.profile?.wrappedHomeOff!==ykey)   // all of December: the year's Wrapped
+    if(now.getMonth()===11 && wrCalReady(CY)){   // all of December: the year's Wrapped
+      if(wrOff().includes(ykey)) return '';
       return `<div class="w-card w-wrcard yr wr-foil" style="--c:#FFFFFF"><button class="w-cardlink" aria-label="Open your ${CY} Wrapped" onclick="wWrGrow(this,'Y',${CY})"></button><span class="l"><span class="w-lrow"><b>${CY}, wrapped</b></span><small>Tap to open.</small></span><span class="r"><span class="w-rrow">${WR_FAN('w-wrfan',14,false)}<button class="w-wrx" onclick="wWrHide('${ykey}')" aria-label="Remove your ${CY} Wrapped from Home" title="Remove from Home">${I('x',18)}</button></span></span></div>`;
+    }
     if(now.getDate()>7) return '';
     const lc=lastCompletedMonth(), key=wrKey(lc.year,lc.month), n=wrCount(key), mn=WR_MONTHS[lc.month-1];
-    if(!n || state.profile?.wrappedHomeOff===key) return '';
+    if(!n || wrOff().includes(key)) return '';
     return `<div class="w-card w-wrcard" style="--c:#FFFFFF"><button class="w-cardlink" aria-label="Open your ${mn} Wrapped" onclick="wWrGrow(this,${lc.year},${lc.month})"></button><span class="l"><span class="w-lrow"><b>${mn}, wrapped</b></span><small>${wrPl(n,'entry','entries')}. Tap to open.</small></span><span class="r"><span class="w-rrow">${WR_FAN('w-wrfan',14,false)}<button class="w-wrx" onclick="wWrHide('${key}')" aria-label="Remove ${mn}’s Wrapped from Home" title="Remove from Home">${I('x',18)}</button></span></span></div>`;
   }
   // Like every Home card, it grows into its screen: the white card opens out to the whole screen and darkens,
@@ -9091,7 +9095,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     a.onfinish=go; setTimeout(go,900);   // never left waiting if the animation is dropped
   };
   window.wWrHide=function(key){
-    if(!state.profile) return; state.profile.wrappedHomeOff=key; saveState(); render();
+    if(!state.profile) return; state.profile.wrappedHomeOff=[...wrOff().filter(k=>k!==key), key].slice(-6); saveState(); render();
     try{ wToast('Removed. Tap ✦ on Home to open it any time'); }catch(e){}
   };
 
