@@ -2856,22 +2856,151 @@ const SPECIALTIES = {
       cpd:["IMT regional teaching","Deanery teaching day","Grand round","Departmental teaching","Simulation course","Course / workshop","Conference","E-learning","Other"]
     }
   },
+  // Respiratory Medicine (2022 curriculum, from the JRCPTB Respiratory Medicine ARCP decision aid 2022): four years,
+  // ST4 to ST7, dual with Internal Medicine stage 2. The mandatory procedures each have a minimum level by the end of
+  // each year (procLv); competent unsupervised is shown by a summative DOPS.
   respiratory:{ label:"Respiratory Medicine", short:"Resp", color:"#34d399", color2:"#059669", icon:"◉",
+    years:["ST4","ST5","ST6","ST7"],
+    dopsBy:{"Pleural aspiration":"ST4","Lung function testing":"ST5","NIV and CPAP":"ST5","Focused pleural ultrasound":"ST5","Chest drain and pleurodesis":"ST5","Safe sedation":"ST6","Sleep studies":"ST6","Bronchoscopy":"ST7"},
     reqs:{
-      spec_mcrs:{label:"Specialty MCRs",type:"number",target:5,unit:"MCRs",deadline:"annual",note:"Respiratory consultants"},
-      spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"Combined specialty + GIM"},
-      spec_acats:{label:"ACATs",type:"number",target:6,unit:"ACATs",deadline:"annual",note:"Annual target"},
-      spec_sles:{label:"CbD / mini-CEX",type:"number",target:6,unit:"SLEs",deadline:"annual",note:"Annual target"},
+      spec_mcrs:{label:"MCRs",type:"number",target:4,unit:"MCRs",deadline:"annual",note:"4 to 6 a year from consultants who supervised your clinical work. Your ES doesn't complete one"},
+      spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One MSF a year: at least 12 raters, including 3 consultants and a mix of medical and non-medical staff"},
+      spec_acats:{label:"ACATs",type:"number",target:6,unit:"ACATs",deadline:"annual",note:"By consultants, each covering at least 5 cases, on take or presenting new patients on ward rounds"},
+      spec_sles:{label:"CbD or mini-CEX",type:"number",target:6,unit:"SLEs",deadline:"annual",note:"By consultants, through the year, from a range of assessors"},
       spec_es:{label:"Educational Supervisor Report",type:"checkbox",deadline:"annual",note:"One per year"},
-      spec_teaching:{label:"Teaching experience",type:"checkbox",deadline:"annual",note:"Teaching evidence / feedback"},
-      spec_sce:{label:"SCE Respiratory Medicine",type:"checkbox",deadline:"ST6",note:"Pass before CCT"},
-      spec_qip:{label:"QIP + QIPAT",type:"checkbox",deadline:"ST6",note:"One-off milestone"},
-      spec_teaching_obs:{label:"Teaching Observation",type:"checkbox",deadline:"ST6",note:"Shared with GIM — selecting either auto-completes both"},
-      spec_survey_early:{label:"Patient Survey (Early training)",type:"checkbox",deadline:"ST5",note:"Early in training"},
-      spec_survey_late:{label:"Patient Survey (Late training)",type:"checkbox",deadline:"ST7",note:"Late in training"},
-      spec_mgmt:{label:"Management / leadership evidence",type:"checkbox",deadline:"ST7",note:"Course or equivalent"}
+      spec_teaching:{label:"Teaching, with a Teaching Observation",type:"checkbox",deadline:"annual",note:"Evidence of involvement in teaching each year, including evaluation, assessed with a Teaching Observation. Ticking it also ticks the GIM one"},
+      spec_qip_part:{label:"Audit / QIP: taking part",type:"checkbox",deadline:"annual",only:["ST4","ST5"],note:"Taking part in a quality improvement project or audit"},
+      spec_qip_port:{label:"QI / audit portfolio",type:"checkbox",deadline:"annual",only:["ST7"],note:"Your quality improvement and audit involvement across training"},
+      spec_survey_early:{label:"Patient Survey (ST5)",type:"checkbox",deadline:"ST5",note:"One satisfactory survey in ST4 or ST5. Counts as the GIM Patient Survey — completing this completes GIM too",sharesTo:"gim_survey"},
+      spec_qip:{label:"QIP completed + QIPAT",type:"checkbox",deadline:"ST6",note:"A quality improvement project completed with a satisfactory QIPAT, by the end of ST6"},
+      spec_sce:{label:"SCE Respiratory Medicine",type:"checkbox",deadline:"ST7",note:"Best attempted by the end of ST6. Passed before CCT"},
+      spec_survey_late:{label:"Patient Survey (ST7)",type:"checkbox",deadline:"ST7",note:"One satisfactory survey in ST6 or ST7"},
+      spec_mgmt:{label:"Management capability",type:"checkbox",deadline:"ST7",note:"For example, completing a management course"}
     },
-    logbook:{clinics:["General respiratory clinic","COPD clinic","Asthma clinic","Sleep / ventilation clinic","Lung cancer clinic","Pleural clinic","Other"], procedures:["Pleural aspiration","Chest drain + pleurodesis","Pleural ultrasound","Bronchoscopy","NIV","CPAP","Lung function testing","Sleep studies","Other"], cpd:["Respiratory study day","BTS / ERS conference","Sleep / NIV course","Pleural ultrasound course","Bronchoscopy teaching","Grand round","Other"]}
+    // Levels expected by the end of each year
+    cips:[
+      {g:"Respiratory", n:"Managing thoracic malignancy and advanced or terminal respiratory disease, including diagnostic pathways and MDT working", lv:{ST4:2,ST5:3,ST6:4,ST7:4}},
+      {g:"Respiratory", n:"Managing integrated respiratory medicine across primary and secondary care, including long-term disease", lv:{ST4:2,ST5:3,ST6:4,ST7:4}},
+      {g:"Respiratory", n:"Managing complex and unusual respiratory infection, including contact tracing and public health", lv:{ST4:2,ST5:3,ST6:4,ST7:4}},
+      {g:"Respiratory", n:"Managing the service and patients with respiratory failure in hospital and the community", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Respiratory", n:"Managing patients across the secondary and tertiary interface, including lung and heart transplants and pulmonary hypertension", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Respiratory", n:"Managing drugs and therapeutic modalities specific to respiratory medicine", lv:{ST4:2,ST5:3,ST6:3,ST7:4}}
+    ],
+    // Minimum level by the end of ST4 to ST7: s = skills lab or satisfactory supervised practice, ws = able to perform
+    // with supervision, u = competent unsupervised (summative DOPS), m = maintain
+    procLv:{"Safe sedation":["ws","ws","u","m"],"Lung function testing":["s","u","m","m"],"Sleep studies":["s","ws","u","m"],
+      "NIV and CPAP":["ws","u","m","m"],"Bronchoscopy":["s","ws","ws","u"],"Focused pleural ultrasound":["s","u","m","m"],
+      "Pleural aspiration":["u","m","m","m"],"Chest drain and pleurodesis":["ws","u","m","m"],"Indwelling pleural catheter":["s","s","s","s"]},
+    procDopsNote:{"Focused pleural ultrasound":"See the BTS thoracic ultrasound guidance","Chest drain and pleurodesis":"Intercostal tube placement and medical pleurodesis"},
+    // older entries logged under the names used before
+    procAlias:{"Chest drain and pleurodesis":["Chest drain + pleurodesis"],"Focused pleural ultrasound":["Pleural ultrasound"],"NIV and CPAP":["NIV","CPAP"]},
+    legacyLv:"resp_proc",   // statuses marked in the old tracker still count
+    logbook:{
+      clinics:["General respiratory clinic","COPD clinic","Asthma clinic","Sleep / ventilation clinic","Lung cancer clinic","Pleural clinic","ILD clinic","TB clinic","Bronchiectasis clinic","Other"],
+      procedures:["Pleural aspiration","Chest drain and pleurodesis","Focused pleural ultrasound","Indwelling pleural catheter","Bronchoscopy","Safe sedation","NIV and CPAP","Lung function testing","Sleep studies","EBUS-TBNA","Medical thoracoscopy","Other"],
+      cpd:["Respiratory regional training day","BTS / ERS conference","Sleep / NIV course","Pleural ultrasound course","Bronchoscopy teaching","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
+    }
+  },
+  // Acute Internal Medicine (2022 curriculum, from the JRCPTB AIM ARCP decision aid 2022): four years, ST4 to ST7, dual
+  // with Internal Medicine stage 2. Procedures each have a minimum level by the end of each year; point of care
+  // ultrasound is signed off as a whole (chest, abdominal, lower limb). Teaching hours are counted from the logbook.
+  acute_im:{ label:"Acute Internal Medicine", short:"AIM", color:"#22c55e", color2:"#15803d", icon:"●",
+    years:["ST4","ST5","ST6","ST7"],
+    dopsBy:{"Intercostal drain for pneumothorax":"ST4","Intercostal drain for effusion":"ST4","Abdominal paracentesis":"ST4","Central venous cannulation":"ST5","Knee aspiration":"ST5","Arterial line insertion":"ST5","Point of care ultrasound":"ST5","Setting up NIV or CPAP":"ST7"},
+    reqs:{
+      spec_mcrs:{label:"MCRs",type:"number",target:4,unit:"MCRs",deadline:"annual",note:"At least 3 from consultants who supervised you on the acute take or post-take. Your ES doesn't complete one"},
+      spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One MSF a year: at least 12 raters, including 3 consultants and a mix of medical and non-medical staff"},
+      spec_acats:{label:"ACATs",type:"number",target:4,unit:"ACATs",deadline:"annual",note:"By consultants, each covering at least 5 cases, on take or presenting new patients on ward rounds"},
+      spec_sles:{label:"CbD or mini-CEX",type:"number",target:4,unit:"SLEs",deadline:"annual",note:"By consultants, through the year, from a range of assessors"},
+      spec_cpd_hrs:{label:"Teaching attendance hours",type:"number",target:50,unit:"hours",deadline:"annual",note:"Including at least 20 hours of AIM teaching recognised for CPD points or approved by your deanery. Counted from your CPD"},
+      spec_es:{label:"Educational Supervisor Report",type:"checkbox",deadline:"annual",note:"One per year"},
+      spec_gov:{label:"Clinical governance and QI",type:"checkbox",deadline:"annual",only:["ST4","ST5","ST6"],note:"Involvement in answering complaints, coroner referrals, Datix reports, audit or QI"},
+      spec_sim_proc:{label:"Simulation day: procedural skills",type:"checkbox",deadline:"ST4",note:"At least one day including procedural skills, as early as possible in ST4. Refresher training if you need it"},
+      spec_sce_try:{label:"SCE attempted",type:"checkbox",deadline:"ST5",note:"Attempted in ST5, and again in ST6 if needed"},
+      spec_pocus:{label:"Point of care ultrasound signed off",type:"checkbox",deadline:"ST5",note:"Competent in focused chest, abdominal and lower limb ultrasound, through a local programme approved by your STC or an established course"},
+      spec_skill:{label:"Specialty skill chosen and started",type:"checkbox",deadline:"ST5",note:"Clinical, academic, research or procedural, from the curriculum's list"},
+      spec_sce:{label:"SCE Acute Internal Medicine",type:"checkbox",deadline:"ST6",note:"Not passing by the end of ST6 means a non-standard ARCP outcome. Must be passed for CCT"},
+      spec_qip:{label:"QIP completed + QIPAT",type:"checkbox",deadline:"ST7",note:"A QI project plan and report, assessed with the QIPAT"},
+      spec_sim_hf:{label:"Simulation: human factors and scenarios",type:"checkbox",deadline:"ST7",note:"Simulation training including human factors and scenario training"},
+      spec_teaching_cap:{label:"Teaching capability",type:"checkbox",deadline:"ST7",note:"A teaching assessment and evidence of teaching capability, such as a formal teaching course"},
+      spec_mgmt:{label:"Management skills",type:"checkbox",deadline:"ST7",note:"Evidence of management skills and knowledge, such as a management course"},
+      spec_skill_done:{label:"Specialty skill signed off",type:"checkbox",deadline:"ST7",note:"Formally, as set out in the curriculum"}
+    },
+    // Levels expected by the end of each year. CiP 6 is the specialty skill, which moves through stages, not levels.
+    cips:[
+      {g:"Acute Internal Medicine", n:"Managing acute services", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Acute Internal Medicine", n:"Delivering alternative patient pathways, including ambulatory care", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Acute Internal Medicine", n:"Prioritising and selecting patients by the severity of their illness, including decisions about escalating care", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Acute Internal Medicine", n:"Integrating with other specialist services, including intensive care, cardiology, respiratory and geriatric medicine", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Acute Internal Medicine", n:"Managing the interface with community services, including complex discharge planning", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Acute Internal Medicine", n:"Developing a specialty skill: clinical, academic, research or procedural", lv:{ST4:"Skill chosen",ST5:"Skill started",ST6:"Skill developing",ST7:"Skill complete"}}
+    ],
+    // Minimum level by the end of ST4, ST5, ST6 and CCT. cl = leading the cardiac arrest team, tc = theoretical course
+    // attended; the rest as for the other specialties. Two have no level in ST4.
+    procLv:{"Advanced CPR":["cl","mt","mt","mt"],"Central venous cannulation":["s","u","m","m"],"Intraosseous access":["s","mt","mt","mt"],
+      "Intercostal drain for pneumothorax":["u","m","m","m"],"Intercostal drain for effusion":["u","m","m","m"],"Knee aspiration":["s","u","m","m"],
+      "Abdominal paracentesis":["u","m","m","m"],"Setting up NIV or CPAP":["","s","mt","u"],"Arterial line insertion":["","u","m","m"],
+      "Point of care ultrasound":["tc","u","m","m"]},
+    procByReq:{"Point of care ultrasound":"spec_pocus"},
+    procByReqTxt:{"Point of care ultrasound":["Signed off","Chest, abdominal and lower limb signed off","POCUS signed off"]},
+    procReqOnly:["Point of care ultrasound"],
+    procDopsNote:{"Point of care ultrasound":"Signed off as a whole: focused chest, abdominal and lower limb ultrasound, by the end of ST5. A theoretical course in ST4",
+      "Central venous cannulation":"Internal jugular and femoral","Intraosseous access":"Access to the circulation for resuscitation"},
+    logbook:{
+      clinics:["SDEC / ambulatory care","Hot clinic","Rapid access clinic","Acute medicine follow-up clinic","Other"],
+      procedures:["Advanced CPR","Central venous cannulation","Intraosseous access","Intercostal drain for pneumothorax","Intercostal drain for effusion","Knee aspiration","Abdominal paracentesis","Setting up NIV or CPAP","Arterial line insertion","Point of care ultrasound","Other"],
+      cpd:["AIM regional training day","SAM conference","Simulation course","Point of care ultrasound course","Procedural skills course","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
+    }
+  },
+  // Rheumatology (2022 curriculum, from the JRCPTB Rheumatology ARCP decision aid 2022): four years, ST4 to ST7, dual with
+  // Internal Medicine stage 2. Four mandatory procedures with a minimum level each year, and two recommended ones that
+  // aren't counted. Teaching hours are counted from the logbook.
+  rheumatology:{ label:"Rheumatology", short:"Rheum", color:"#fb7185", color2:"#be123c", icon:"✦",
+    years:["ST4","ST5","ST6","ST7"],
+    dopsBy:{"Large joint injection or aspiration":"ST4","Medium joint injection or aspiration":"ST5","Small joint injection":"ST6","Soft tissue injection":"ST6"},
+    reqs:{
+      spec_mcrs:{label:"MCRs",type:"number",target:4,unit:"MCRs",deadline:"annual",note:"From consultants who supervised your clinical work. Your ES doesn't usually complete one"},
+      spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One MSF a year: at least 12 raters, including 3 consultants and a mix of medical and non-medical staff"},
+      spec_acats:{label:"ACATs",type:"number",target:2,unit:"ACATs",deadline:"annual",note:"By consultants, each covering at least 5 cases, on take or presenting new patients on ward rounds"},
+      spec_cbds:{label:"CbDs",type:"number",target:4,unit:"CbDs",deadline:"annual",note:"By consultants, through the year, from a range of assessors"},
+      spec_minicex:{label:"mini-CEX",type:"number",target:4,unit:"mini-CEX",deadline:"annual",note:"By consultants, through the year, from a range of assessors"},
+      spec_cpd_hrs:{label:"Teaching attendance hours",type:"number",target:25,unit:"hours",deadline:"annual",note:"Counted from your CPD"},
+      spec_es:{label:"Educational Supervisor Report",type:"checkbox",deadline:"annual",note:"One per year"},
+      spec_teaching:{label:"Evidence of teaching",type:"checkbox",deadline:"annual",note:"Teaching medical students, junior doctors and AHPs. From ST5, with your learners' evaluation and teaching observations, and the principles of adult education"},
+      spec_qip_part:{label:"Audit / QIP: taking part",type:"checkbox",deadline:"annual",only:["ST4"],note:"For example an audit proposal or report, or helping design or run one"},
+      spec_research:{label:"Research experience",type:"checkbox",deadline:"annual",only:["ST5","ST6","ST7"],note:"ST5: critical thinking around clinical questions, such as a research proposal, written work or a research group. ST6: research awareness, such as studies, the GCP module, critical reviews or presentations. ST7: a satisfactory academic portfolio"},
+      spec_mgmt_exp:{label:"Management experience",type:"checkbox",deadline:"annual",only:["ST5","ST6","ST7"],note:"ST5: some part of management, such as organising rotas, teaching sessions or journal clubs. ST6: management structures, through courses or local meetings with defined responsibilities. ST7: reflective entries on NHS management"},
+      spec_qip_port:{label:"Audit portfolio",type:"checkbox",deadline:"annual",only:["ST6","ST7"],note:"A satisfactory portfolio of audit involvement"},
+      spec_survey_st4:{label:"Patient Survey (ST4)",type:"checkbox",deadline:"ST4",note:"The first of two. Counts as the GIM Patient Survey — completing this completes GIM too",sharesTo:"gim_survey"},
+      spec_qip:{label:"Audit / QIP completed + QIPAT",type:"checkbox",deadline:"ST5",note:"With major involvement in design, analysis and presenting the results and recommendations"},
+      spec_sce_try:{label:"SCE attempted",type:"checkbox",deadline:"ST5",note:"Can be sat from ST4, and must have been attempted by the end of ST5"},
+      spec_survey_st6:{label:"Patient Survey (ST6)",type:"checkbox",deadline:"ST6",note:"The second, in ST5 or ST6"},
+      spec_sce:{label:"SCE Rheumatology",type:"checkbox",deadline:"ST7",note:"Ideally passed by the end of ST6, and must be passed for CCT"},
+      spec_teaching_course:{label:"Formal teaching course",type:"checkbox",deadline:"ST7",note:"Expected at some point in training"},
+      spec_mgmt:{label:"Formal management course",type:"checkbox",deadline:"ST7",note:"Expected in the later stages of training"}
+    },
+    // Levels expected by the end of each year
+    cips:[
+      {g:"Rheumatology", n:"Managing common rheumatological disorders across care settings", lv:{ST4:2,ST5:3,ST6:4,ST7:4}},
+      {g:"Rheumatology", n:"Managing rheumatological emergencies", lv:{ST4:2,ST5:3,ST6:4,ST7:4}},
+      {g:"Rheumatology", n:"Managing complex rheumatological disorders across care settings", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Rheumatology", n:"Managing transitional care, chronic pain, metabolic bone disease and rarer rheumatological disorders", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Rheumatology", n:"Competent in all the practical procedures for rheumatological conditions in the curriculum", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Rheumatology", n:"Managing and leading a musculoskeletal MDT, and coordinating care with other specialties", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Rheumatology", n:"Managing the interface with primary care, patients and patient groups", lv:{ST4:2,ST5:2,ST6:3,ST7:4}}
+    ],
+    // Minimum level by the end of ST4 to ST7: sp = satisfactory supervised practice, sl = skills lab. The last two are
+    // recommended rather than mandatory, so they sit apart and aren't counted.
+    procLv:{"Large joint injection or aspiration":["u","m","m","m"],"Medium joint injection or aspiration":["sp","u","m","m"],
+      "Small joint injection":["sp","sp","u","m"],"Soft tissue injection":["sp","sp","u","m"],
+      "Nail-fold capillaroscopy":["sl","sl","mt","mt"],"Polarising microscopy of synovial fluid":["","sl","sl","mt"]},
+    procRecommended:["Nail-fold capillaroscopy","Polarising microscopy of synovial fluid"],
+    procDopsNote:{"Large joint injection or aspiration":"Knee and shoulder","Medium joint injection or aspiration":"Wrist, elbow and ankle","Polarising microscopy of synovial fluid":"For crystals"},
+    logbook:{
+      clinics:["General rheumatology clinic","Early inflammatory arthritis clinic","Connective tissue disease clinic","Vasculitis clinic","Metabolic bone / osteoporosis clinic","Spondyloarthritis clinic","Adolescent / transition clinic","Musculoskeletal ultrasound clinic","Biologics clinic","Other"],
+      procedures:["Large joint injection or aspiration","Medium joint injection or aspiration","Small joint injection","Soft tissue injection","Nail-fold capillaroscopy","Polarising microscopy of synovial fluid","Ultrasound-guided injection","Fluoroscopy-guided injection","Other"],
+      cpd:["Rheumatology regional training day","BSR annual conference","EULAR congress","Musculoskeletal ultrasound course","Injection skills course","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
+    }
   },
   // Cardiology (2022 curriculum, from the JRCPTB Cardiology ARCP decision aid, SAC approved March 2023): five years,
   // ST4 to ST8, dual with Internal Medicine stage 2. The core procedures each have a minimum level by the end of each
@@ -2980,26 +3109,84 @@ const SPECIALTIES = {
       cpd:["Gastro regional training day","BSG annual meeting","UEG Week","BASL meeting","Endoscopy skills course","IBD / hepatology study day","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
     }
   },
-  geriatric:{ label:"Geriatric Medicine", short:"Geriatrics", color:"#14b8a6", color2:"#0f766e", icon:"●", reqs:null, logbook:{clinics:["Falls clinic","Frailty clinic","Memory clinic","Movement disorder clinic","Other"], procedures:["CGA assessment","Capacity assessment","MDT discharge planning","Other"], cpd:["Geriatrics study day","BGS event","Grand round","Other"]}},
-  endocrinology:{ label:"Endocrinology & Diabetes", short:"Endo", color:"#f59e0b", color2:"#b45309", icon:"◆",
+  // Geriatric Medicine (2022 curriculum, from the JRCPTB Geriatric Medicine ARCP decision aid 2022): four years, ST4 to
+  // ST7, dual with Internal Medicine stage 2. Clinics and teaching hours are counted from the logbook. The two
+  // procedures only need to be competent by the end of ST7.
+  geriatric:{ label:"Geriatric Medicine", short:"Geriatrics", tiny:"Geri", color:"#14b8a6", color2:"#0f766e", icon:"●",
+    years:["ST4","ST5","ST6","ST7"],
+    dopsBy:{"Dix-Hallpike test and Epley manoeuvre":"ST7","Bladder scanning":"ST7"},
     reqs:{
-      spec_mcrs:{label:"Specialty MCRs",type:"number",target:4,unit:"MCRs",deadline:"annual",note:"4–6 endo/diabetes consultants per year"},
-      spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"≥12 raters incl. 3 consultants; mix GIM + specialty"},
-      spec_sles:{label:"CbD / mini-CEX",type:"number",target:6,unit:"SLEs",deadline:"annual",note:"6 per year, minimum 4 CbDs"},
+      spec_mcrs:{label:"MCRs",type:"number",target:4,unit:"MCRs",deadline:"annual",note:"From consultants who supervised your clinical work; your ES doesn't complete one. By CCT, at least 2 should comment on your outpatient work"},
+      spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One a year covering HST and IM: at least 12 raters, including 3 consultants. In a year with IM training, at least 4 should know your IM work"},
+      spec_acats:{label:"ACATs",type:"number",target:4,unit:"ACATs",deadline:"annual",note:"By consultants, each covering at least 5 cases, on take or ward rounds, including community and care homes. 16 by CCT"},
+      spec_sles:{label:"CbD or mini-CEX",type:"number",target:8,unit:"SLEs",deadline:"annual",note:"By consultants, through the year, from a range of assessors. 32 by CCT"},
+      spec_clinics_yr:{label:"Outpatient clinics",type:"number",target:20,unit:"clinics",deadline:"annual",note:"Including some of: falls, syncope, continence, bone health, memory, movement disorders, stroke and TIA, heart failure, nutrition, tissue viability. 80 by CCT, covering all of them. Community, virtual and ambulatory work count. Counted from your logbook"},
+      spec_cpd_hrs:{label:"Teaching attendance hours",type:"number",target:50,unit:"hours",deadline:"annual",note:"At least 25 of them recognised for CPD points or approved by your deanery: IM and geriatric medicine training days, national meetings and courses. 200 by CCT. Counted from your CPD"},
+      spec_generic:{label:"Generic skills evidenced",type:"number",target:1,targetBy:{ST5:2,ST6:3,ST7:4},unit:"areas",unit1:"area",deadline:"annual",note:"Research methodology and good clinical practice, quality improvement, teaching skills, leadership and management: one by the end of ST4, two by ST5, three by ST6, all four by CCT. A course or equivalent training"},
       spec_es:{label:"Educational Supervisor Report",type:"checkbox",deadline:"annual",note:"One per year"},
-      spec_teaching:{label:"Specialty teaching attendance",type:"checkbox",deadline:"annual",note:"60h ST4–5 + 60h ST6–7 = 120h total"},
-      spec_research:{label:"Research / critical appraisal",type:"checkbox",deadline:"annual",note:"Local journal club ST4–5; regional/national ST6–7"},
-      spec_sce:{label:"SCE Endocrinology & Diabetes",type:"checkbox",deadline:"ST6",note:"Attempt by ST5; pass before CCT"},
-      spec_qip1:{label:"QIP / Audit #1 + QIPAT",type:"checkbox",deadline:"ST5",note:"Completed in ST4 or ST5"},
-      spec_qip2:{label:"QIP / Audit #2 + QIPAT",type:"checkbox",deadline:"ST7",note:"Completed in ST6 or ST7"},
-      spec_dafne:{label:"DAFNE / patient education programme",type:"checkbox",deadline:"ST5",note:"Lead/teach accredited diabetes programme by ST5"},
-      spec_teaching_obs_early:{label:"Teaching Observation (early)",type:"checkbox",deadline:"ST5",note:"By ST4 or ST5"},
-      spec_teaching_obs_late:{label:"Teaching Observation (late)",type:"checkbox",deadline:"ST7",note:"By ST6 or ST7"},
-      spec_survey_early:{label:"Patient Survey (early)",type:"checkbox",deadline:"ST5",note:"Early training"},
-      spec_survey_late:{label:"Patient Survey (late)",type:"checkbox",deadline:"ST7",note:"Late training"},
-      spec_teaching_course:{label:"Formal teaching course",type:"checkbox",deadline:"ST7",note:"Completed by end of ST7"},
-      spec_mgmt:{label:"Leadership & management course",type:"checkbox",deadline:"ST7",note:"Course or equivalent"}
+      spec_teaching_obs:{label:"Teaching Observation",type:"checkbox",deadline:"annual",note:"One a year, four by CCT. At least one with a group including non-medical staff, and one for IM teaching by the end of IM stage 2. Ticking it also ticks the GIM one"},
+      spec_care:{label:"Inpatient and community work",type:"checkbox",deadline:"annual",note:"Active care of inpatients and people living in the community; you rotate to community settings during training. By ST7, the full range of geriatric problems"},
+      spec_qi:{label:"QI: taking part and leading",type:"checkbox",deadline:"annual",only:["ST4","ST5","ST6"],note:"Taking part in quality improvement, and leading QI activity such as supervising another healthcare professional"},
+      spec_sce_try:{label:"SCE attempted",type:"checkbox",deadline:"ST6",note:"Best attempted in ST4 or ST5; attempted by the end of ST6"},
+      spec_survey_st6:{label:"Patient Survey (ST6)",type:"checkbox",deadline:"ST6",note:"At least 20 responses, by the end of ST6 (earlier is fine). Your ES completes the summary form"},
+      spec_sce:{label:"SCE Geriatric Medicine",type:"checkbox",deadline:"ST7",note:"Passed before CCT"},
+      spec_qip:{label:"QIP completed + QIPAT",type:"checkbox",deadline:"ST7",note:"At least one geriatric medicine QI project completed and assessed with QIPAT by CCT, as well as the IM one"}
     },
+    // Levels expected by the end of each year. CiP 8 is the one service theme you choose.
+    cips:[
+      {g:"Geriatric Medicine", n:"Comprehensive assessment of an older person, including mood, cognition, gait, nutrition and fitness for surgery", lv:{ST4:2,ST5:3,ST6:4,ST7:4}},
+      {g:"Geriatric Medicine", n:"Managing complex common presentations: falls, delirium, dementia, movement disorders, incontinence, immobility, tissue viability and stroke", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Geriatric Medicine", n:"Managing older people living with frailty, from the front door to the community", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Geriatric Medicine", n:"Managing and leading rehabilitation services for older people, including stroke", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Geriatric Medicine", n:"Managing community liaison and practice", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Geriatric Medicine", n:"Managing liaison with other specialties such as surgery, orthopaedics, critical care, oncology, cardiology and old age psychiatry", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Geriatric Medicine", n:"Evaluating performance and developing and leading services for older people", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Geriatric Medicine", n:"Your specialty theme for service: orthogeriatrics, continence, community, movement disorders or stroke", lv:{ST4:2,ST5:2,ST6:3,ST7:4}}
+    ],
+    logbook:{
+      clinics:["Falls clinic","Syncope clinic","Continence clinic","Bone health clinic","Memory clinic","Movement disorder clinic","Stroke / TIA clinic","Heart failure clinic","Nutrition clinic","Tissue viability clinic","Frailty clinic","Community / care home","Other"],
+      procedures:["Dix-Hallpike test and Epley manoeuvre","Bladder scanning","Comprehensive geriatric assessment","Capacity assessment","Other"],
+      cpd:["Geriatric medicine regional training day","BGS meeting","Stroke / movement disorders course","Orthogeriatrics / falls course","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
+    }
+  },
+  // Endocrinology & Diabetes (2022 curriculum, from the JRCPTB Endocrinology & Diabetes ARCP decision aid, amended
+  // 23 March 2023): four years, ST4 to ST7, dual with Internal Medicine stage 2. Specialty education hours are counted
+  // from the logbook.
+  endocrinology:{ label:"Endocrinology & Diabetes", short:"Endo", color:"#f59e0b", color2:"#b45309", icon:"◆",
+    years:["ST4","ST5","ST6","ST7"],
+    reqs:{
+      spec_mcrs:{label:"MCRs",type:"number",target:4,unit:"MCRs",deadline:"annual",note:"4 to 6 a year from consultants who supervised your clinical work. Your ES doesn't complete one"},
+      spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One MSF a year: at least 12 raters, including 3 consultants, from GIM and diabetes and endocrinology"},
+      spec_sles:{label:"CbD or mini-CEX",type:"number",target:6,unit:"SLEs",deadline:"annual",note:"At least 4 of them CbDs, by consultants, through the year, from a range of assessors in diabetes and endocrinology"},
+      spec_cpd_hrs:{label:"Education hours",type:"number",target:30,unit:"hours",deadline:"annual",note:"At least 60 hours of regional education over ST4 and ST5, and 60 over ST6 and ST7, spread roughly evenly: 120 in all. Counted from your CPD"},
+      spec_es:{label:"Educational Supervisor Report",type:"checkbox",deadline:"annual",note:"One per year"},
+      spec_teach_part:{label:"Evidence of teaching",type:"checkbox",deadline:"annual",note:"Teaching medical students, junior doctors or AHPs; with satisfactory feedback by ST7"},
+      spec_course:{label:"Specialist training course or meeting",type:"checkbox",deadline:"ST5",note:"For example the annual Diabetes UK or BES meeting, or another accredited CPD event, in ST4 or ST5"},
+      spec_sce_try:{label:"SCE attempted",type:"checkbox",deadline:"ST5",note:"Can be sat from ST4, and must have been attempted by the end of ST5"},
+      spec_qip1:{label:"QIP / audit #1 + QIPAT",type:"checkbox",deadline:"ST5",note:"Completed in ST4 or ST5"},
+      spec_survey_early:{label:"Patient Survey (ST5)",type:"checkbox",deadline:"ST5",note:"Counts as the GIM Patient Survey — completing this completes GIM too",sharesTo:"gim_survey"},
+      spec_teaching_obs_early:{label:"Teaching Observation (ST5)",type:"checkbox",deadline:"ST5",note:"In ST4 or ST5"},
+      spec_dafne:{label:"Diabetes patient education programme",type:"checkbox",deadline:"ST5",note:"Certified, or with aligned feedback, to lead or teach an accredited programme such as DAFNE, in ST4 or ST5"},
+      spec_research1:{label:"Critical appraisal presented locally",type:"checkbox",deadline:"ST5",note:"A literature search and critical appraisal of research or guidelines, presented at a meeting or journal club, in ST4 or ST5"},
+      spec_mdt:{label:"Presenting at diabetes and endocrine MDTs",type:"checkbox",deadline:"ST5",note:"For example pump, thyroid, adrenal or pituitary MDTs"},
+      spec_sce:{label:"SCE Endocrinology & Diabetes",type:"checkbox",deadline:"ST7",note:"Ideally passed by the end of ST6, and must be passed for CCT"},
+      spec_qip2:{label:"QIP / audit #2 + QIPAT",type:"checkbox",deadline:"ST7",note:"Completed in ST6 or ST7"},
+      spec_survey_late:{label:"Patient Survey (ST7)",type:"checkbox",deadline:"ST7",note:"The second, in ST6 or ST7"},
+      spec_teaching_obs_late:{label:"Teaching Observation (ST7)",type:"checkbox",deadline:"ST7",note:"In ST6 or ST7: two in training"},
+      spec_teaching_course:{label:"Formal teaching course",type:"checkbox",deadline:"ST7",note:"Completed by the end of ST7"},
+      spec_research2:{label:"Literature review, poster or publication",type:"checkbox",deadline:"ST7",note:"Presented or submitted regionally or nationally, in ST6 or ST7"},
+      spec_mgmt:{label:"Leadership and management course",type:"checkbox",deadline:"ST7",note:"By the end of training, or equivalent experience locally. Leading or chairing, or other management experience such as rota coordination, from ST6"}
+    },
+    // Levels expected by the end of each year
+    cips:[
+      {g:"Endocrinology & Diabetes", n:"Diabetes as a long-term condition in outpatient, ambulatory or community settings", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Endocrinology & Diabetes", n:"People with diabetic foot disease", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Endocrinology & Diabetes", n:"Women with diabetes and endocrine disorders in the perinatal period", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Endocrinology & Diabetes", n:"Diabetes and endocrine disorders in adolescents and young adults", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
+      {g:"Endocrinology & Diabetes", n:"Endocrine disorders in outpatient and ambulatory settings", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Endocrinology & Diabetes", n:"Diabetes and endocrine disorders in the perioperative period", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Endocrinology & Diabetes", n:"Diabetic and endocrine emergencies, including during acute illness", lv:{ST4:2,ST5:3,ST6:3,ST7:4}}
+    ],
     logbook:{
       clinics:["General endocrine clinic","Diabetes clinic","Antenatal diabetes clinic","Type 1 / insulin pump clinic","Diabetic foot clinic / MDT","Thyroid clinic","Pituitary clinic","Adrenal clinic","Reproductive / gonadal clinic","Bone / metabolic clinic","Adolescent & young adult diabetes clinic","Obesity / weight management clinic","Joint endocrine MDT","Other"],
       procedures:["Short Synacthen test","Long Synacthen test","Insulin tolerance test","Water deprivation test","OGTT / acromegaly suppression","Overnight dexamethasone suppression","Diabetic foot exam (monofilament + Doppler)","Insulin pump start / review","CGM initiation / interpretation","Thyroid FNA — observed","Petrosal sinus sampling — observed","Other"],
@@ -3197,6 +3384,7 @@ function specReqs(){
   // Auto-merge the GIM-shared Teaching Observation only if the specialty hasn't already defined one
   Object.keys(reqs).forEach(k=>{ const o=reqs[k].only; if(o && !o.includes(currentYear)) delete reqs[k]; });   // e.g. IMY2 and IMY3 only
   Object.keys(reqs).forEach(k=>{ const t=reqs[k].targetBy?.[currentYear]; if(t!=null) reqs[k]={...reqs[k], target:t}; });   // e.g. Cardiology: 3 ACATs a year, 2 from ST7
+  Object.keys(reqs).forEach(k=>{ const r=reqs[k]; if(r.unit1 && r.target===1) reqs[k]={...r, unit:r.unit1}; });   // "of 1 area", not "of 1 areas"
   if(isIMT()){ Object.keys(reqs).forEach(k=>{ const d=reqs[k].deadline; if(d && d!=='annual' && !YEARS.includes(d)) delete reqs[k]; }); return reqs; }   // Group 2: no IMY3 items
   const hasTeachingObs = Object.entries(reqs).some(([k,r])=>/teaching[_-]?obs/i.test(k) || /teaching observation/i.test(r.label||''));
   if(!hasTeachingObs){
@@ -3219,7 +3407,7 @@ function setReqVal(id, req, val){
     state.req[keyForReq('spec_teaching_obs', specObs)] = cleanVal;
   }
   // Patient survey sharing — ST5 specialty survey completes the GIM survey
-  if(id==='spec_survey_st5'){
+  if(id==='spec_survey_st5' || req.sharesTo==='gim_survey'){
     const gimSurvey = GIM_REQS.gim_survey || {label:'Patient Survey',type:'checkbox',deadline:'ST5'};
     state.req[keyForReq('gim_survey', gimSurvey)] = cleanVal;
   }
@@ -4076,7 +4264,6 @@ function renderSpecialty(){
   Object.entries(reqs).forEach(([id,req])=> (req.deadline==='annual'?annual:milestones).push(makeReqCard(id,req,'spec')));
   let htmlOut = renderOutcomeSelector();
   htmlOut += section(`${sp.label} annual requirements`,`For ${currentYear}`,annual)+section('Specialty milestones','One-off items carry forward',milestones);
-  if(getSpecKey()==='respiratory') htmlOut += renderRespProcedureProgression();
   document.getElementById('main').innerHTML=htmlOut;
 }
 
@@ -4591,7 +4778,8 @@ function cpdIsExternal(e){
 
 // ── Procedures with a minimum level each year (IMT, Cardiology): the level expected, and whether it's met ──
 const PROC_LV_TXT={s:'Skills lab or supervised practice', d:'Signed off by DOPS', m:'Maintain', c2:'Part of the CPR team', c3:'Leading the CPR team',
-  ds:'Under direct supervision', dsl:'Under direct supervision or skills lab certified', ls:'Under limited supervision', u:'Competent unsupervised', mt:'Maintain competence'};
+  ds:'Under direct supervision', dsl:'Under direct supervision or skills lab certified', ls:'Under limited supervision', u:'Competent unsupervised', mt:'Maintain competence',
+  ws:'Able to perform with supervision', sp:'Satisfactory supervised practice', sl:'Skills lab', cl:'Leading the cardiac arrest team', tc:'Theoretical course attended'};
 const procSlug=p=>String(p||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 // The advanced theme (Cardiology) can raise a procedure's levels
 const themeLvNow=()=>specCfg().themeLv?.[state.profile?.advTheme]||{};
@@ -4606,14 +4794,24 @@ function dopsByNow(){
 // them (echo: BSE accreditation or the TTE curriculum tool). Maintaining temporary pacing and pericardiocentesis also
 // needs some logged this year; the procedures kept up throughout (mt) are met by one logged, a DOPS or a tick.
 function procStatus(p,y){
-  const c=specCfg(), lv=procLevel(p,y), all=entries('procedures').filter(e=>e.scope!=='gim' && procSame(e.type,p));
+  const c=specCfg(), lv=procLevel(p,y), names=[p, ...(c.procAlias?.[p]||[])];   // and the names it was logged under before
+  const all=entries('procedures').filter(e=>e.scope!=='gim' && names.some(t=>procSame(e.type,t)));
   const yr=all.filter(e=>(e.year||'')===y).length, signedN=all.filter(e=>e.dops==='Yes').length, signed=signedN>0, skills=state.req?.[`${y}.skills.${procSlug(p)}`]===true;
   const need=c.procDops?.[p]||1, rk=c.procByReq?.[p], byReq=!!rk && !!c.reqs?.[rk] && state.req?.[keyForReq(rk,c.reqs[rk])]===true;
   const competent=(!(c.procReqOnly||[]).includes(p) && signedN>=need) || byReq, logKeep=(c.procLogMaintain||[]).includes(p);
   const met = lv==='d' ? signed : lv==='u' ? competent : lv==='m' ? competent && (!logKeep || yr>0)
     : lv==='c2' ? (state.req?.['road.IMY2.cpr']===true || yr>0) : lv==='c3' ? state.req?.['road.IMY3.cpr']===true
-    : lv==='ds'||lv==='ls' ? (yr>0||signed) : !!lv && (yr>0||skills||signed);
+    : lv==='ds'||lv==='ls'||lv==='ws'||lv==='sp'||lv==='cl' ? (yr>0||signed) : lv==='tc' ? (skills||signed||byReq) : !!lv && (yr>0||skills||signed);
   const reqOnly=(c.procReqOnly||[]).includes(p), byTxt=c.procByReqTxt?.[p]||null;
+  if(c.legacyLv){   // Respiratory's old manual tracker (resp_proc.<name>.<year>)
+    const upTo=YEARS.slice(0, YEARS.indexOf(y)+1), old=names.flatMap(n=>upTo.map(yy=>[yy, state.req?.[`${c.legacyLv}.${n}.${yy}`]||'']));
+    const oldComp=old.some(([,v])=>v==='Independent'||v==='Maintain'), oldNow=old.some(([yy,v])=>yy===y && v);
+    if(oldComp || oldNow){
+      const comp=competent||oldComp;
+      const met2 = lv==='u'||lv==='d' ? comp : lv==='m' ? comp && (!logKeep || yr>0||oldNow) : !!lv && (met||oldNow||oldComp);
+      return { p, lv, met:met2, n:all.length, yr, signed, signedN, need, competent:comp, byReq, reqOnly, byTxt, skills, old:true };
+    }
+  }
   return { p, lv, met, n:all.length, yr, signed, signedN, need, competent, byReq, reqOnly, byTxt, skills };
 }
 // ── MRCP(UK): each part's sittings (Booked, Pass or Fail). The Part 1 and full MRCP requirements come from here ──
@@ -4677,12 +4875,17 @@ function syncImtTargets(){
   state.req['cum.imt_ward']=S.ward;   // rotations replace the ward cover log for IMT
   syncMrcp();
 }
-// A specialty that counts its DOPS (Cardiology): procedures logged with DOPS signed, in each year
+// Counted from the logbook, year by year, for specialties that ask for them: DOPS signed (Cardiology, Gastro),
+// clinics (Geriatrics) and CPD hours (Geriatrics, Endocrinology)
 function syncSpecDops(){
-  if(!specCfg().reqs?.spec_dops) return;
-  const skip=specCfg().dopsNotCounted||[];   // Gastro: endoscopy has its own formative DOPS
-  const pr=entries('procedures').filter(e=>e.scope!=='gim' && e.dops==='Yes' && !skip.some(t=>procSame(t,e.type)));
-  YEARS.forEach(y=>{ state.req[`${y}.spec_dops`]=pr.filter(e=>(e.year||currentYear)===y).length; });
+  const r=specCfg().reqs||{}, inY=y=>e=>(e.year||currentYear)===y;
+  if(r.spec_dops){
+    const skip=specCfg().dopsNotCounted||[];   // Gastro: endoscopy has its own formative DOPS
+    const pr=entries('procedures').filter(e=>e.scope!=='gim' && e.dops==='Yes' && !skip.some(t=>procSame(t,e.type)));
+    YEARS.forEach(y=>{ state.req[`${y}.spec_dops`]=pr.filter(inY(y)).length; });
+  }
+  if(r.spec_clinics_yr){ const cl=entries('clinics').filter(e=>e.scope!=='gim'); YEARS.forEach(y=>{ state.req[`${y}.spec_clinics_yr`]=cl.filter(inY(y)).length; }); }
+  if(r.spec_cpd_hrs){ const cp=entries('cpd').filter(e=>e.scope!=='gim'); YEARS.forEach(y=>{ state.req[`${y}.spec_cpd_hrs`]=Math.round(cp.filter(inY(y)).reduce((t,e)=>t+(Number(e.hours)||0),0)*10)/10; }); }
 }
 function syncLogbookTargets(){ syncImtTargets(); syncSpecDops(); const clinics=entries('clinics').filter(e=>e.scope==='gim').length; const gimCpdEntries=entries('cpd').filter(e=>e.scope==='gim'); const externalGimCpd=gimCpdEntries.filter(e=>EXTERNAL_GIM_CPD_TYPES.has(e.type)); const simEntries=entries('simulation'); const acuteEntries=entries('acute'); state.req['cum.gim_clinics']=clinics; state.req['cum.gim_cpd']=gimExternalCpdHours(); state.req['cum.gim_cpd_st7']=gimExternalCpdHours(e=>e.year===finalYear()); state.req['cum.gim_sim']=Math.round(simEntries.reduce((a,e)=>a+(Number(e.hours)||0),0)*10)/10; state.req['cum.gim_sim_st7']=Math.round(simEntries.filter(e=>e.year===finalYear()).reduce((a,e)=>a+(Number(e.hours)||0),0)*10)/10; state.req['cum.gim_acute']=Math.round(acuteEntries.reduce((a,e)=>a+Number(e.estimated||0),0)); state.req['cum.gim_acute_st7']=Math.round(acuteEntries.filter(e=>e.year===finalYear()).reduce((a,e)=>a+Number(e.estimated||0),0)); state.req['cum.gim_ward']=Math.round(entries('ward').reduce((a,e)=>a+Number(e.months||0),0)*10)/10; }
 function renderAdmin(){ if(yearLocked()){ document.getElementById('main').innerHTML=renderLockedBlock(); return; } const hosp=hospitalOptions(); document.getElementById('main').innerHTML=`<section class="section"><div class="sec-head"><span class="sec-title">Profile & deanery</span><span class="sec-rule"></span><span class="sec-note">Used in reports and hospital dropdowns</span></div><div class="panel"><div class="form-grid"><div class="field"><label>ALS expiry</label><input class="input" type="date" value="${state.als||''}" onchange="state.als=this.value;saveState();render()"></div><div class="field"><label>${currentYear} ARCP date</label><input class="input" type="date" value="${state.arcpDates[currentYear]||ARCP_DEFAULTS[currentYear]}" onchange="state.arcpDates['${currentYear}']=this.value;saveState();render()"></div><div class="field full"><label>Add hospital</label><div class="row"><input class="input" id="new-hospital" placeholder="Add hospital not in deanery list"><button class="btn primary" onclick="addAdminHospital()">ADD</button></div></div></div></div></section><section class="section"><div class="sec-head"><span class="sec-title">Hospitals</span><span class="sec-rule"></span><span class="sec-note">${hosp.length} available · delete hospitals you are not rotating in</span></div><div class="grid">${hosp.map(h=>`<div class="card"><div class="card-title">${safe(h)}</div><button class="btn small danger" onclick="deleteHospital('${jsq(h)}')">Delete from list</button></div>`).join('')}</div></section>`; }
@@ -5739,7 +5942,6 @@ function renderSpecialty(){
   Object.entries(reqs).forEach(([id,req])=> (req.deadline==='annual'?annual:milestones).push(makeReqCard(id,req,'spec')));
   let htmlOut = renderOutcomeSelector();
   htmlOut += section(`${sp.label} annual requirements`,`For ${currentYear}`,annual)+section('Specialty milestones','One-off items carry forward',milestones);
-  if(getSpecKey()==='respiratory') htmlOut += renderRespProcedureProgression();
   document.getElementById('main').innerHTML=htmlOut;
 }
 
@@ -5825,8 +6027,7 @@ function renderSpecialty(){
   let htmlOut = renderOutcomeSelector();
   htmlOut += section(`${sp.label} annual requirements`,`For ${currentYear}`,annual);
   htmlOut += section('Specialty milestones','One-off items carry forward',milestones);
-  if(getSpecKey()==='respiratory') htmlOut += renderRespProcedureProgression();
-  else if(specCfg().procedureChecklist) htmlOut += renderSpecProcedureChecklist();
+  if(specCfg().procedureChecklist) htmlOut += renderSpecProcedureChecklist();   // Respiratory's old tracker gave way to the Procedures screen
   document.getElementById('main').innerHTML=htmlOut;
 }
 
@@ -5923,10 +6124,6 @@ specReqs=function(){
   return next;
 };
 function specDopsStats(){
-  if(getSpecKey()==='respiratory'){
-    const procs=Object.keys(RESP_PROCEDURE_TARGETS||{});
-    return {met:procs.filter(p=>respProcMet(p,currentYear)).length,total:procs.length,label:'Resp DOPS'};
-  }
   if(getSpecKey()==='renal'){
     if(currentYear==='ST4'){
       const target='Non-tunnelled HD catheter (femoral)';
@@ -5939,7 +6136,7 @@ function specDopsStats(){
     const due=Object.entries(dopsByNow()).filter(([,y])=>y===currentYear).map(([p])=>p);
     if(!due.length) return {met:0,total:0,label:''};
     const signed=entries('procedures').filter(e=>e.scope!=='gim' && e.dops==='Yes').map(e=>String(e.type||''));
-    const ok=p=>specCfg().procDops||specCfg().procByReq ? procStatus(p,currentYear).competent : signed.includes(p);   // Cardiology: enough DOPS; Gastro: JAG
+    const ok=p=>specCfg().procLv?.[p] && !isIMT() ? procStatus(p,currentYear).competent : signed.includes(p);   // Cardiology: enough DOPS; Gastro: JAG; Resp: older names
     return {met:due.filter(ok).length, total:due.length, label:specialtyDisplayName()+' DOPS'};
   }
   if(!specCfg().procedureChecklist) return {met:0,total:0,label:''};
@@ -7802,7 +7999,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     imt_acute_yr:['Acute take',"wAdminTo('acute-admin-content')"], imt_acute:['Acute take',"wAdminTo('acute-admin-content')"],
     imt_ward:['Rotations',"setTab('rotations')"], imt_icu:['Rotations',"setTab('rotations')"], imt_geri:['Rotations',"setTab('rotations')"],
     imt_mcrs:['MCRs',"wImtMcrs()"], imt_mcr_take:['MCRs',"wImtMcrs()"], imt_mcr_icu:['MCRs',"wImtMcrs()"], imt_mcr_geri:['MCRs',"wImtMcrs()"],
-    spec_dops:['Procedures',"wSub('imtprocs')"]
+    spec_dops:['Procedures',"wSub('imtprocs')"], spec_clinics_yr:['Log clinic',"wQuick('clinics','spec')"], spec_cpd_hrs:['Log CPD',"wQuick('cpd','spec')"]
   };
   window.makeReqCard = function(id, req){
     __wReq[id]=req;
@@ -8125,8 +8322,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   function qlFitPill(){
     const sp=document.querySelector('.w-qcard .w-qlast > span'); if(!sp) return;
     if(sp.scrollWidth>sp.clientWidth+1) sp.textContent=sp.textContent.replace(/procedure/,'proc');
-    const t=specCfg().tiny, full=specCfg().short;   // and "Cardiology" to "Cardio" if it still doesn't fit
-    if(t && full && sp.scrollWidth>sp.clientWidth+1) sp.textContent=sp.textContent.replace(full,t);
+    const full=specialtyDisplayName(), t=specCfg().tiny||specCfg().short;   // and "Cardiology" to "Cardio", "Respiratory" to "Resp", if it still doesn't fit
+    if(t && full && t!==full && sp.scrollWidth>sp.clientWidth+1) sp.textContent=sp.textContent.replace(full,t);
   }
   window.wQSync = function(){
     const t=document.getElementById('w-qtype')?.value, s=document.getElementById('w-qscope')?.value;
@@ -8406,7 +8603,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   }
   // IMT procedures that reached this year's level in a month: the first DOPS, the skills lab tick, or the first entry
   const LV_SHORT={s:'Skills lab', d:'Signed off by DOPS', m:'Maintained', c2:'CPR team', c3:'Leading the CPR team',
-    ds:'Direct supervision', dsl:'Direct supervision', ls:'Limited supervision', u:'Competent unsupervised', mt:'Maintained'};
+    ds:'Direct supervision', dsl:'Direct supervision', ls:'Limited supervision', u:'Competent unsupervised', mt:'Maintained', ws:'With supervision',
+    sp:'Supervised practice', sl:'Skills lab', cl:'Leading the arrest team', tc:'Course attended'};
   function wrLevelUps(key){
     const lv=specCfg().procLv; if(!lv) return [];
     const y=impYearFor(key+'-15'), yi=YEARS.indexOf(y), prev=yi>0?YEARS[yi-1]:null, ts=state.reqTs||{};
@@ -8572,7 +8770,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
         lh:'New this month', list:D.road.map(v=>v.l), fresh:true, todoH:items.some(i=>!i.on)?'Still to do':'', todo:items.filter(i=>!i.on).slice(0,3).map(i=>i.t) });
     }
     if(imt){ const ups=wrLevelUps(D.key);
-      if(ups.length){ const all=Object.keys(specCfg().procLv||{}).every(p=>{ try{ const st=procStatus(p,yM); return !st.lv || st.met; }catch(e){ return true; } });
+      if(ups.length){ const rec=specCfg().procRecommended||[], all=Object.keys(specCfg().procLv||{}).filter(p=>!rec.includes(p)).every(p=>{ try{ const st=procStatus(p,yM); return !st.lv || st.met; }catch(e){ return true; } });
         cards.push({ id:'levels', type:'big', k:'cyan', title:'Procedures', head:`${ups.length===1?'1 moved':ups.length+' moved'} up a level.`, levels:ups.slice(0,3), text:all?`Every procedure is at its ${yM} level.`:'' }); } }
     if(D.fb.length){
       const tot=D.fb.reduce((a,e)=>a+(Number(e.feedbackCount)||0),0), e=D.fb[0], d=String(e.date||'');
@@ -10748,7 +10946,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   // A specialty's own CiPs (Neurology lists them, with Stroke Medicine's), and the level expected by the end of a year
   // Only the CiPs with a level in that year: Cardiology's advanced theme CiP starts in ST6
   const cipsIn=y=>(specCfg().cips||[]).filter(c=>!c.lv || c.lv[y]!=null);
-  const cipList=y=>cipsIn(y).map(c=>[c.n, c.lv?.[y]!=null?`Level ${c.lv[y]}`:'', c.g]);
+  // a level is "Level 3" (also "Level 2*", "Level 4 by ST7 or ST8"); AIM's specialty skill moves through stages instead ("Skill chosen")
+  const cipList=y=>cipsIn(y).map(c=>{ const v=c.lv?.[y]; return [c.n, v==null?'':/^\d/.test(String(v))?`Level ${v}`:String(v), c.g]; });
   const cipGroups=(y=currentYear)=>[...new Set(cipsIn(y).map(c=>c.g))];
   const cipSub=y=>{ const c=cipsIn(y); if(!c.length) return ''; const g={}; c.forEach(x=>{ g[x.g]=(g[x.g]||0)+1; });
     return Object.entries(g).map(([k,n])=>`${n} ${k}`).join(' + ')+' CiPs'; };
@@ -12185,7 +12384,11 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const n=x=>Object.keys(x||{}).length;
     const ptypes=sp.logbook?.procedures||[], pn=e=>String(normProcName(e.type)||e.type||'');
     const has=re=>ptypes.some(t=>re.test(t)), cnt=re=>pr.filter(e=>re.test(pn(e))).length;
-    const RE={bx:/kidney biopsy/i, temp:/^(temp|non-tunnelled) hd catheter/i, lp:/^lumbar puncture/i, bont:/botulinum/i, tte:/^transthoracic echo/i, tpw:/^temporary pacing wire/i, pcc:/^pericardiocentesis/i, lvp:/^large-volume paracentesis/i, ugi:/gastroscopy/i, lgi:/^(colonoscopy|flexible sigmoidoscopy)/i};
+    const RE={bx:/kidney biopsy/i, temp:/^(temp|non-tunnelled) hd catheter/i, lp:/^lumbar puncture/i, bont:/botulinum/i, tte:/^transthoracic echo/i, tpw:/^temporary pacing wire/i, pcc:/^pericardiocentesis/i, lvp:/^large-volume paracentesis/i, ugi:/gastroscopy/i, lgi:/^(colonoscopy|flexible sigmoidoscopy)/i,
+      bronch:/^bronchoscopy/i, pleura:/^(pleural aspiration|chest drain|indwelling pleural catheter)/i, drain:/^chest drain and pleurodesis/i,
+      dyn:/synacthen|insulin tolerance|water deprivation|ogtt|dexamethasone suppression/i, pump:/^insulin pump/i,
+      epley:/dix-hallpike|epley/i, cga:/^comprehensive geriatric assessment/i, pocus:/^point of care ultrasound/i, knee:/^knee aspiration/i,
+      joint:/joint injection/i, soft:/^soft tissue injection/i};
     // clinic types: the ones on the list plus any typed under Other, each counted once
     const ctypes=new Set(cl.filter(e=>e.scope!=='gim').map(e=>String(e.type||'').trim().toLowerCase()).filter(t=>t && t!=='other')).size;
     const surveys=Object.entries(reqs).filter(([id,r])=>/survey/i.test(id) && r.type==='checkbox');
@@ -12205,6 +12408,16 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       {id:'pcc',cat:'Clinical',icon:'heart',name:'Under Pressure',tiers:[1,4,8],grades:[B,S,G],unit:'pericardiocenteses',d:'Pericardiocenteses logged',v:cnt(RE.pcc),show:has(RE.pcc)},
       {id:'lvp',cat:'Clinical',icon:'drop',name:'Tap Dancer',tiers:[5,15,30],grades:[B,S,G],unit:'large-volume paracenteses',d:'Large-volume paracenteses logged',v:cnt(RE.lvp),show:has(RE.lvp)},
       {id:'ugi',cat:'Clinical',icon:'line',name:'Down the Hatch',tiers:[25,100,250],grades:[B,S,G],unit:'gastroscopies',d:'Gastroscopies logged, diagnostic and therapeutic',v:cnt(RE.ugi),show:has(RE.ugi)},
+      {id:'bronch',cat:'Clinical',icon:'line',name:'Lung Haul',tiers:[10,50,150],grades:[B,S,G],unit:'bronchoscopies',d:'Bronchoscopies logged',v:cnt(RE.bronch),show:has(RE.bronch)},
+      {id:'pleura',cat:'Clinical',icon:'drop',name:'Fluid Dynamics',tiers:[5,20,50],grades:[B,S,G],unit:'pleural procedures',d:'Pleural aspirations, chest drains and indwelling pleural catheters logged',v:cnt(RE.pleura),show:has(RE.drain)},
+      {id:'dyn',cat:'Clinical',icon:'pulse',name:'Test Pilot',tiers:[5,15,30],grades:[B,S,G],unit:'dynamic function tests',d:'Endocrine dynamic function tests logged',v:cnt(RE.dyn),show:has(RE.dyn)},
+      {id:'pump',cat:'Clinical',icon:'bolt',name:'Pump It Up',tiers:[3,10,25],grades:[B,S,G],unit:'insulin pump starts and reviews',d:'Insulin pump starts and reviews logged',v:cnt(RE.pump),show:has(RE.pump)},
+      {id:'epley',cat:'Clinical',icon:'sun',name:'Spin Doctor',tiers:[3,10,25],grades:[B,S,G],unit:'Dix-Hallpike tests and Epley manoeuvres',d:'Dix-Hallpike tests and Epley manoeuvres logged',v:cnt(RE.epley),show:has(RE.epley)},
+      {id:'cga',cat:'Clinical',icon:'heart',name:'The Full Picture',tiers:[10,50,150],grades:[B,S,G],unit:'comprehensive geriatric assessments',d:'Comprehensive geriatric assessments logged',v:cnt(RE.cga),show:has(RE.cga)},
+      {id:'pocus',cat:'Clinical',icon:'echo',name:'Sound Judgement',tiers:[10,50,150],grades:[B,S,G],unit:'point of care scans',d:'Point of care ultrasound scans logged',v:cnt(RE.pocus),show:has(RE.pocus)},
+      {id:'knee',cat:'Clinical',icon:'drop',name:'Knee Jerk',tiers:[3,10,25],grades:[B,S,G],unit:'knee aspirations',d:'Knee aspirations logged',v:cnt(RE.knee),show:has(RE.knee)},
+      {id:'joint',cat:'Clinical',icon:'line',name:'Joint Venture',tiers:[10,50,150],grades:[B,S,G],unit:'joint injections and aspirations',d:'Joint injections and aspirations logged, large, medium and small',v:cnt(RE.joint),show:has(RE.joint)},
+      {id:'soft',cat:'Clinical',icon:'heart',name:'Soft Touch',tiers:[5,20,50],grades:[B,S,G],unit:'soft tissue injections',d:'Soft tissue injections logged',v:cnt(RE.soft),show:has(RE.soft)},
       {id:'lgi',cat:'Clinical',icon:'tunnel',name:'Scope Creep',tiers:[10,50,150],grades:[B,S,G],unit:'colonoscopies and flexible sigmoidoscopies',d:'Colonoscopies and flexible sigmoidoscopies logged',v:cnt(RE.lgi),show:has(RE.lgi)},
       {id:'take',cat:'Clinical',icon:'pulse',name:'Take That',tiers:isIMT()?[250,500]:[500,750],grades:[S,G],unit:'acute patients',d:isIMT()?'Acute take patients, from your take log. 500 is the IMT target':'Acute GIM patients, from your take log. 750 is the GIM target',v:bdSum(bdOwn('acute'),'estimated')},
       {id:'ward',cat:'Clinical',icon:'bed',name:'Holding the Fort',tiers:isIMT()?[12,24]:[6,12],grades:[S,G],unit:isIMT()?'months of ward care':'months of ward cover',d:isIMT()?'Months of continuing ward care, from your rotations. 24 is the IMT target':'Months of IM ward cover. 12 is the GIM target',v:isIMT()?imtRotStats().ward:bdSum(bdOwn('ward'),'months')},
@@ -12454,15 +12667,15 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
 
   // ═══ IMT and Cardiology: procedures against the decision aid's minimum level for each year ═══
   const procNames=()=>Object.keys(specCfg().procLv||{});
-  const skillsLv=lv=>lv==='s'||lv==='dsl'||lv==='mt';   // levels a tick can meet: skills lab (certified), or kept up
-  const skillsTxt=lv=>lv==='mt'?'Maintained this year':lv==='dsl'?'Skills lab certified':'Skills lab';
+  const skillsLv=lv=>lv==='s'||lv==='dsl'||lv==='mt'||lv==='sl'||lv==='tc';   // levels a tick can meet: skills lab (certified), kept up, a course
+  const skillsTxt=lv=>lv==='mt'?'Maintained this year':lv==='dsl'?'Skills lab certified':lv==='tc'?'Course attended':'Skills lab';
   function procChip(st){
     if(st.reqOnly) return st.byReq?`<span class="w-rt-m ok">${I('check',13)}${safe(st.byTxt?.[0]||'Signed off')}</span>`:st.yr?`<span class="w-rt-m">${st.yr} logged</span>`:'';   // Gastro: JAG
     return st.need>1 && !st.competent ? (st.signedN?`<span class="w-rt-m">${st.signedN} of ${st.need} DOPS</span>`:st.yr?`<span class="w-rt-m">${st.yr} logged</span>`:'')
       : st.byReq && !st.signedN ? `<span class="w-rt-m ok">${I('check',13)}${safe(st.byTxt?.[0]||'Signed off')}</span>`
       : st.signed?`<span class="w-rt-m ok">${I('check',13)}DOPS</span>`
       : st.yr?`<span class="w-rt-m">${st.yr} logged</span>`
-      : st.skills?`<span class="w-rt-m ok">${I('check',13)}${st.lv==='mt'?'Maintained':'Skills lab'}</span>` : '';
+      : st.skills?`<span class="w-rt-m ok">${I('check',13)}${st.lv==='mt'?'Maintained':st.lv==='tc'?'Course':'Skills lab'}</span>` : '';
   }
   window.wProcLv=function(name){
     const y=currentYear, st=procStatus(name,y); if(!st.lv) return;
@@ -12476,7 +12689,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const note=[cfg.procDopsNote?.[name], th&&`${th[1]} training: competent unsupervised by the end of ST6, to start year 4`].filter(Boolean).join('. ');
     const acts=[{ label:'Log this procedure', primary:true, on:()=>{ setTimeout(()=>{ wQuick('procedures','spec'); const sel=document.getElementById('proc-spec-type');
         if(sel && [...sel.options].some(o=>o.value===name)){ sel.value=name; sel.dispatchEvent(new Event('change',{bubbles:true})); } },0); } }];
-    if(!locked && skillsLv(st.lv) && !(st.lv==='mt' && (st.yr||st.signed))) acts.push({ label:st.skills?'Untick':st.lv==='mt'?'Maintained this year':st.lv==='dsl'?'Skills lab certified':'Skills lab done this year', cls:'w-sus-alt',
+    if(!locked && skillsLv(st.lv) && !(st.lv==='mt' && (st.yr||st.signed))) acts.push({ label:st.skills?'Untick':st.lv==='mt'?'Maintained this year':st.lv==='dsl'?'Skills lab certified':st.lv==='tc'?'Course attended':'Skills lab done this year', cls:'w-sus-alt',
       on:()=>{ state.req[`${y}.skills.${slug}`]=!st.skills; saveState(); render(); wToast(st.skills?'Unticked':`${name}: ${skillsTxt(st.lv).toLowerCase()}`); } });
     // the requirement that signs it off (JAG for gastroscopy, core echo for echo) can be ticked from here too
     const brk=cfg.procByReq?.[name], breq=brk&&specReqs()[brk];
@@ -12494,7 +12707,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   };
   function renderProcLvScreen(){
     const ps=procNames(); if(!ps.length){ currentTab='home'; return render(); }
-    const y=currentYear, rows=ps.map(p=>({p, st:procStatus(p,y)})).filter(x=>x.st.lv), met=rows.filter(x=>x.st.met).length;
+    const y=currentYear, rec=new Set(specCfg().procRecommended||[]), all=ps.map(p=>({p, st:procStatus(p,y)})).filter(x=>x.st.lv);
+    const rows=all.filter(x=>!rec.has(x.p)), recRows=all.filter(x=>rec.has(x.p)), met=rows.filter(x=>x.st.met).length;   // Rheumatology's recommended ones aren't counted
     const dp=Object.keys(dopsByNow()), dn=dp.filter(p=>procStatus(p,y).competent).length;
     main().innerHTML='';
     // Cardiology: the advanced theme, which can raise a procedure's levels
@@ -12503,7 +12717,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const row=({p,st})=>`<button class="w-row" onclick="wProcLv(${safe(JSON.stringify(p))})">${dial({num:false, done:!!st.met, col:'var(--c-spec)', key:`lv.${y}.${procSlug(p)}`})}<span class="w-row-m"><span class="w-row-t">${safe(p)}</span><span class="w-row-s">${safe(PROC_LV_TXT[st.lv])}</span>${procChip(st)?`<span class="w-rt-tags">${procChip(st)}</span>`:''}</span><span class="w-row-r">${I('chev',18)}</span></button>`;
     const open=rows.filter(x=>!x.st.met), done=rows.filter(x=>x.st.met);
     append(themeRow+(open.length?`<section class="section"><div class="sec-head"><span class="sec-title">To do in ${safe(y)}</span><span class="sec-note">${open.length}</span></div><div class="w-list">${open.map(row).join('')}</div></section>`:'')
-      +(done.length?`<section class="section"><div class="sec-head"><span class="sec-title">Met</span><span class="sec-note">${done.length}</span></div><div class="w-list">${done.map(row).join('')}</div></section>`:''));
+      +(done.length?`<section class="section"><div class="sec-head"><span class="sec-title">Met</span><span class="sec-note">${done.length}</span></div><div class="w-list">${done.map(row).join('')}</div></section>`:'')
+      +(recRows.length?`<section class="section"><div class="sec-head"><span class="sec-title">Recommended</span><span class="sec-note">Not counted</span></div><div class="w-list">${recRows.map(row).join('')}</div></section>`:''));
     prepend(head({ title:'Procedures', color:'var(--c-spec)', kicker:`${y} · minimum levels`, big:String(met), unit:` of ${rows.length}`,
       sub:`${dn} of ${dp.length} signed off${specCfg().procReqOnly?'':' by DOPS'}`, tab:{ label:'Log a procedure', on:"wQuick('procedures','spec')" },
       back:`setTab('${subBack('imtprocs')}')`, backLabel:subBack('imtprocs')==='home'?'Close':'Back' }));
