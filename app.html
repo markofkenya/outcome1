@@ -4771,6 +4771,14 @@ function renderLogCPD(){
     (isIMT()?'':formPanel('Add GIM CPD entry',diaryForm('gim'),"saveCPD('gim')")+
     section('GIM CPD diary',`${gimEntries.length} entries · feeds cumulative target`, [listFor(e=>e.scope==='gim')]));
 }
+// The storage rules accept PDF, PNG, JPEG and Word files by their type, and some systems report no type for a Word
+// file (Windows without Office), so the type is named from the file's extension
+function certMeta(file){
+  const ext=String(file?.name||'').toLowerCase().split('.').pop();
+  const byExt={pdf:'application/pdf', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', doc:'application/msword',
+    docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+  return { contentType: byExt[ext] || file?.type || 'application/octet-stream' };
+}
 function cpdUploadCert(scope){
   const fileInput = document.getElementById('cpd-'+scope+'-file');
   const file = fileInput && fileInput.files && fileInput.files[0];
@@ -4783,7 +4791,7 @@ function cpdUploadCert(scope){
   if(!uid){ alert('Certificates upload once you’re online and signed in. Try again in a moment.'); return; }
   const path = `cpdCerts/${uid}/${Date.now()}_${safeName}`;
   const { storage, sRef, uploadBytesResumable, getDownloadURL } = window.ARCP_FB;
-  const task = uploadBytesResumable(sRef(storage, path), file);
+  const task = uploadBytesResumable(sRef(storage, path), file, certMeta(file));
   if(prog){ prog.style.display='block'; prog.textContent='Uploading… 0%'; }
   task.on('state_changed',
     snap => { if(prog) prog.textContent = 'Uploading… '+Math.round((snap.bytesTransferred/snap.totalBytes)*100)+'%'; },
@@ -5024,7 +5032,7 @@ function cpdUploadCertEdit(){
   if(!uid){ alert('Certificates upload once you’re online and signed in. Try again in a moment.'); return; }
   const path = `cpdCerts/${uid}/${Date.now()}_${safeName}`;
   const { storage, sRef, uploadBytesResumable, getDownloadURL } = window.ARCP_FB;
-  const task = uploadBytesResumable(sRef(storage, path), file);
+  const task = uploadBytesResumable(sRef(storage, path), file, certMeta(file));
   if(prog){ prog.style.display='block'; prog.textContent='Uploading… 0%'; }
   task.on('state_changed',
     snap => { if(prog) prog.textContent='Uploading… '+Math.round((snap.bytesTransferred/snap.totalBytes)*100)+'%'; },
