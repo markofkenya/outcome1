@@ -48,7 +48,12 @@
   const auth = getAuth(app);
   const db = getDatabase(app);
   const storage = getStorage(app);
-  window.ARCP_FB = { db, ref, update, get, onValue, auth, storage, sRef, uploadBytesResumable, getDownloadURL, deleteObject, user:null, online:false, userRoot:null };
+  window.ARCP_FB = { db, ref, update, get, onValue, auth, storage, sRef, uploadBytesResumable, getDownloadURL, deleteObject, user:null, online:false, userRoot:null, connected:false };
+  // Whether this device can reach the database right now (Firebase's own connection flag, true or false)
+  onValue(ref(db, ".info/connected"), s => {
+    window.ARCP_FB.connected = s.val() === true;
+    window.dispatchEvent(new CustomEvent("firebase-connection", { detail:{ connected: window.ARCP_FB.connected } }));
+  });
 
   // Map Firebase auth error codes to human messages
   function authErrMsg(err){
@@ -130,7 +135,7 @@
       window.dispatchEvent(new CustomEvent("firebase-load", { detail: remote }));
     }, err => {
       console.error(err);
-      window.dispatchEvent(new CustomEvent("firebase-status", { detail:{ online:true, message:"Live" }}));
+      window.dispatchEvent(new CustomEvent("firebase-sync-error", { detail:{ message: String(err?.message || err) } }));
     });
   });
 </script>
@@ -1009,6 +1014,7 @@ input[type="date"]:not(:disabled){cursor:pointer}
 .w-ask-opts{display:grid;gap:10px;margin-top:16px}
 .w-ask-opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:20px;border:2px solid var(--line-ink);background:var(--c-spec);color:#1E1E1E}
 .w-ask-opt+.w-ask-opt{background:var(--c-quick)}
+.w-ask-opt.danger,.w-ask-opt+.w-ask-opt.danger{background:var(--c-log)}
 .w-ask-opt b{display:block;font:800 18px/1.15 var(--font);letter-spacing:-.02em}
 .w-ask-opt small{display:block;font:500 13.5px/1.3 var(--font);margin-top:3px;color:#3A3836}
 .w-ask-opt svg{flex:none}
@@ -1032,6 +1038,9 @@ input[type="date"]:not(:disabled){cursor:pointer}
 .w-foot{text-align:center;margin:22px 0 4px;font-size:13px;color:var(--dim)}
 .w-foot b{color:var(--green);font-weight:600}
 .w-foot b.w-wait{color:var(--dim)}
+.w-foot b.w-sync-saving,.w-foot b.w-sync-wait,.w-foot b.w-sync-off{color:var(--dim)}
+.w-foot b.w-sync-local,.w-foot b.w-sync-err,.w-so-warn{color:var(--amber)}
+.w-so-warn{font-weight:600}
 
 /* ── lists (activity, still to close, requirements) ── */
 .w-h2{font:800 28px/1.1 var(--font);letter-spacing:-.03em;margin:0 0 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--text)}
@@ -2207,6 +2216,8 @@ body.focus .ag-eye{color:var(--text)}
 .ag-go:disabled{opacity:.6;cursor:default}
 .ag-foot{margin:8px 0 0;display:flex;justify-content:center;align-items:center;gap:6px;font:500 14px var(--font);color:var(--dim)}
 .ag-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-weight:700}
+.ag-terms{margin:12px 0 0;text-align:center;font:500 14px/1.45 var(--font);color:var(--dim)}
+.ag-terms a{color:var(--text);font-weight:700;text-underline-offset:3px}
 .ag button:focus-visible,.ag a:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 .ag[data-mode="signin"] .ag-up-only,.ag[data-mode="signup"] .ag-in-only{display:none}
 @media (max-width:760px){
@@ -2571,6 +2582,9 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 .w-conf-in{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:16px;padding:15px 16px;border-radius:14px;border:2px solid var(--line-ink);background:var(--bg);color:var(--text);font:600 17px/1.3 var(--font)}
 .w-conf-in::placeholder{color:var(--dim)}
 .w-conf-in:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+/* the decision aid a tracker follows, at the foot of the specialty and GIM screens */
+.w-src{margin:32px 4px 4px;text-align:center;font:500 13px/1.45 var(--font);color:var(--dim)}
+.w-src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style>
 
 </head>
@@ -2616,7 +2630,8 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
           <div id="auth-error" role="alert"></div>
           <button id="auth-submit" type="submit" class="ag-go">Sign in</button>
         </form>
-        <p class="ag-foot"><span class="ag-up-only">Free during the beta.</span><a href="privacy.html">Privacy</a></p>
+        <p class="ag-terms ag-up-only">Creating an account means you agree to the <a href="terms.html">terms of use</a>.</p>
+        <p class="ag-foot"><span class="ag-up-only">Free during the beta.</span><a href="terms.html">Terms</a><span aria-hidden="true">·</span><a href="privacy.html">Privacy</a></p>
       </div>
     </div>
   </div>
@@ -2679,12 +2694,12 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   </header>
   <div id="beta-banner" class="beta-banner">
     <span id="beta-banner-text">🚀 Beta Trial: 30 days remaining</span>
-    <span class="row" style="gap:12px"><a href="mailto:markmaugo@gmail.com?subject=Outcome1%20beta%20feedback">Send feedback</a><button class="beta-close" onclick="dismissBetaBanner()" aria-label="Dismiss beta banner">×</button></span>
+    <span class="row" style="gap:12px"><a href="mailto:contact@outcome1.uk?subject=Outcome1%20beta%20feedback">Send feedback</a><button class="beta-close" onclick="dismissBetaBanner()" aria-label="Dismiss beta banner">×</button></span>
   </div>
   <div id="beta-expired-lock">
     <div class="expired-card">
       <div class="expired-title">Trial expired</div>
-      <div class="expired-msg">Your Outcome1 beta trial has ended.<br><br>Thank you for testing.</div> To continue using this beta account, please contact:<br><br><a href="mailto:markmaugo@gmail.com">markmaugo@gmail.com</a></div>
+      <div class="expired-msg">Your Outcome1 beta trial has ended.<br><br>Thank you for testing.</div> To continue using this beta account, please contact:<br><br><a href="mailto:contact@outcome1.uk">contact@outcome1.uk</a></div>
     </div>
   </div>
 
@@ -2694,7 +2709,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
       <span class="status-item">Year: <strong id="sb-year">ST4</strong></span>
       <span class="status-item">Deanery: <strong id="sb-deanery">--</strong></span>
       <span class="status-item">Specialty: <strong id="sb-specialty">--</strong></span>
-      <span class="status-item" id="sync" style="color:var(--green)">● Live</span>
+      <span class="status-item" id="sync" style="color:var(--dim)">● Connecting…</span>
     </div>
     <div class="row"><button class="btn small" id="mode-toggle" onclick="toggleFocus()">LIGHT</button><button class="btn small" onclick="openSettings()">Profile / Specialty</button><button class="btn small" onclick="startFreshProfile()">New test profile</button><button class="btn small danger" onclick="resetYearData()">Reset year</button></div>
   </div>
@@ -2747,7 +2762,10 @@ function o1CopyIsMine(){ try{ return (localStorage.getItem('arcp_v2_owner')||nul
 window.addEventListener('storage', e=>{ if((e.key==='arcp_v2_owner' || e.key===null) && !o1CopyIsMine() && !window.__o1Switch){ window.__o1Switch=true; suppressRemote=true; location.reload(); } });
 let pendingPush = false;   // a save happened before remoteReady — push after reconcile
 const BETA_TRIAL_DAYS = 180;
-const BETA_FEEDBACK_EMAIL = "markmaugo@gmail.com";
+const BETA_FEEDBACK_EMAIL = "contact@outcome1.uk";
+const O1_OWNER = 4338099694520011;   // cyrb53 hash (seed 1701) of the developer account's sign-in email
+function o1Hash(str,seed=1701){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed; for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507); h1^=Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507); h2^=Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); }
 
 const SPECIALTIES = {
   renal:{ label:"Renal Medicine", short:"Renal", color:"#a78bfa", color2:"#7c5fd4", icon:"◈", procedureChecklist:true,
@@ -2806,8 +2824,10 @@ const SPECIALTIES = {
       cpd:["Neurology regional training day","ABN annual meeting","Neurology study day / course","Stroke study day / course","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
     }
   },
-  // Internal Medicine Training stage 1 (2019 curriculum, JRCPTB IMT ARCP decision aid, April 2025): three years, one IM
-  // stream (no specialty + GIM split). Counts from the logbook tick themselves; the rest are ticked by hand.
+  // Internal Medicine Training stage 1 (2019 curriculum, JRCPTB IMT ARCP decision aid, updated August 2026): three years,
+  // one IM stream (no specialty + GIM split). Counts from the logbook tick themselves; the rest are ticked by hand.
+  // August 2026: critical care (10 weeks in one block) and the critical care and geriatrician MCRs are due by the end of
+  // IMY2; IMY2 needs 20 clinics or 40 across IMY1 and IMY2, and 200 take patients across IMY1 and IMY2.
   imt:{ label:"Internal Medicine Training", short:"IM", color:"#a78bfa", color2:"#7c5fd4", icon:"◈", imt:true,
     years:["IMY1","IMY2","IMY3"],
     dopsBy:{"Ascitic tap":"IMY2","Lumbar puncture":"IMY2","Nasogastric (NG) tube":"IMY2","Pleural aspiration":"IMY2","DC cardioversion":"IMY2"},
@@ -2820,25 +2840,28 @@ const SPECIALTIES = {
       imt_mcrs:{label:"MCRs",type:"number",target:4,unit:"MCRs",deadline:"annual",note:"From consultants who supervised you, not your ES. Counted from your MCR list"},
       imt_mcr_take:{label:"MCRs from the acute take",type:"number",target:3,unit:"MCRs",deadline:"annual",only:["IMY2","IMY3"],note:"At least 3 of the 4 from consultants who supervised you on the acute take or post-take"},
       spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One MSF a year: at least 12 raters, including 3 consultants"},
-      spec_acats:{label:"ACATs",type:"number",target:4,unit:"ACATs",deadline:"annual",note:"By consultants, each covering at least 5 cases"},
+      spec_acats:{label:"ACATs",type:"number",target:4,unit:"ACATs",deadline:"annual",note:"By consultants, each covering at least 5 cases. In IMY2 and IMY3, at least 2 of the 4 on the acute take"},
+      imt_acat_take:{label:"ACATs on the acute take",type:"number",target:2,unit:"ACATs",deadline:"annual",only:["IMY2","IMY3"],note:"At least 2 of your 4 ACATs relate to the acute take"},
       spec_sles:{label:"Mini-CEX or CbD",type:"number",target:2,unit:"SLEs",deadline:"annual",note:"By consultants, through the year"},
       spec_opcats:{label:"OPCATs",type:"number",target:2,unit:"OPCATs",deadline:"annual",note:"Outpatient care assessment tool"},
       spec_es:{label:"Educational Supervisor Report",type:"checkbox",deadline:"annual",note:"One per year"},
       spec_sim:{label:"Simulation training",type:"checkbox",deadline:"annual",note:"IMY1: procedural skills. IMY2 and IMY3: human factors and scenarios"},
       imt_teach:{label:"Teaching attendance",type:"number",target:50,unit:"hours",deadline:"annual",note:"From your CPD diary this year"},
       imt_teach_im:{label:"IM teaching",type:"number",target:20,unit:"hours",deadline:"annual",note:"Part of the 50 hours: CPD entries marked External, such as deanery teaching or CPD-accredited courses"},
-      imt_clinics_yr:{label:"Clinics this year",type:"number",target:20,unit:"clinics",deadline:"annual",note:"At least 20 a year, and 80 across IMT"},
-      imt_acute_yr:{label:"Acute take patients this year",type:"number",target:100,unit:"patients",deadline:"annual",note:"At least 100 a year, and 500 across IMT"},
+      imt_clinics_yr:{label:"Clinics this year",type:"number",target:20,unit:"clinics",deadline:"annual",only:["IMY1","IMY3"],note:"At least 20 a year, and 80 across IMT. Up to 15% short shouldn't affect your outcome if your ES report sets out a plan"},
+      imt_clinics_y2:{label:"Clinics for IMY2",type:"number",target:20,unit:"clinics",deadline:"annual",only:["IMY2"],note:"20 in IMY2, or 40 across IMY1 and IMY2, so clinics beyond 20 in IMY1 count here. Up to 15% short shouldn't affect your outcome if your ES report sets out a plan"},
+      imt_acute_yr:{label:"Acute take patients this year",type:"number",target:100,unit:"patients",deadline:"annual",only:["IMY1","IMY3"],note:"At least 100 a year, and 500 across IMT. Up to 15% short shouldn't affect your outcome if your ES report sets out a plan"},
+      imt_acute_y2:{label:"Acute take patients by the end of IMY2",type:"number",target:200,unit:"patients",deadline:"annual",only:["IMY2"],note:"At least 200 across IMY1 and IMY2. Up to 15% short shouldn't affect your outcome if your ES report sets out a plan"},
       spec_mrcp1:{label:"MRCP(UK) Part 1",type:"checkbox",deadline:"IMY1",note:"Passed by the end of IMY1"},
       spec_sce:{label:"Full MRCP(UK)",type:"checkbox",deadline:"IMY2",note:"Part 1, Part 2 written and PACES, by the end of IMY2"},
       spec_qip:{label:"QIP + QIPAT",type:"checkbox",deadline:"IMY2",note:"Or an active role in research. In IMY3 if not done by then"},
-      imt_clinics:{label:"Outpatient clinics",type:"number",target:80,unit:"clinics",deadline:"IMY3",cumulative:true,note:"Across IMY1 to IMY3"},
-      imt_acute:{label:"Acute take patients",type:"number",target:500,unit:"patients",deadline:"IMY3",cumulative:true,note:"Across IMY1 to IMY3"},
+      imt_clinics:{label:"Outpatient clinics",type:"number",target:80,unit:"clinics",deadline:"IMY3",cumulative:true,note:"Across IMY1 to IMY3. Up to 15% short shouldn't affect your outcome if your ES report sets out a plan"},
+      imt_acute:{label:"Acute take patients",type:"number",target:500,unit:"patients",deadline:"IMY3",cumulative:true,note:"Across IMY1 to IMY3. Up to 15% short shouldn't affect your outcome if your ES report sets out a plan"},
       imt_ward:{label:"Ward care",type:"number",target:24,unit:"months",deadline:"IMY3",cumulative:true,note:"Continuing ward care of acutely unwell medical inpatients, from your rotations"},
-      imt_icu:{label:"Critical care block",type:"number",target:12,unit:"weeks",deadline:"IMY3",cumulative:true,note:"Recommended: 12 weeks in one block, ICU or HDU. Your longest critical care post"},
-      imt_mcr_icu:{label:"MCR from critical care",type:"number",target:1,unit:"MCR",deadline:"IMY3",cumulative:true,note:"From the supervisor in your critical care placement"},
-      imt_geri:{label:"Geriatric medicine",type:"number",target:4,unit:"months",deadline:"IMY3",cumulative:true,note:"In a team led by a consultant geriatrician, from your rotations"},
-      imt_mcr_geri:{label:"MCR from a geriatrician",type:"number",target:1,unit:"MCR",deadline:"IMY3",cumulative:true,note:"At some point during IMT"}
+      imt_icu:{label:"Critical care block",type:"number",target:10,unit:"weeks",deadline:"IMY2",cumulative:true,note:"At least 10 weeks in one block, ICU or HDU, by the end of IMY2. If not, expect an outcome 2 with a plan to finish it in IMY3. Your longest critical care post"},
+      imt_mcr_icu:{label:"MCR from critical care",type:"number",target:1,unit:"MCR",deadline:"IMY2",cumulative:true,note:"From a critical care consultant, by the end of IMY2"},
+      imt_geri:{label:"Geriatric medicine",type:"number",target:4,unit:"months",deadline:"IMY3",cumulative:true,note:"In a team led by a consultant geriatrician, from your rotations. Below 0.8 WTE, a four-month post needs extra geriatric medicine time"},
+      imt_mcr_geri:{label:"MCR from a geriatrician",type:"number",target:1,unit:"MCR",deadline:"IMY2",cumulative:true,note:"From a geriatric medicine consultant, by the end of IMY2"}
     },
     cips:[
       {g:"Clinical", n:"Managing an acute unselected take", lv:{IMY1:2,IMY2:3,IMY3:3}},
@@ -2856,32 +2879,35 @@ const SPECIALTIES = {
       cpd:["IMT regional teaching","Deanery teaching day","Grand round","Departmental teaching","Simulation course","Course / workshop","Conference","E-learning","Other"]
     }
   },
-  // Respiratory Medicine (2022 curriculum, from the JRCPTB Respiratory Medicine ARCP decision aid 2022): four years,
-  // ST4 to ST7, dual with Internal Medicine stage 2. The mandatory procedures each have a minimum level by the end of
-  // each year (procLv); competent unsupervised is shown by a summative DOPS.
+  // Respiratory Medicine (2022 curriculum, from the JRCPTB Respiratory Medicine ARCP decision aid, updated December
+  // 2026): four years, ST4 to ST7, dual with Internal Medicine stage 2. The mandatory procedures each have a minimum level
+  // by the end of each year (procLv); competent unsupervised is shown by a summative DOPS, or for lung function
+  // interpretation by other evidence such as CbDs, and once competent each one is logged every year to show it's kept up.
+  // Of the 6 ACATs a year, at least 2 are Respiratory and 4 GIM; the GIM ones are counted on the GIM side.
   respiratory:{ label:"Respiratory Medicine", short:"Resp", color:"#34d399", color2:"#059669", icon:"◉",
     years:["ST4","ST5","ST6","ST7"],
     dopsBy:{"Pleural aspiration":"ST4","Lung function testing":"ST5","NIV and CPAP":"ST5","Focused pleural ultrasound":"ST5","Chest drain and pleurodesis":"ST5","Safe sedation":"ST6","Sleep studies":"ST6","Bronchoscopy":"ST7"},
     reqs:{
       spec_mcrs:{label:"MCRs",type:"number",target:4,unit:"MCRs",deadline:"annual",note:"4 to 6 a year from consultants who supervised your clinical work. Your ES doesn't complete one"},
       spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One MSF a year: at least 12 raters, including 3 consultants and a mix of medical and non-medical staff"},
-      spec_acats:{label:"ACATs",type:"number",target:6,unit:"ACATs",deadline:"annual",note:"By consultants, each covering at least 5 cases, on take or presenting new patients on ward rounds"},
-      spec_sles:{label:"CbD or mini-CEX",type:"number",target:6,unit:"SLEs",deadline:"annual",note:"By consultants, through the year, from a range of assessors"},
+      spec_acats:{label:"Respiratory ACATs",type:"number",target:2,unit:"ACATs",deadline:"annual",note:"At least 2 a year in Respiratory Medicine, by consultants, each covering at least 5 cases. With your 4 GIM ACATs, that makes 6"},
+      spec_sles:{label:"CbD, mini-CEX or OPCAT",type:"number",target:6,unit:"SLEs",deadline:"annual",note:"By consultants, through the year, from a range of assessors"},
+      spec_opcat:{label:"OPCAT",type:"checkbox",deadline:"annual",only:["ST7"],note:"At least one outpatient care assessment in ST7, as one of your 6 SLEs"},
       spec_es:{label:"Educational Supervisor Report",type:"checkbox",deadline:"annual",note:"One per year"},
       spec_teaching:{label:"Teaching, with a Teaching Observation",type:"checkbox",deadline:"annual",note:"Evidence of involvement in teaching each year, including evaluation, assessed with a Teaching Observation. Ticking it also ticks the GIM one"},
       spec_qip_part:{label:"Audit / QIP: taking part",type:"checkbox",deadline:"annual",only:["ST4","ST5"],note:"Taking part in a quality improvement project or audit"},
       spec_qip_port:{label:"QI / audit portfolio",type:"checkbox",deadline:"annual",only:["ST7"],note:"Your quality improvement and audit involvement across training"},
       spec_survey_early:{label:"Patient Survey (ST5)",type:"checkbox",deadline:"ST5",note:"One satisfactory survey in ST4 or ST5. Counts as the GIM Patient Survey — completing this completes GIM too",sharesTo:"gim_survey"},
-      spec_qip:{label:"QIP completed + QIPAT",type:"checkbox",deadline:"ST6",note:"A quality improvement project completed with a satisfactory QIPAT, by the end of ST6"},
+      spec_qip:{label:"QIP completed + QIPAT",type:"checkbox",deadline:"ST6",note:"A Respiratory Medicine quality improvement project, completed with a satisfactory QIPAT by the end of ST6. It can't also count as your GIM QIP"},
       spec_sce:{label:"SCE Respiratory Medicine",type:"checkbox",deadline:"ST7",note:"Best attempted by the end of ST6. Passed before CCT"},
       spec_survey_late:{label:"Patient Survey (ST7)",type:"checkbox",deadline:"ST7",note:"One satisfactory survey in ST6 or ST7"},
       spec_mgmt:{label:"Management capability",type:"checkbox",deadline:"ST7",note:"For example, completing a management course"}
     },
     // Levels expected by the end of each year
     cips:[
-      {g:"Respiratory", n:"Managing thoracic malignancy and advanced or terminal respiratory disease, including diagnostic pathways and MDT working", lv:{ST4:2,ST5:3,ST6:4,ST7:4}},
-      {g:"Respiratory", n:"Managing integrated respiratory medicine across primary and secondary care, including long-term disease", lv:{ST4:2,ST5:3,ST6:4,ST7:4}},
-      {g:"Respiratory", n:"Managing complex and unusual respiratory infection, including contact tracing and public health", lv:{ST4:2,ST5:3,ST6:4,ST7:4}},
+      {g:"Respiratory", n:"Managing thoracic malignancy and advanced or terminal respiratory disease, including diagnostic pathways and MDT working", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Respiratory", n:"Managing integrated respiratory medicine across primary and secondary care, including long-term disease", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
+      {g:"Respiratory", n:"Managing complex and unusual respiratory infection, including contact tracing and public health", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
       {g:"Respiratory", n:"Managing the service and patients with respiratory failure in hospital and the community", lv:{ST4:2,ST5:3,ST6:3,ST7:4}},
       {g:"Respiratory", n:"Managing patients across the secondary and tertiary interface, including lung and heart transplants and pulmonary hypertension", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
       {g:"Respiratory", n:"Managing drugs and therapeutic modalities specific to respiratory medicine", lv:{ST4:2,ST5:3,ST6:3,ST7:4}}
@@ -2891,7 +2917,12 @@ const SPECIALTIES = {
     procLv:{"Safe sedation":["ws","ws","u","m"],"Lung function testing":["s","u","m","m"],"Sleep studies":["s","ws","u","m"],
       "NIV and CPAP":["ws","u","m","m"],"Bronchoscopy":["s","ws","ws","u"],"Focused pleural ultrasound":["s","u","m","m"],
       "Pleural aspiration":["u","m","m","m"],"Chest drain and pleurodesis":["ws","u","m","m"],"Indwelling pleural catheter":["s","s","s","s"]},
-    procDopsNote:{"Focused pleural ultrasound":"See the BTS thoracic ultrasound guidance","Chest drain and pleurodesis":"Intercostal tube placement and medical pleurodesis"},
+    procDopsNote:{"Focused pleural ultrasound":"See the BTS thoracic ultrasound guidance","Chest drain and pleurodesis":"Intercostal tube placement and medical pleurodesis",
+      "Lung function testing":"Interpreting it unsupervised can be shown by a summative DOPS, or by other evidence such as CbDs"},
+    // Lung function interpretation: other evidence (CbDs) can stand in for the summative DOPS
+    procAlt:{"Lung function testing":["Shown by CbDs","Shown by CbDs instead of a DOPS"]},
+    // once competent, log each one every year to show it's kept up
+    procLogMaintain:["Safe sedation","Lung function testing","Sleep studies","NIV and CPAP","Focused pleural ultrasound","Pleural aspiration","Chest drain and pleurodesis"],
     // older entries logged under the names used before
     procAlias:{"Chest drain and pleurodesis":["Chest drain + pleurodesis"],"Focused pleural ultrasound":["Pleural ultrasound"],"NIV and CPAP":["NIV","CPAP"]},
     legacyLv:"resp_proc",   // statuses marked in the old tracker still count
@@ -3128,37 +3159,39 @@ const SPECIALTIES = {
       cpd:["CPT regional or national teaching day","BPS Pharmacology meeting","EACPT congress","Toxicology course","Research methods / GCP training","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
     }
   },
-  // Genitourinary Medicine (2022 curriculum, from the JRCPTB GUM ARCP decision aid): four years, ST4 to ST7, dual with
-  // Internal Medicine stage 2. Dip GUM by the end of ST6 and Dip HIV by the end of ST7 are the critical progression points.
+  // Genitourinary Medicine (2022 curriculum, from the JRCPTB GUM ARCP decision aid, updated November 2025): four years,
+  // ST4 to ST7, dual with Internal Medicine stage 2. Dip GUM by the end of ST6 and Dip HIV by the end of ST7 are the
+  // critical progression points.
   genitourinary:{ label:"Genitourinary Medicine", short:"GUM", color:"#ec4899", color2:"#be185d", icon:"◍",
     years:["ST4","ST5","ST6","ST7"],
     examSeq:["spec_dipgum","spec_sce"],   // the home pill shows whichever is next
-    dopsBy:{"Female genital examination":"ST5","Male examination with proctoscopy":"ST5","Liquid nitrogen cryotherapy":"ST5","Point of care HIV testing":"ST5",
+    dopsBy:{"Female genital examination":"ST5","Male examination with proctoscopy":"ST5","Anogenital cryotherapy":"ST5","Point of care HIV testing":"ST5",
       "Intramuscular vaccination":"ST5","Intramuscular antibiotics":"ST5","Cervical cytology sampling":"ST6","Gram stain microscopy":"ST6","Dark ground microscopy":"ST6"},
     reqs:{
       spec_mcrs:{label:"MCRs",type:"number",target:2,unit:"MCRs",deadline:"annual",note:"From consultants who supervised your clinical work. Your ES doesn't complete one"},
-      spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One MSF a year, covering GUM and IM: at least 12 raters, including 2 consultants. In a year with IM training, at least 4 from IM"},
+      spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One MSF a year, covering GUM and IM: at least 12 raters, including 3 consultants. In a year with IM training, at least 4 from IM"},
       spec_cbds:{label:"CbDs",type:"number",target:6,unit:"CbDs",deadline:"annual",note:"By a range of senior assessors, including consultants, through the year. Pro rata to your time in GUM"},
       spec_minicex:{label:"Mini-CEX",type:"number",target:6,unit:"mini-CEX",deadline:"annual",note:"By a range of senior assessors, including consultants, through the year. Pro rata to your time in GUM"},
       spec_dops:{label:"DOPS",type:"number",target:2,targetBy:{ST5:4,ST6:4},unit:"DOPS",deadline:"annual",note:"2 in ST4, 4 in ST5 and ST6, 2 in ST7, across the procedures. Counted from procedures logged with a DOPS, formative or summative"},
       spec_es:{label:"Educational Supervisor Report",type:"checkbox",deadline:"annual",note:"One per year"},
-      spec_teaching:{label:"Teaching",type:"checkbox",deadline:"annual",note:"ST4 and ST5: teaching medical students, junior doctors and other healthcare professionals. ST6: evaluated teaching, confirmed by a teaching observation. ST7: evaluated teaching with delegate feedback, and at least one teaching observation on IM teaching by the end of IM stage 2"},
-      spec_train_days:{label:"Training days",type:"checkbox",deadline:"annual",note:"Attending more than 75% of organised training days, with evidence in your ePortfolio"},
+      spec_teaching:{label:"Teaching",type:"checkbox",deadline:"annual",note:"ST4 to ST6: teaching medical students, junior doctors and other healthcare professionals. ST7: evaluated teaching, with a teaching observation and delegate evaluation"},
+      spec_train_days:{label:"Training days",type:"checkbox",deadline:"annual",note:"Attending more than 75% of organised regional and national training days, with evidence in your ePortfolio"},
       spec_mgmt_exp:{label:"Management experience",type:"checkbox",deadline:"annual",note:"ST4: prioritising your own and the team's work, local governance and complaints. ST5: some management, such as organising rotas, teaching or journal clubs. ST6: NHS management structures, and a wider sexual health and HIV network. ST7: commissioning and tendering across the four nations, NHS and non-NHS providers"},
       spec_research:{label:"Research",type:"checkbox",deadline:"annual",note:"ST4: critical thinking about clinical questions. ST5: research awareness. ST6: research capability, such as taking part in studies, critical reviews or presenting. ST7: research capability, which may include a completed study with a publication or abstract"},
       spec_qip_part:{label:"Audit / QIP participation",type:"checkbox",deadline:"annual",only:["ST4","ST5"],note:"Taking part in a quality improvement project or audit"},
-      spec_qip_port:{label:"QI portfolio",type:"checkbox",deadline:"annual",only:["ST7"],note:"A portfolio of quality improvement and audit involvement"},
+      spec_qip_port:{label:"QI portfolio",type:"checkbox",deadline:"annual",only:["ST7"],note:"A portfolio of quality improvement and audit involvement, including national audit"},
       spec_dfsrh:{label:"DFSRH",type:"checkbox",deadline:"ST5",note:"Recommended, not mandatory"},
       spec_gynae:{label:"Gynaecology capabilities",type:"checkbox",deadline:"ST5",note:"Recommended by the end of ST5. See CiP 2"},
       spec_survey_early:{label:"Patient Survey (ST5)",type:"checkbox",deadline:"ST5",note:"Two in all, one in GUM and one in IM, each with at least 20 responses. Your ES completes the summary form"},
-      spec_teaching_obs:{label:"Teaching observation",type:"checkbox",deadline:"ST6",note:"Evaluated teaching, confirmed by a satisfactory teaching observation. Ticking it also ticks the GIM one"},
-      spec_qip:{label:"QIP completed + QIPAT",type:"checkbox",deadline:"ST6",note:"A quality improvement project completed with a satisfactory QIPAT, and/or a national audit with a satisfactory audit assessment"},
+      spec_qip:{label:"QIP completed + QIPAT",type:"checkbox",deadline:"ST6",note:"A quality improvement project completed with a satisfactory QIPAT, and/or involvement in an audit with a satisfactory audit assessment"},
       spec_dipgum:{label:"Dip GUM",type:"checkbox",deadline:"ST6",note:"Mandatory: passed by the end of ST6, a critical progression point"},
       spec_lab_cap:{label:"Laboratory and pathology capabilities",type:"checkbox",deadline:"ST6",note:"Recommended by the end of ST6. See CiP 6"},
+      spec_micro_cap:{label:"Microscopy capabilities",type:"checkbox",deadline:"ST6",note:"Recommended by the end of ST6"},
       spec_qip_im:{label:"IM QI project + QIPAT",type:"checkbox",deadline:"ST7",note:"At least one IM-related quality improvement project, completed and assessed with QIPAT"},
       spec_survey_late:{label:"Patient Survey (ST7)",type:"checkbox",deadline:"ST7",note:"The second of the two: one in GUM and one in IM"},
+      spec_teaching_obs:{label:"Teaching observation",type:"checkbox",deadline:"ST7",note:"Evaluated teaching with delegate evaluation, by the end of ST7. At least one, in GUM or IM stage 2. Ticking it also ticks the GIM one"},
       spec_sce:{label:"Dip HIV",type:"checkbox",deadline:"ST7",note:"Mandatory: passed by the end of ST7, a critical progression point"},
-      spec_derm:{label:"Dermatology capabilities",type:"checkbox",deadline:"ST7",note:"Achieved by CCT. See CiP 2"},
+      spec_derm:{label:"Dermatology capabilities",type:"checkbox",deadline:"ST7",note:"Achieved by CCT. See CiP 2. If you can't do a skin or punch biopsy unsupervised, learning the technique by video, training or observing shouldn't hold up your CCT"},
       spec_contra:{label:"Contraception capabilities",type:"checkbox",deadline:"ST7",note:"Achieved by CCT, alongside the DFSRH (recommended) and Dip GUM. See CiP 1"},
       spec_loc_sdi:{label:"LoC SDI",type:"checkbox",deadline:"ST7",note:"Letter of Competence in subdermal implants. Recommended, not mandatory"},
       spec_loc_iut:{label:"LoC IUT",type:"checkbox",deadline:"ST7",note:"Letter of Competence in intrauterine techniques. Recommended, not mandatory"}
@@ -3175,12 +3208,13 @@ const SPECIALTIES = {
       {g:"Genitourinary Medicine", n:"Leading, managing and working with specialist service commissioning", lv:{ST5:2,ST6:3,ST7:4}}
     ],
     // Minimum level by the end of ST4 to ST7 (blank: none expected yet). Maintain: no more DOPS once signed off
-    procLv:{"Female genital examination":["","u","m","m"],"Male examination with proctoscopy":["","u","m","m"],"Liquid nitrogen cryotherapy":["","u","m","m"],
+    procLv:{"Female genital examination":["","u","m","m"],"Male examination with proctoscopy":["","u","m","m"],"Anogenital cryotherapy":["","u","m","m"],
       "Point of care HIV testing":["","u","m","m"],"Cervical cytology sampling":["","sp","u","m"],"Gram stain microscopy":["","sp","u","m"],"Dark ground microscopy":["","sp","u","m"],
       "Intramuscular vaccination":["sp","u","m","m"],"Intramuscular antibiotics":["sp","u","m","m"],
       "Medical TOP":["","aw","aw","aw"],"Surgical TOP":["","aw","aw","aw"],"Colposcopy":["","aw","aw","ob"],
-      "Genital skin or punch biopsy":["","ob","sp","u"],"Contraceptive implant insertion and removal":["","ob","obsp","u"],"IUD or IUS insertion and removal":["","ob","obsp","u"]},
+      "Genital skin or punch biopsy":["aw","ob","sp","u"],"Contraceptive implant insertion and removal":["","ob","obsp","u"],"IUD or IUS insertion and removal":["","ob","obsp","u"]},
     procRecommended:["Genital skin or punch biopsy","Contraceptive implant insertion and removal","IUD or IUS insertion and removal"],
+    procAlias:{"Anogenital cryotherapy":["Liquid nitrogen cryotherapy"]},   // its name before November 2025
     procDopsNote:{"Female genital examination":"Including bimanual examination and speculum insertion","Male examination with proctoscopy":"With sample collection",
       "Point of care HIV testing":"Point of care testing for HIV infection","Gram stain microscopy":"Light microscopy of Gram-stained slides to detect STIs",
       "Dark ground microscopy":"Of a wet-mounted vaginal smear or chancre smear","Intramuscular vaccination":"Preparing and giving it","Intramuscular antibiotics":"Preparing and giving them",
@@ -3188,7 +3222,7 @@ const SPECIALTIES = {
       "IUD or IUS insertion and removal":"Intrauterine device or system"},
     logbook:{
       clinics:["GUM clinic","HIV outpatient clinic","HIV inpatient ward round","Sexual and reproductive health clinic","PrEP / PEP clinic","Young people's clinic","Specialist clinic (vulval, dermatology or psychosexual)","Other"],
-      procedures:["Female genital examination","Male examination with proctoscopy","Liquid nitrogen cryotherapy","Point of care HIV testing","Cervical cytology sampling",
+      procedures:["Female genital examination","Male examination with proctoscopy","Anogenital cryotherapy","Point of care HIV testing","Cervical cytology sampling",
         "Gram stain microscopy","Dark ground microscopy","Intramuscular vaccination","Intramuscular antibiotics","Medical TOP","Surgical TOP","Colposcopy",
         "Genital skin or punch biopsy","Contraceptive implant insertion and removal","IUD or IUS insertion and removal","Other"],
       cpd:["GUM regional training day","BASHH conference","BHIVA conference","STIF course","DFSRH / letters of competence training","Dip GUM / Dip HIV revision","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
@@ -3233,7 +3267,7 @@ const SPECIALTIES = {
       cpd:["DTM&H teaching","Infection regional training day","RSTMH meeting","BIA / FIS conference","ESCMID Global","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
     }
   },
-  // Cardiology (2022 curriculum, from the JRCPTB Cardiology ARCP decision aid, SAC approved March 2023): five years,
+  // Cardiology (2022 curriculum, from the JRCPTB Cardiology ARCP decision aid, updated July 2024): five years,
   // ST4 to ST8, dual with Internal Medicine stage 2. The core procedures each have a minimum level by the end of each
   // year (procLv); DOPS are counted from the logbook.
   cardiology:{ label:"Cardiology", short:"Cardiology", tiny:"Cardio", color:"#f87171", color2:"#dc2626", icon:"◆",
@@ -3274,17 +3308,21 @@ const SPECIALTIES = {
       "DC cardioversion":["mt","mt","mt","mt","mt"],"Central venous line":["mt","mt","mt","mt","mt"],"Arterial line":["mt","mt","mt","mt","mt"]},
     procDops:{"Transthoracic echo":6,"Temporary pacing wire":6,"Pericardiocentesis":4},
     procDopsAny:["Transthoracic echo","Temporary pacing wire","Pericardiocentesis"],   // DOPS of any kind count towards these
-    procDopsNote:{"Transthoracic echo":"Six level 5 DOPS with the TTE delivery tool, or BSE accreditation",
+    procDopsNote:{"Transthoracic echo":"A TTE-specific MCR with six level 5 DOPS, or BSE accreditation",
       "Temporary pacing wire":"At least six DOPS, three at level 5 (not in the simulation lab), one in your final two years. Then keep a logbook of them",
       "Pericardiocentesis":"At least four DOPS, one at level 5 (not in the simulation lab), one in your final two years"},
     procByReq:{"Transthoracic echo":"spec_echo"},
     procByReqTxt:{"Transthoracic echo":["Core echo","BSE or TTE tool done","Core echo done"]},
     // Advanced training, chosen on the Procedures screen. Starting year 4 (ST7) of arrhythmia training needs permanent
-    // pacing competent unsupervised, and coronary intervention needs diagnostic angiography: competent by the end of ST6
-    themes:[["arrhythmia","Arrhythmia","Permanent pacemaker competent unsupervised by the end of ST6"],
-      ["intervention","Coronary intervention","Diagnostic angiography competent unsupervised by the end of ST6"],
+    // pacing with limited supervision, and coronary intervention needs diagnostic angiography with limited supervision,
+    // by the end of ST6 (competent unsupervised until the July 2024 update)
+    themeTitle:"Advanced training", themeNone:"Levels as for every trainee",
+    themeSub:"Two themes need a procedure done with limited supervision by the end of ST6, to start year 4.",
+    themeNote:"with limited supervision by the end of ST6, to start year 4",
+    themes:[["arrhythmia","Arrhythmia","Permanent pacemaker with limited supervision by the end of ST6"],
+      ["intervention","Coronary intervention","Diagnostic angiography with limited supervision by the end of ST6"],
       ["other","Another theme","No change to the procedure levels"]],
-    themeLv:{arrhythmia:{"Permanent pacemaker":["ds","ds","u","m","m"]}, intervention:{"Diagnostic angiography":["ds","ds","u","m","m"]}},
+    themeLv:{arrhythmia:{"Permanent pacemaker":["ds","ds","ls","ls","ls"]}, intervention:{"Diagnostic angiography":["ds","ds","ls","ls","ls"]}},
     procLogMaintain:["Temporary pacing wire","Pericardiocentesis"],
     logbook:{
       clinics:["General cardiology clinic","Rapid access chest pain clinic","Heart failure clinic","Arrhythmia / EP clinic","Device / pacing clinic","Valve clinic","Adult congenital heart disease clinic","Inherited cardiac conditions clinic","Heart disease in pregnancy clinic","Other"],
@@ -3292,29 +3330,40 @@ const SPECIALTIES = {
       cpd:["Cardiology regional training day","BCS annual conference","ESC Congress","Echo course","Devices / pacing course","Cardiology study day / course","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
     }
   },
-  // Gastroenterology (2022 curriculum, from the JRCPTB Gastroenterology ARCP decision aid 2022): four years, ST4 to ST7,
-  // dual with Internal Medicine stage 2. Critical progression points: diagnostic upper GI endoscopy signed off (JAG) by
-  // the end of ST5, the ESEGH by the end of ST7. Endoscopy has its own formative DOPS (ten in each procedure practised);
-  // the DOPS count is for the other procedures.
+  // Gastroenterology (2022 curriculum, from the JRCPTB Gastroenterology ARCP decision aid, updated July 2026): four years,
+  // ST4 to ST7, dual with Internal Medicine stage 2. Critical progression points: diagnostic upper GI endoscopy signed off
+  // (JAG) by the end of ST5, the ESEGH by the end of ST7. Trainees follow the luminal or the complex hepatology pathway,
+  // chosen on the Gastro screen: items for one pathway only (theme, procTheme) are hidden once the other is chosen, and
+  // both show until then. Endoscopy DOPS are counted per procedure from the logbook (ten a year while learning it, two a
+  // year once JAG certified); the DOPS count is for the other procedures.
   gastroenterology:{ label:"Gastroenterology", short:"Gastro", color:"#f59e0b", color2:"#d97706", icon:"▰",
     years:["ST4","ST5","ST6","ST7"],
-    dopsBy:{"Large-volume paracentesis":"ST5","Diagnostic gastroscopy":"ST5"},
+    themeTitle:"Pathway", themeReqs:true, themeNone:"Items for both pathways are shown",
+    themeSub:"Some checklists and procedures are for one pathway only.",
+    themes:[["luminal","Luminal","Colonoscopy, PEG insertion and complex nutrition"],
+      ["hepatology","Complex hepatology","The complex hepatology checklist, with liver transplant experience"]],
+    procTheme:{"Colonoscopy":"luminal","PEG insertion":"luminal"},
+    dopsBy:{"Large-volume paracentesis":"ST5","Diagnostic gastroscopy":"ST5","PEG insertion":"ST7","Variceal banding":"ST7","Haemostasis in GI bleeding":"ST7","Colonoscopy":"ST7"},
     reqs:{
       spec_mcrs:{label:"MCRs",type:"number",target:4,unit:"MCRs",deadline:"annual",note:"4 to 6 a year from consultants who supervised your clinical work. Your ES doesn't complete one"},
       spec_msf:{label:"MSF raters",type:"number",target:12,unit:"raters",deadline:"annual",note:"One MSF a year: at least 12 raters, including 3 consultants and a mix of medical and non-medical staff"},
-      spec_acats:{label:"ACATs",type:"number",target:2,unit:"ACATs",deadline:"annual",note:"By consultants, each covering at least 5 cases, on take or presenting new patients on ward rounds"},
-      spec_sles:{label:"CbD or mini-CEX",type:"number",target:6,unit:"SLEs",deadline:"annual",note:"By consultants, through the year, from a range of assessors"},
+      spec_sles:{label:"Specialty SLEs",type:"number",target:6,unit:"SLEs",deadline:"annual",note:"CbD, mini-CEX, ACAT or OPCAT, through the year from a range of assessors, including at least 2 OPCATs. Each ACAT or OPCAT covers at least 5 cases"},
+      spec_opcats:{label:"OPCATs",type:"number",target:2,unit:"OPCATs",deadline:"annual",note:"Outpatient care assessments, each covering at least 5 cases. They count towards your 6 SLEs"},
       spec_dops:{label:"DOPS",type:"number",target:2,unit:"DOPS",deadline:"annual",note:"Two a year for procedures other than endoscopy. Counted from procedures logged with a DOPS, formative or summative"},
-      spec_endo_dops:{label:"Endoscopy formative DOPS",type:"number",target:10,unit:"DOPS",deadline:"annual",note:"Ten in each endoscopy procedure you're practising this year. Summative DOPS for JAG certification when you're ready"},
       spec_es:{label:"Educational Supervisor Report",type:"checkbox",deadline:"annual",note:"One per year"},
       spec_teach_att:{label:"Training days: 50% attended",type:"checkbox",deadline:"annual",note:"Half of the specialty training days or equivalent. The minimum hours are set at induction"},
       spec_qip_part:{label:"Audit / QIP: taking part",type:"checkbox",deadline:"annual",only:["ST4"],note:"Evidence of taking part in an audit or QIP"},
       spec_qip:{label:"Audit / QIP completed + QIPAT",type:"checkbox",deadline:"annual",only:["ST5","ST6","ST7"],note:"Evidence of completing an audit or QIP each year, assessed by your ES with the QIPAT"},
-      spec_jag:{label:"Diagnostic upper GI endoscopy signed off (JAG)",type:"checkbox",deadline:"ST5",note:"Critical progression point: by the end of ST5"},
+      spec_jag:{label:"Diagnostic upper GI endoscopy signed off (JAG)",type:"checkbox",deadline:"ST5",note:"Critical progression point: full JAG certification by the end of ST5"},
       spec_sce_try:{label:"ESEGH attempted",type:"checkbox",deadline:"ST5",note:"Can be sat from ST4, and should have been attempted by the end of ST5"},
       spec_survey_st5:{label:"Patient Survey (ST5)",type:"checkbox",deadline:"ST5",note:"Counts as the GIM Patient Survey — completing this completes GIM too",sharesTo:"gim_survey"},
       spec_sce:{label:"ESEGH",type:"checkbox",deadline:"ST7",note:"The European exam in gastroenterology and hepatology. Ideally passed by the end of ST6, and must be passed for CCT"},
-      spec_survey_st7:{label:"Patient Survey (ST7)",type:"checkbox",deadline:"ST7",note:"The second, in the final year"}
+      spec_survey_st7:{label:"Patient Survey (ST7)",type:"checkbox",deadline:"ST7",note:"The second, in the final year"},
+      spec_hep_core:{label:"Core hepatology checklist",type:"checkbox",deadline:"ST7",note:"A period of core hepatology training, ideally in ST4 or ST5. Competencies achieved and the checklist uploaded to your ePortfolio by the end of ST7"},
+      spec_nut_core:{label:"Core nutrition checklist",type:"checkbox",deadline:"ST7",note:"A period of core nutrition training. Competencies achieved and the checklist uploaded to your ePortfolio by the end of ST7"},
+      spec_hep_complex:{label:"Complex hepatology checklist",type:"checkbox",deadline:"ST7",theme:"hepatology",note:"Complex hepatology pathway: an indicative two years in enhanced level 1 (up to 6 months), level 2 and, where possible, level 3 units, including liver transplant experience. Checklist uploaded by the end of ST7"},
+      spec_nut_complex:{label:"Complex nutrition checklist",type:"checkbox",deadline:"ST7",theme:"luminal",note:"Luminal pathway: more in-depth experience in complex nutrition. Checklist uploaded by the end of ST7"},
+      spec_jag_col:{label:"Colonoscopy signed off (JAG)",type:"checkbox",deadline:"ST7",theme:"luminal",note:"Luminal pathway: full JAG certification in diagnostic colonoscopy, including level 2 polypectomy, for CCT"}
     },
     // Levels expected by the end of each year
     cips:[
@@ -3327,17 +3376,26 @@ const SPECIALTIES = {
       {g:"Gastroenterology", n:"Managing complex problems in luminal gastroenterology", lv:{ST4:2,ST5:2,ST6:3,ST7:4}},
       {g:"Gastroenterology", n:"Managing complex problems in hepatology", lv:{ST4:2,ST5:2,ST6:3,ST7:4}}
     ],
-    // Minimum level by the end of ST4 to ST7 (codes as for Cardiology). Diagnostic gastroscopy is signed off by JAG
-    // certification, not by a DOPS logged here.
-    procLv:{"Large-volume paracentesis":["ls","u","m","m"],"Diagnostic gastroscopy":["ds","u","m","m"]},
-    procByReq:{"Diagnostic gastroscopy":"spec_jag"},
-    procByReqTxt:{"Diagnostic gastroscopy":["JAG","Signed off (JAG)","JAG certified"]},
-    procReqOnly:["Diagnostic gastroscopy"],
-    procDopsNote:{"Diagnostic gastroscopy":"Signed off when you're JAG certified, by the end of ST5. Ten formative DOPS a year until then"},
-    dopsNotCounted:["Diagnostic gastroscopy","Therapeutic gastroscopy","Colonoscopy","Flexible sigmoidoscopy","PEG insertion"],
+    // Minimum level by the end of ST4 to ST7: tr = training, cs = competent under supervision, u = competent independently
+    // (two summative DOPS), n2 / n10 = that many DOPS this year, jag = full JAG certification, n2m = two DOPS a year to
+    // maintain competence, n10j = ten DOPS this year, or two once JAG certified. Gastroscopy and colonoscopy are signed off
+    // by JAG certification, not by a DOPS logged here.
+    procLv:{"Diagnostic gastroscopy":["n10","jag","n2m","n2m"],"Variceal banding":["tr","tr","cs","u"],"Haemostasis in GI bleeding":["tr","tr","cs","u"],
+      "PEG insertion":["tr","cs","cs","u"],"Colonoscopy":["n10j","n10j","n10j","jag"],"Large-volume paracentesis":["n2","n2","m","m"]},
+    procDops:{"Variceal banding":2,"Haemostasis in GI bleeding":2,"PEG insertion":2},
+    procByReq:{"Diagnostic gastroscopy":"spec_jag","Colonoscopy":"spec_jag_col"},
+    procByReqTxt:{"Diagnostic gastroscopy":["JAG","Signed off (JAG)","JAG certified"],"Colonoscopy":["JAG","Signed off (JAG)","JAG certified"]},
+    procReqOnly:["Diagnostic gastroscopy","Colonoscopy"],
+    procDopsNote:{"Diagnostic gastroscopy":"Ten DOPS a year until you're JAG certified, by the end of ST5, then two a year to maintain competence. Keep your JETS portfolio up to date",
+      "Colonoscopy":"Luminal pathway: diagnostic colonoscopy, including level 2 polypectomy. Ten DOPS a year, or two once you're JAG certified. Full JAG certification is needed for CCT",
+      "PEG insertion":"Luminal pathway. Competent independently by the end of ST7, shown by two summative DOPS",
+      "Variceal banding":"Competent independently by the end of ST7, shown by two summative DOPS",
+      "Haemostasis in GI bleeding":"Competent independently by the end of ST7, shown by two summative DOPS",
+      "Large-volume paracentesis":"Two DOPS in each of ST4 and ST5, then keep it up"},
+    dopsNotCounted:["Diagnostic gastroscopy","Therapeutic gastroscopy","Variceal banding","Haemostasis in GI bleeding","Colonoscopy","Flexible sigmoidoscopy","PEG insertion"],
     logbook:{
       clinics:["General gastroenterology clinic","IBD clinic","Hepatology clinic","Nutrition clinic","Upper GI clinic","Functional GI clinic","Pancreaticobiliary clinic","Endoscopy list","Other"],
-      procedures:["Large-volume paracentesis","Diagnostic ascitic tap","Diagnostic gastroscopy","Therapeutic gastroscopy","Colonoscopy","Flexible sigmoidoscopy","PEG insertion","Other"],
+      procedures:["Large-volume paracentesis","Diagnostic ascitic tap","Diagnostic gastroscopy","Variceal banding","Haemostasis in GI bleeding","Therapeutic gastroscopy","Colonoscopy","Flexible sigmoidoscopy","PEG insertion","Other"],
       cpd:["Gastro regional training day","BSG annual meeting","UEG Week","BASL meeting","Endoscopy skills course","IBD / hepatology study day","Grand round","M&M / mortality meeting","Departmental teaching / journal club","Other"]
     }
   },
@@ -3576,6 +3634,15 @@ function sortedJSON(o){ if(o===null||typeof o!=='object') return JSON.stringify(
 // Firebase drops null, empty objects and empty arrays; compare like-for-like so a device never re-pushes forever
 function fbNorm(v){ if(v===null||v===undefined) return undefined; if(Array.isArray(v)){ const a=v.map(fbNorm).filter(x=>x!==undefined); return a.length?a:undefined; } if(typeof v==='object'){ const o={}; Object.keys(v).forEach(k=>{ const n=fbNorm(v[k]); if(n!==undefined) o[k]=n; }); return Object.keys(o).length?o:undefined; } return v; }
 syncSnapshot();
+// What has reached the account. A change counts as unsent from the moment it is saved on this device until Firebase
+// confirms a write that includes it (every write carries the whole record). The marker is kept in localStorage, so it
+// outlives a reload or a crash; o1Sync.mem covers a device whose storage is full.
+const o1Sync={ seq:0, inFlight:0, error:'', lastAck:0, mem:0 };
+function o1SyncPing(){ try{ window.dispatchEvent(new Event('o1-sync')); }catch(e){} }
+function o1Unsent(){ let t=0; try{ t=Number(localStorage.getItem('arcp_v2_unsent'))||0; }catch(e){} return t||o1Sync.mem; }
+function o1MarkUnsent(){ o1Sync.seq++; const now=Date.now(); if(!o1Sync.mem) o1Sync.mem=now; try{ if(!localStorage.getItem('arcp_v2_unsent')) localStorage.setItem('arcp_v2_unsent', String(now)); }catch(e){} o1SyncPing(); }
+function o1SyncClear(){ if(o1Sync.inFlight) return; o1Sync.mem=0; try{ localStorage.removeItem('arcp_v2_unsent'); }catch(e){} o1SyncPing(); }
+window.o1Sync=o1Sync; window.o1Unsent=o1Unsent;
 function loadState(){ try { return Object.assign(blankState(), JSON.parse(localStorage.getItem(STATE_KEY)||"{}")); } catch { return blankState(); } }
 function saveState(push=true){
   if(window.__o1Switch || !o1CopyIsMine()) return;   // this page is holding another account's records: never save them over this one's
@@ -3584,7 +3651,7 @@ function saveState(push=true){
   catch(e){ console.error('[Outcome1] could not save on this device', e); if(!window.__o1SaveFailed){ window.__o1SaveFailed=true; try{ (window.wToast||alert)('Couldn’t save on this phone. Its storage may be full. Stay online so your changes reach your account.'); }catch(_){} } }
   // Bump the local "remote sync" timestamp so the Firebase round-trip from this save doesn't
   // trigger a stale-feeling re-render (the round-trip will have updatedAt <= this value).
-  if(push){ try{ localStorage.setItem('arcp_v2_remote_ts', String(Date.now())); }catch(e){} fbSave(); }
+  if(push){ try{ localStorage.setItem('arcp_v2_remote_ts', String(Date.now())); }catch(e){} o1MarkUnsent(); fbSave(); }
 }
 function fbSave(){
   if(suppressRemote || window.__o1Switch) return;
@@ -3594,11 +3661,13 @@ function fbSave(){
   if(!remoteReady){ pendingPush = true; return; }  // never clobber the cloud before first sync
   if(!window.ARCP_FB?.online || !window.ARCP_FB.userRoot) return;
   const payload={ state: JSON.parse(JSON.stringify(encodeStateForFirebase(state))), updatedAt:Date.now(), version:"2.3-keyed-sync" };
-  window.ARCP_FB.update(window.ARCP_FB.userRoot, payload).catch(err=>{
+  const seq=o1Sync.seq; o1Sync.inFlight++; o1SyncPing();
+  window.ARCP_FB.update(window.ARCP_FB.userRoot, payload).then(()=>{
+    o1Sync.inFlight=Math.max(0, o1Sync.inFlight-1); o1Sync.error=''; o1Sync.lastAck=Date.now();
+    if(seq===o1Sync.seq && !o1Sync.inFlight) o1SyncClear(); else o1SyncPing();
+  }).catch(err=>{
     console.error('[Outcome1] Firebase save failed:', err?.message || err);
-    // Surface to UI: turn the live indicator amber and add a tooltip
-    const s=document.getElementById('sync');
-    if(s){ s.textContent='\u25CF Sync error'; s.style.color='var(--amber)'; s.title=String(err?.message||err); }
+    o1Sync.inFlight=Math.max(0, o1Sync.inFlight-1); o1Sync.error=String(err?.message || err || 'Save failed'); o1SyncPing();
   });
 }
 
@@ -3615,6 +3684,7 @@ function specReqs(){
   const reqs = Object.assign({}, specCfg().reqs || DEFAULT_SPEC_REQS);
   // Auto-merge the GIM-shared Teaching Observation only if the specialty hasn't already defined one
   Object.keys(reqs).forEach(k=>{ const o=reqs[k].only; if(o && !o.includes(currentYear)) delete reqs[k]; });   // e.g. IMY2 and IMY3 only
+  Object.keys(reqs).forEach(k=>{ if(themeHides(reqs[k].theme)) delete reqs[k]; });   // Gastro: the other pathway's checklists
   Object.keys(reqs).forEach(k=>{ const t=reqs[k].targetBy?.[currentYear]; if(t!=null) reqs[k]={...reqs[k], target:t}; });   // e.g. Cardiology: 3 ACATs a year, 2 from ST7
   Object.keys(reqs).forEach(k=>{ const r=reqs[k]; if(r.unit1 && r.target===1) reqs[k]={...r, unit:r.unit1}; });   // "of 1 area", not "of 1 areas"
   if(isIMT()){ Object.keys(reqs).forEach(k=>{ const d=reqs[k].deadline; if(d && d!=='annual' && !YEARS.includes(d)) delete reqs[k]; }); return reqs; }   // Group 2: no IMY3 items
@@ -3816,7 +3886,7 @@ function arcpFlushNotes(v){ clearTimeout(window.__arcpNotesT); arcpData().notes=
 function arcpEvidence(){
   const thisYear=r=>r.deadline==='annual'||r.deadline===currentYear;
   const build=(reqs,tab,dops)=>{
-    const items=Object.entries(reqs).filter(([id,r])=>thisYear(r)).map(([id,r])=>{
+    const items=Object.entries(reqs).filter(([id,r])=>thisYear(r) && themeCounts(r.theme)).map(([id,r])=>{
       const st=reqStatus(id,r); if(st==='na') return null;
       const v=getReqVal(id,r); const val=r.type==='number'?`${v} / ${r.target}`:(st==='met'?'Done':'Not yet');
       return {label:r.label, st, val};
@@ -4425,7 +4495,7 @@ function betaTrialInfo(){
   // Owner exemption: the developer account is never gated by the trial.
   try {
     const email = (window.ARCP_FB?.user?.email || state.profile?.email || "").trim().toLowerCase();
-    if(email && email === BETA_FEEDBACK_EMAIL.trim().toLowerCase()){
+    if(email && o1Hash(email) === O1_OWNER){
       return {expired:false, daysLeft:99999, start:Date.now(), end:Date.now()+99999*86400000, days:99999, owner:true};
     }
   } catch(e){}
@@ -4709,7 +4779,8 @@ function cpdUploadCert(scope){
   if(file.size > 10*1024*1024){ alert('File too large (max 10MB).'); return; }
   const prog = document.getElementById('cpd-'+scope+'-uploadprog');
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const uid = (window.ARCP_FB.user && window.ARCP_FB.user.uid) || 'anon';
+  const uid = window.ARCP_FB.user && window.ARCP_FB.user.uid;
+  if(!uid){ alert('Certificates upload once you’re online and signed in. Try again in a moment.'); return; }
   const path = `cpdCerts/${uid}/${Date.now()}_${safeName}`;
   const { storage, sRef, uploadBytesResumable, getDownloadURL } = window.ARCP_FB;
   const task = uploadBytesResumable(sRef(storage, path), file);
@@ -4949,7 +5020,8 @@ function cpdUploadCertEdit(){
   if(file.size > 10*1024*1024){ alert('File too large (max 10MB).'); return; }
   const prog = document.getElementById('ce-uploadprog');
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const uid = (window.ARCP_FB.user && window.ARCP_FB.user.uid) || 'anon';
+  const uid = window.ARCP_FB.user && window.ARCP_FB.user.uid;
+  if(!uid){ alert('Certificates upload once you’re online and signed in. Try again in a moment.'); return; }
   const path = `cpdCerts/${uid}/${Date.now()}_${safeName}`;
   const { storage, sRef, uploadBytesResumable, getDownloadURL } = window.ARCP_FB;
   const task = uploadBytesResumable(sRef(storage, path), file);
@@ -5021,7 +5093,11 @@ function cpdIsExternal(e){
 const PROC_LV_TXT={s:'Skills lab or supervised practice', d:'Signed off by DOPS', m:'Maintain', c2:'Part of the CPR team', c3:'Leading the CPR team',
   ds:'Under direct supervision', dsl:'Under direct supervision or skills lab certified', ls:'Under limited supervision', u:'Competent unsupervised', mt:'Maintain competence',
   ws:'Able to perform with supervision', sp:'Satisfactory supervised practice', sl:'Skills lab', cl:'Leading the cardiac arrest team', tc:'Theoretical course attended', lsf:'Under limited supervision (formative DOPS)',
-  aw:'Awareness of the procedure and its complications', ob:'Observe a colleague', obsp:'Observe a colleague or satisfactory supervised practice'};
+  aw:'Awareness of the procedure and its complications', ob:'Observe a colleague', obsp:'Observe a colleague or satisfactory supervised practice',
+  tr:'Training', cs:'Competent under supervision', n2:'2 DOPS this year', n10:'10 DOPS this year', jag:'Full JAG certification',
+  n2m:'2 DOPS this year to maintain competence', n10j:'10 DOPS this year, or 2 once JAG certified'};
+// DOPS needed this year for the levels that are a number of DOPS (Gastro's endoscopy and paracentesis)
+const PROC_LV_DOPS={n2:2, n10:10, n2m:2, n10j:10};
 const procSlug=p=>String(p||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 // A specialty can word a level its own way (Palliative: competent unsupervised, by summative DOPS)
 const procLvText=l=>specCfg().procLvTxt?.[l]||PROC_LV_TXT[l]||'';
@@ -5031,18 +5107,26 @@ const procLvText=l=>specCfg().procLvTxt?.[l]||PROC_LV_TXT[l]||'';
 const dopsAny=e=>e.dops==='Yes'||e.dops==='Formative';
 const dopsTxt=v=>v==='Yes'?'Summative':v||'';
 const signOffDops=p=>(specCfg().procDopsAny||[]).includes(p) ? dopsAny : (e=>e.dops==='Yes');
-// The advanced theme (Cardiology) can raise a procedure's levels
-const themeLvNow=()=>specCfg().themeLv?.[state.profile?.advTheme]||{};
-function procLevel(p,y){ const c=specCfg(), a=themeLvNow()[p]||c.procLv?.[p], i=(c.years||[]).indexOf(y); return a&&i>=0 ? a[i] : ''; }
-// DOPS sign-offs due, by year: the specialty's own, plus the one its advanced theme adds
+// The advanced theme (Cardiology) can raise a procedure's levels; the pathway (Gastro) decides which pathway-only
+// procedures and requirements apply. Both are kept in profile.advTheme, and only count when this specialty offers them.
+function themeNow(){ const v=state.profile?.advTheme||''; return (specCfg().themes||[]).some(t=>t[0]===v) ? v : ''; }
+function themeHides(t){ const v=themeNow(); return !!t && !!v && t!==v; }
+// Until a pathway is chosen its pathway-only items still show, but they don't count towards progress
+function themeCounts(t){ return !t || t===themeNow(); }
+const themeLvNow=()=>specCfg().themeLv?.[themeNow()]||{};
+function procLevel(p,y){ const c=specCfg(); if(themeHides(c.procTheme?.[p])) return ''; const a=themeLvNow()[p]||c.procLv?.[p], i=(c.years||[]).indexOf(y); return a&&i>=0 ? a[i] : ''; }
+// DOPS sign-offs due, by year: the specialty's own, plus the one its advanced theme adds (not the other pathway's)
 function dopsByNow(){
-  const c=specCfg(), o={...(c.dopsBy||{})};
+  const c=specCfg(), o={};
+  Object.entries(c.dopsBy||{}).forEach(([p,y])=>{ if(themeCounts(c.procTheme?.[p])) o[p]=y; });
   Object.entries(themeLvNow()).forEach(([p,a])=>{ const i=a.indexOf('u'); if(i>=0) o[p]=(c.years||[])[i]; });
   return o;
 }
-// Competent = enough DOPS signed (procDops, one unless the decision aid says more), or the requirement that stands in for
-// them (echo: BSE accreditation or the TTE curriculum tool). Maintaining temporary pacing and pericardiocentesis also
-// needs some logged this year; the procedures kept up throughout (mt) are met by one logged, a DOPS or a tick.
+// Competent = enough DOPS signed (procDops, one unless the decision aid says more), the requirement that stands in for
+// them (echo: BSE accreditation or the TTE curriculum tool; Gastro endoscopy: JAG), or other evidence ticked (Respiratory:
+// lung function interpretation shown by CbDs). Maintaining temporary pacing and pericardiocentesis, and every Respiratory
+// procedure, also needs some logged this year; the procedures kept up throughout (mt) are met by one logged, a DOPS or a
+// tick. Gastro's DOPS levels (n2, n10, n2m, n10j) count the DOPS logged this year, formative or summative.
 function procStatus(p,y){
   const c=specCfg(), lv=procLevel(p,y), names=[p, ...(c.procAlias?.[p]||[])];   // and the names it was logged under before
   const all=entries('procedures').filter(e=>e.scope!=='gim' && names.some(t=>procSame(e.type,t)));
@@ -5050,8 +5134,12 @@ function procStatus(p,y){
   const yr=all.filter(inYr).length, signedN=all.filter(anyKind?dopsAny:(e=>e.dops==='Yes')).length, signed=signedN>0, skills=state.req?.[`${y}.skills.${procSlug(p)}`]===true;
   const formN=all.filter(isForm).length, formYr=all.filter(e=>isForm(e)&&inYr(e)).length, dopsN=all.filter(dopsAny).length, dopsYr=all.filter(e=>dopsAny(e)&&inYr(e)).length;
   const need=c.procDops?.[p]||1, rk=c.procByReq?.[p], byReq=!!rk && !!c.reqs?.[rk] && state.req?.[keyForReq(rk,c.reqs[rk])]===true;
-  const competent=(!(c.procReqOnly||[]).includes(p) && signedN>=need) || byReq, logKeep=(c.procLogMaintain||[]).includes(p);
-  const met = lv==='d' ? signed : lv==='u' ? competent : lv==='m' ? competent && (!logKeep || yr>0)
+  const alt=!!c.procAlt?.[p] && state.req?.[`alt.${procSlug(p)}`]===true;   // Respiratory: lung function shown by CbDs
+  const competent=(!(c.procReqOnly||[]).includes(p) && signedN>=need) || byReq || alt, logKeep=(c.procLogMaintain||[]).includes(p);
+  const dn=lv==='n10j'&&competent ? 2 : PROC_LV_DOPS[lv]||0;   // DOPS wanted this year (Gastro's endoscopy and paracentesis)
+  const met = lv==='d' ? signed : lv==='u' || lv==='jag' ? competent : lv==='m' ? competent && (!logKeep || yr>0)
+    : lv==='n2' || lv==='n10' ? dopsYr>=dn || competent : lv==='n2m' ? competent && dopsYr>=dn : lv==='n10j' ? dopsYr>=dn
+    : lv==='tr' || lv==='cs' ? (yr>0||signed)
     : lv==='c2' ? (state.req?.['road.IMY2.cpr']===true || yr>0) : lv==='c3' ? state.req?.['road.IMY3.cpr']===true
     : lv==='ds'||lv==='ls'||lv==='ws'||lv==='sp'||lv==='cl' ? (yr>0||signed) : lv==='lsf' ? (dopsYr>0||signed)
     : lv==='tc' ? (skills||signed||byReq) : !!lv && (yr>0||skills||signed);
@@ -5062,10 +5150,10 @@ function procStatus(p,y){
     if(oldComp || oldNow){
       const comp=competent||oldComp;
       const met2 = lv==='u'||lv==='d' ? comp : lv==='m' ? comp && (!logKeep || yr>0||oldNow) : !!lv && (met||oldNow||oldComp);
-      return { p, lv, met:met2, n:all.length, yr, signed, signedN, need, competent:comp, byReq, reqOnly, byTxt, skills, formN, formYr, dopsN, anyKind, old:true };
+      return { p, lv, met:met2, n:all.length, yr, signed, signedN, need, competent:comp, byReq, reqOnly, byTxt, skills, formN, formYr, dopsN, anyKind, dopsYr, dn, alt, logKeep, old:true };
     }
   }
-  return { p, lv, met, n:all.length, yr, signed, signedN, need, competent, byReq, reqOnly, byTxt, skills, formN, formYr, dopsN, anyKind };
+  return { p, lv, met, n:all.length, yr, signed, signedN, need, competent, byReq, reqOnly, byTxt, skills, formN, formYr, dopsN, anyKind, dopsYr, dn, alt, logKeep };
 }
 // ── MRCP(UK): each part's sittings (Booked, Pass or Fail). The Part 1 and full MRCP requirements come from here ──
 const MRCP_PARTS=[['p1','Part 1'],['p2','Part 2 written'],['paces','PACES']];
@@ -5125,6 +5213,11 @@ function syncImtTargets(){
   state.req['cum.imt_mcr_icu']=S.critMcr?1:0; state.req['cum.imt_mcr_geri']=S.geriMcr?1:0;
   state.req['cum.imt_clinics']=cl.length;
   state.req['cum.imt_acute']=Math.round(ac.reduce((t,e)=>t+Number(e.estimated||0),0));
+  // IMY2 (August 2026): 20 clinics in IMY2 or 40 across IMY1 and IMY2, so IMY1's clinics beyond 20 count towards IMY2;
+  // and 200 take patients across IMY1 and IMY2
+  const c1=cl.filter(inY('IMY1')).length, c2=cl.filter(inY('IMY2')).length;
+  state.req['IMY2.imt_clinics_y2']=c2+Math.max(0,c1-20);
+  state.req['IMY2.imt_acute_y2']=Math.round(ac.filter(e=>inY('IMY1')(e)||inY('IMY2')(e)).reduce((t,e)=>t+Number(e.estimated||0),0));
   state.req['cum.imt_ward']=S.ward;   // rotations replace the ward cover log for IMT
   syncMrcp();
 }
@@ -5145,7 +5238,7 @@ function renderAdmin(){ if(yearLocked()){ document.getElementById('main').innerH
 function addAdminHospital(){ const h=val('new-hospital'); if(!h)return; addHospitalIfNew(h); renderAdmin(); }
 function removeHospital(h){ state.hospitals=(state.hospitals||[]).filter(x=>x!==h); saveState(); renderAdmin(); }
 function renderOverview(){ if(yearLocked()){ document.getElementById('main').innerHTML=renderLockedBlock(); return; } const spec=calcReqs(specReqs()), gim=calcReqs(GIM_REQS); const outstanding=[...Object.entries(specReqs()).filter(([id,r])=>['unmet','partial'].includes(reqStatus(id,r))).map(([id,r])=>makeReqCard(id,r,'spec')),...Object.entries(GIM_REQS).filter(([id,r])=>['unmet','partial'].includes(reqStatus(id,r))).map(([id,r])=>makeReqCard(id,r,'gim'))]; document.getElementById('main').innerHTML=`<section class="section"><div class="sec-head"><span class="sec-title">Overview — ${currentYear}</span><span class="sec-rule"></span></div><div class="summary-grid"><div class="summary"><div class="big green">${spec.met}</div><div class="hint">${specCfg().short} complete</div></div><div class="summary"><div class="big red">${spec.open}</div><div class="hint">${specCfg().short} outstanding</div></div><div class="summary"><div class="big green">${gim.met}</div><div class="hint">GIM complete</div></div><div class="summary"><div class="big red">${gim.open}</div><div class="hint">GIM outstanding</div></div><div class="summary"><div class="big primary">${entries('clinics').length+entries('procedures').length+entries('cpd').length+entries('simulation').length+entries('teaching').length}</div><div class="hint">logbook entries</div></div></div></section>${outstanding.length?section('Outstanding / in progress','Editable unless year locked',outstanding):'<div class="panel green">✓ All visible requirements met for this year.</div>'}`; }
-function calcReqs(reqs){ const arr=Object.entries(reqs).filter(([id,r])=>r.deadline==='annual'||yrIndex(r.deadline)<=yrIndex()); const met=arr.filter(([id,r])=>reqStatus(id,r)==='met').length; return {met,total:arr.length,open:arr.length-met,pct:arr.length?Math.round(met/arr.length*100):0}; }
+function calcReqs(reqs){ const arr=Object.entries(reqs).filter(([id,r])=>(r.deadline==='annual'||yrIndex(r.deadline)<=yrIndex()) && themeCounts(r.theme)); const met=arr.filter(([id,r])=>reqStatus(id,r)==='met').length; return {met,total:arr.length,open:arr.length-met,pct:arr.length?Math.round(met/arr.length*100):0}; }
 function updateReadiness(){ if(!state.profile)return; const spec=calcReqs(specReqs()), gim=calcReqs(GIM_REQS); document.getElementById('spec-pct').textContent=spec.pct+'%'; document.getElementById('spec-fill').style.width=spec.pct+'%'; document.getElementById('gim-pct').textContent=gim.pct+'%'; document.getElementById('gim-fill').style.width=gim.pct+'%'; document.getElementById('readiness-detail').textContent=`${specCfg().short} ${spec.met}/${spec.total} · GIM ${gim.met}/${gim.total}`; }
 function resetYearData(){ if(yearLocked()) return alert('This year is locked. Unlock it before resetting.'); if(!o1Confirm(`Reset ${currentYear}?`, ()=>resetYearData(), {sub:'This clears this year’s requirement values. Your logbook entries are kept.', yes:'Reset', danger:true})) return; Object.keys(state.req).forEach(k=>{ if(k.startsWith(currentYear+'.')) delete state.req[k]; }); saveState(); render(); }
 function toggleFocus(){ document.body.classList.toggle('focus'); localStorage.setItem('arcp_v2_dark', document.body.classList.contains('focus')?'1':'0'); updateModeButton(); setTheme(); }
@@ -5784,7 +5877,7 @@ async function exportLogbook(){
   XLSX.writeFile(wb, `Logbook_${safeName}_${stamp}.xlsx`);
 }
 window.exportLogbook=exportLogbook;
-function setSyncStatus(online,message){ const s=document.getElementById('sync'); if(!s)return; s.textContent='● Live'; s.style.color='var(--green)'; }
+function setSyncStatus(online,message){ if(window.forceLiveStatus) window.forceLiveStatus(); }
 window.addEventListener('firebase-status', e=>{ setSyncStatus(e.detail.online, e.detail.message); });
 setTimeout(()=>{ if(window.ARCP_FB?.online) setSyncStatus(true,'Live'); }, 800);
 // ─── MULTI-DEVICE SAFE SYNC ──────────────────────────────────────────
@@ -5843,9 +5936,31 @@ function reconcileRemote(remoteRaw, remoteTs){
   const fieldsOf = o=>{ const x={}; Object.keys(o||{}).forEach(k=>{ if(!SYNC_SKIP.has(k)) x[k]=o[k]; }); return x; };
   const reqDiffers = sortedJSON(fbNorm(noCum(state.req))) !== sortedJSON(fbNorm(noCum(remote?.req)));
   const fieldsDiffer = sortedJSON(fbNorm(fieldsOf(state))) !== sortedJSON(fbNorm(fieldsOf(remote)));
-  if(pendingPush || reqDiffers || fieldsDiffer || (firstReconcile && JSON.stringify(logbook)!==remoteNorm)){ pendingPush=false; saveState(); }
+  const tombsDiffer = sortedJSON(fbNorm(tombs)||{}) !== sortedJSON(fbNorm(mergeTombstones(remote?.tombstones, {}))||{});
+  if(pendingPush || reqDiffers || fieldsDiffer || tombsDiffer || (firstReconcile && JSON.stringify(logbook)!==remoteNorm)){ pendingPush=false; saveState(); }
+  else if(firstReconcile) o1SyncClear();
   if(changed) renderWhenIdle();
 }
+function o1SyncKey(s){ const f={}, req={}; Object.keys(s||{}).forEach(k=>{ if(!SYNC_SKIP.has(k)) f[k]=s[k]; }); Object.keys(s?.req||{}).forEach(k=>{ if(!k.startsWith('cum.')) req[k]=s.req[k]; });
+  return sortedJSON(fbNorm({ f, req, lb:s?.logbook, t:mergeTombstones(s?.tombstones, {}) })||{}); }
+window.addEventListener('storage', e=>{
+  if(e.key!==STATE_KEY || !e.newValue || window.__o1Switch || !o1CopyIsMine() || !state) return;
+  let other=null; try{ other=JSON.parse(e.newValue); }catch(err){ return; }
+  if(!other || typeof other!=='object' || !other.profile) return;
+  const mine=o1SyncKey(state), theirs=o1SyncKey(other);
+  if(mine===theirs) return;
+  const tombs=mergeTombstones(state.tombstones, other.tombstones);
+  const logbook=mergeLogbooks(state.logbook, other.logbook, tombs);
+  const R=mergeByTs(state.req, other.req, state.reqTs, other.reqTs, true);
+  const F=mergeByTs(state, other, state.fieldTs, other.fieldTs, true, k=>SYNC_SKIP.has(k));
+  suppressRemote=true;
+  state=Object.assign(blankState(), F.out, { req:R.out, reqTs:R.ts, fieldTs:F.ts, logbook, tombstones:tombs });
+  syncSnapshot();
+  suppressRemote=false;
+  const merged=o1SyncKey(state);
+  if(merged!==theirs) saveState();      // this tab held something the other copy lacked: save the whole for both
+  if(merged!==mine) renderWhenIdle();   // the other tab changed something: show it here
+});
 // If a text box in the page has focus, wait until the user leaves it before re-rendering,
 // otherwise a sync arriving mid-typing would replace the box and kick the cursor out.
 function renderWhenIdle(){
@@ -6361,6 +6476,7 @@ function personalisedReq(req){
     .replace(/\bCbDs?\b/g, m=>name+' '+m)
     .replace(new RegExp('\\b'+name+' '+name+'\\b','g'), name)
     .replace(new RegExp('('+name+' \\S+) (or|/) '+name+' ','g'), '$1 $2 ')   // "Cardiology CbD or mini-CEX", not "… or Cardiology mini-CEX"
+    .replace(new RegExp('('+name+' \\S+), '+name+' ','g'), '$1, ')   // "Respiratory CbD, mini-CEX or OPCAT"
     .replace(/Specialty/g, name)
     .replace(/specialty/g, name.toLowerCase());
   out.note=(out.note||'')
@@ -6411,7 +6527,7 @@ function reqFraction(id, r){
 }
 function calcReqsWithExtra(reqs, extra){
   const base=calcReqs(reqs);
-  const arr=Object.entries(reqs).filter(([id,r])=>r.deadline==='annual'||yrIndex(r.deadline)<=yrIndex());
+  const arr=Object.entries(reqs).filter(([id,r])=>(r.deadline==='annual'||yrIndex(r.deadline)<=yrIndex()) && themeCounts(r.theme));
   const frac=arr.reduce((a,[id,r])=>a+reqFraction(id,r),0);
   const met=base.met+(extra?.met||0), total=base.total+(extra?.total||0);
   const pct=total?Math.round((frac+(extra?.met||0))/total*100):0;
@@ -7412,10 +7528,31 @@ window.CCT_TPL_B64='UEsDBBQAAAAAAAAAIVx03ojnIAYAACAGAAATAAAAW0NvbnRlbnRfVHlwZXNd
   const isThisYear = e => inCurrentYear(e);
   const safeUrl = u => /^https?:\/\//i.test(String(u||'')) ? E(u) : '';
 
-  // Printing. Zero page margins stop Chrome adding its own date/time header and URL footer;
-  // the body padding is cloned onto every printed page so each page still has a 12mm margin.
-  const PRINT_FIX = '<style id="o1-print-fix">@page{margin:0!important}@media print{html{margin:0!important;padding:0!important;background:#fff!important}body{margin:0!important;padding:12mm!important;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:#fff!important}}</style>';
-  const withPrintFix = html => /<\/head>/i.test(html) ? html.replace(/<\/head>/i, PRINT_FIX+'</head>') : PRINT_FIX+html;
+  // Printing. The body padding is cloned onto every printed page so each page has a 12mm margin of its own.
+  // Page numbers (audit RP-01) sit in a footer margin from page 2. The first page has no page margin at all: Chrome adds
+  // its own date, title and URL wherever there's room, and when the first page has none it leaves them off every page.
+  // Chrome and Edge draw these footers; Safari and Firefox don't yet, so there the report simply has no page numbers.
+  // Every report also ends with where it came from (audit RP-02).
+  const PRINT_FONT = "8pt/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
+  const printFix = () => {
+    const day = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    return `<style id="o1-print-fix">@page{margin:0 0 10mm 0!important;`
+      +`@bottom-left{content:"Outcome1 · ${day}";font:${PRINT_FONT};color:#767676;padding-left:12mm}`
+      +`@bottom-right{content:"Page " counter(page) " of " counter(pages);font:${PRINT_FONT};color:#767676;padding-right:12mm}}`
+      +`@page :first{margin:0!important}`
+      +`@media print{html{margin:0!important;padding:0!important;background:#fff!important}body{margin:0!important;padding:12mm!important;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:#fff!important}}`
+      +`.o1-prov{margin:22px 0 0;padding-top:8px;border-top:1px solid #d9d9d9;font:8.5pt/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#595959;break-inside:avoid;page-break-inside:avoid}</style>`;
+  };
+  const provenance = () => {
+    const n = String(prof().name||'').trim(), day = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    return `<p class="o1-prov">Generated from ${n?E(n)+'’s':'this trainee’s'} Outcome1 account on ${day}. Not an official ePortfolio or JRCPTB record.</p>`;
+  };
+  const withPrintFix = html => {
+    const fix=printFix(), prov=provenance();
+    html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, fix+'</head>') : fix+html;
+    const i = html.toLowerCase().lastIndexOf('</body>');
+    return i>=0 ? html.slice(0,i)+prov+html.slice(i) : html+prov;
+  };
   window.openReportDoc = function(html){
     html = withPrintFix(String(html||''));
     const touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
@@ -7602,21 +7739,22 @@ window.CCT_TPL_B64='UEsDBBQAAAAAAAAAIVx03ojnIAYAACAGAAATAAAAW0NvbnRlbnRfVHlwZXNd
       yrOnly ? `${E(yr)} against the yearly minimums` : `Across IMT: clinics <strong>${q('cum.imt_clinics')}</strong>${g2?'':` / 80${tick(q('cum.imt_clinics')>=80)}`} · acute take patients <strong>${q('cum.imt_acute')}</strong>${g2?'':` / 500${tick(q('cum.imt_acute')>=500)}`} · ward care <strong>${r1(RS.ward)}</strong>${g2?'':' / 24'} months`,
       sotTable(['Year','Clinics (20)','Acute take patients (100)','Teaching hours (50)','IM teaching hours (20)','MCRs (4)','MCRs from the take (3)','ARCP'],
         ys.map(y=>[y, q(`${y}.imt_clinics_yr`), q(`${y}.imt_acute_yr`), r1(q(`${y}.imt_teach`)), r1(q(`${y}.imt_teach_im`)), q(`${y}.imt_mcrs`), y==='IMY1'?'—':q(`${y}.imt_mcr_take`), outc(y)]), {num:[1,2,3,4,5,6]}),
-      ['Note - yearly minimums from the IMT ARCP decision aid (April 2025). MCRs from the acute take apply in IMY2 and IMY3.']));
+      ['Note - yearly minimums from the IMT ARCP decision aid (updated August 2026). IMY2 needs 20 clinics, or 40 across IMY1 and IMY2, and 200 acute take patients across IMY1 and IMY2. Up to 15% short on clinics or take patients shouldn\u2019t affect the outcome if the ES report sets out a plan. MCRs from the acute take apply in IMY2 and IMY3.']));
     // Rotations
     const rots=entries('rotations').filter(keep).sort(asc('start'));
-    const rotNote=g2?`Ward care: <strong>${r1(RS.ward)}</strong> months · Critical care: ${RS.critWeeks} weeks · Geriatrics: ${r1(RS.geri)} months`
-      :`Ward care: <strong>${r1(RS.ward)}</strong> / 24 months${tick(RS.ward>=24)} · Critical care block: <strong>${RS.critWeeks}</strong> / 12 weeks, MCR ${RS.critMcr?'✓':'not yet'} · Geriatrics: <strong>${r1(RS.geri)}</strong> / 4 months, MCR ${RS.geriMcr?'✓':'not yet'}`;
+    const crit=`Critical care block: <strong>${RS.critWeeks}</strong> / 10 weeks${tick(RS.critWeeks>=10)}, MCR ${RS.critMcr?'✓':'not yet'}`;
+    const rotNote=g2?`Ward care: <strong>${r1(RS.ward)}</strong> months · ${crit} · Geriatrics: ${r1(RS.geri)} months, MCR ${RS.geriMcr?'✓':'not yet'}`
+      :`Ward care: <strong>${r1(RS.ward)}</strong> / 24 months${tick(RS.ward>=24)} · ${crit} · Geriatrics: <strong>${r1(RS.geri)}</strong> / 4 months, MCR ${RS.geriMcr?'✓':'not yet'}`;
     S.push(sotSection('Rotations', rotNote,
       sotTable(['Post','Hospital','Start Date (DD/MM/YY)','End Date (DD/MM/YY)','Months','Ward care','Clinical supervisor','Year'], rots.map(r=>[r.post||'', r.hospital||'', sotDate(r.start), r.end?sotDate(r.end):'Now', sotNum(rotMonths(r),1), r.ward==='No'?'No':'Yes', r.supervisor||'', r.year||'']), {num:[4]}),
-      g2?[]:['Note - 24 months of continuing ward care, 12 weeks of critical care in one block (recommended) and 4 months of geriatric medicine by the end of IM stage 1, each with an MCR where stated.']));
+      [`Note - at least 10 weeks of critical care in one block (ICU or HDU), an MCR from a critical care consultant and an MCR from a geriatrician by the end of IMY2${g2?'':'; 24 months of continuing ward care and 4 months of geriatric medicine by the end of IM stage 1'}.`]));
     // Clinics
     const clinics=lb('clinics','spec').filter(keep).sort(asc('date'));
-    S.push(sotSection('Outpatient clinics', `${E(yr)}: <strong>${clinics.filter(isThisYear).length}</strong> / 20${yrOnly?'':` · All years: <strong>${clinics.length}</strong>${g2?'':' / 80'}`}`,
+    S.push(sotSection('Outpatient clinics', `${E(yr)}: <strong>${clinics.filter(isThisYear).length}</strong> / 20${yr==='IMY2'?` · 20 in IMY2, or 40 across IMY1 and IMY2${tick(q('IMY2.imt_clinics_y2')>=20)}`:''}${yrOnly?'':` · All years: <strong>${clinics.length}</strong>${g2?'':' / 80'}`}`,
       sotTable(['#','Date','Clinic type','Hospital','Supervisor','Patients','Year'], clinics.map((e,i)=>[i+1, sotDate(e.date), e.type||'', e.hospital||'', e.supervisor||'', e.patients||'', e.year||'']), {num:[0,5]}), []));
     // Acute take
     const ac=entries('acute').filter(keep).sort(asc('start')), acT=ac.reduce((a,e)=>a+(Number(e.estimated)||0),0);
-    S.push(sotSection('Acute unselected take', `${yrOnly?`${E(yr)}`:'All years'}: <strong>${Math.round(acT)}</strong> patients${yrOnly?' / 100':g2?'':' / 500'}`,
+    S.push(sotSection('Acute unselected take', `${yrOnly?`${E(yr)}`:'All years'}: <strong>${Math.round(acT)}</strong> patients${yrOnly?(yr==='IMY2'?` · IMY1 and IMY2: <strong>${q('IMY2.imt_acute_y2')}</strong> / 200${tick(q('IMY2.imt_acute_y2')>=200)}`:' / 100'):g2?'':' / 500'}`,
       sotTable(['Hospital','Start Date (DD/MM/YY)','End Date (DD/MM/YY)','Months','Takes per month','Estimated patients','Year'], ac.map(e=>[e.hospital||'', sotDate(e.start), sotDate(e.end), sotNum(e.months,1), sotNum(e.takes,1), sotNum(e.estimated,0), e.year||'']), {num:[3,4,5], total:{labelCol:4, valueCol:5, value:Math.round(acT)}}),
       ["Note - 'involved in the care' means enough input for it to be recorded in the patient's notes."]));
     // Procedures against the minimum level for the year
@@ -8248,8 +8386,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     gim_sim:['Log simulation',"wQuick('simulation','gim')"], gim_sim_st7:['Log simulation',"wQuick('simulation','gim')"],
     gim_acute:['Acute take',"wAdminTo('acute-admin-content')"], gim_acute_st7:['Acute take',"wAdminTo('acute-admin-content')"], gim_ward:['Ward cover',"wAdminTo('ward-admin-content')"],
     imt_teach:['Log CPD',"wQuick('cpd','spec')"], imt_teach_im:['Log CPD',"wQuick('cpd','spec')"],
-    imt_clinics_yr:['Log clinic',"wQuick('clinics','spec')"], imt_clinics:['Log clinic',"wQuick('clinics','spec')"],
-    imt_acute_yr:['Acute take',"wAdminTo('acute-admin-content')"], imt_acute:['Acute take',"wAdminTo('acute-admin-content')"],
+    imt_clinics_yr:['Log clinic',"wQuick('clinics','spec')"], imt_clinics_y2:['Log clinic',"wQuick('clinics','spec')"], imt_clinics:['Log clinic',"wQuick('clinics','spec')"],
+    imt_acute_yr:['Acute take',"wAdminTo('acute-admin-content')"], imt_acute_y2:['Acute take',"wAdminTo('acute-admin-content')"], imt_acute:['Acute take',"wAdminTo('acute-admin-content')"],
     imt_ward:['Rotations',"setTab('rotations')"], imt_icu:['Rotations',"setTab('rotations')"], imt_geri:['Rotations',"setTab('rotations')"],
     imt_mcrs:['MCRs',"wImtMcrs()"], imt_mcr_take:['MCRs',"wImtMcrs()"], imt_mcr_icu:['MCRs',"wImtMcrs()"], imt_mcr_geri:['MCRs',"wImtMcrs()"],
     spec_dops:['Procedures',"wSub('imtprocs')"], spec_clinics_yr:['Log clinic',"wQuick('clinics','spec')"], spec_cpd_hrs:['Log CPD',"wQuick('cpd','spec')"]
@@ -8412,7 +8550,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const thisYear=r=>r.deadline==='annual'||r.deadline===currentYear;
     const open=[];
     [[specReqs(),'specialty',sp.short],[visibleGimReqs(),'gim','GIM']].forEach(([reqs,tab,lab])=>Object.entries(reqs).forEach(([id,r])=>{
-      if(!thisYear(r)) return; const st=reqStatus(id,r); if(st!=='unmet'&&st!=='partial') return;
+      if(!thisYear(r) || !themeCounts(r.theme)) return; const st=reqStatus(id,r); if(st!=='unmet'&&st!=='partial') return;   // Gastro: not the unchosen pathway's
       const v=getReqVal(id,r), num=r.type==='number', t=r.target||1;
       open.push({tab,lab,label:r.label,key:keyForReq(id,r),met:()=>reqStatus(id,r)==='met',num,v:Number(v)||0,t,pct:num?Math.min(100,Math.round(v/t*100)):0,val:num?`${v} / ${t}`:'To do',s2:num?`${r1(Math.max(0,t-v))} to go`:'',due:deadlineText(r)});
     }));
@@ -8547,7 +8685,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const recentRows=recent.length
       ? recent.slice(0,6).map(feedRow).join('')+`<button class="w-more" onclick="setTab('logbook')">Open logbook</button>`
       : `<div class="w-empty">Log your first clinic, procedure or CPD session with Quick log.</div>`;
-    const sync=(document.getElementById('sync')?.textContent||'● Live').replace('●','').trim();
+    const sync=(document.getElementById('sync')?.textContent||'● Connecting…').replace('●','').trim();
 
     main().innerHTML=`<div class="w-home">
       <div class="w-hometop">
@@ -8635,8 +8773,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     suHoldTake(wrap);
     wrap.innerHTML=`<div class="w-ask-card" role="dialog" aria-modal="true" aria-labelledby="w-ask-t">
       ${o.kicker?`<div class="w-sus-k">${o.kicker}</div>`:''}<div class="w-ask-t" id="w-ask-t">${o.title}</div>${o.sub?`<div class="w-ask-s">${o.sub}</div>`:''}
-      <div class="w-ask-opts ${o.many?'many':''}">${o.options.map((x,i)=>`<button class="w-ask-opt" data-i="${i}"><span><b>${x.label}</b>${x.sub?`<small>${x.sub}</small>`:''}</span>${I('chev',20)}</button>`).join('')}</div>
-      <button class="w-ask-x" data-x="1">Cancel</button></div>`;
+      <div class="w-ask-opts ${o.many?'many':''}">${o.options.map((x,i)=>`<button class="w-ask-opt${x.danger?' danger':''}" data-i="${i}"><span><b>${x.label}</b>${x.sub?`<small>${x.sub}</small>`:''}</span>${I('chev',20)}</button>`).join('')}</div>
+      <button class="w-ask-x" data-x="1">${o.cancel||'Cancel'}</button></div>`;
     const close=cancelled=>{ wrap.remove(); document.removeEventListener('keydown',onKey,true); try{ prev&&prev.focus&&prev.focus({preventScroll:true}); }catch(e){} if(cancelled && o.onCancel) o.onCancel(); };
     const onKey=e=>{
       if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(true); return; }
@@ -8857,7 +8995,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   // IMT procedures that reached this year's level in a month: the first DOPS, the skills lab tick, or the first entry
   const LV_SHORT={s:'Skills lab', d:'Signed off by DOPS', m:'Maintained', c2:'CPR team', c3:'Leading the CPR team',
     ds:'Direct supervision', dsl:'Direct supervision', ls:'Limited supervision', u:'Competent unsupervised', mt:'Maintained', ws:'With supervision',
-    sp:'Supervised practice', sl:'Skills lab', cl:'Leading the arrest team', tc:'Course attended', lsf:'Limited supervision', aw:'Awareness', ob:'Observed', obsp:'Observed or supervised'};
+    sp:'Supervised practice', sl:'Skills lab', cl:'Leading the arrest team', tc:'Course attended', lsf:'Limited supervision', aw:'Awareness', ob:'Observed', obsp:'Observed or supervised',
+    tr:'Training', cs:'Under supervision', n2:'DOPS done', n10:'DOPS done', jag:'JAG certified', n2m:'Maintained', n10j:'DOPS done'};
   function wrLevelUps(key){
     const lv=specCfg().procLv; if(!lv) return [];
     const y=impYearFor(key+'-15'), yi=YEARS.indexOf(y), prev=yi>0?YEARS[yi-1]:null, ts=state.reqTs||{};
@@ -8868,7 +9007,9 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       let st; try{ st=procStatus(p,y); }catch(e){ return null; } if(!st.met) return null;
       const all=entries('procedures').filter(e=>e.scope!=='gim' && procSame(e.type,p)), yr=all.filter(e=>(e.year||'')===y);
       const nth=(arr,k)=>arr.map(e=>String(e.date||'').slice(0,10)).filter(Boolean).sort()[k-1]||'';
-      const when = L==='u'||(L==='m'&&st.need>1) ? (nth(all.filter(signOffDops(p)), st.need) || (st.byReq ? tick(`milestone.${specCfg().procByReq[p]}`) : ''))
+      const when = L==='jag' ? tick(`milestone.${specCfg().procByReq?.[p]}`)   // Gastro: the JAG tick
+        : st.dn ? nth(yr.filter(dopsAny), st.dn)   // Gastro: the DOPS that made this year's number
+        : L==='u'||(L==='m'&&st.need>1) ? (nth(all.filter(signOffDops(p)), st.need) || (st.byReq ? tick(`milestone.${specCfg().procByReq[p]}`) : '') || (st.alt ? tick(`alt.${procSlug(p)}`) : ''))
         : L==='d'||L==='m' ? first(all.filter(e=>e.dops==='Yes'))
         : L==='c2' ? (tick('road.IMY2.cpr')||first(yr)) : L==='c3' ? tick('road.IMY3.cpr')
         : L==='lsf' ? [first(yr.filter(dopsAny)), first(all.filter(e=>e.dops==='Yes'))].filter(Boolean).sort()[0]||''
@@ -9976,9 +10117,37 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   }
 
   // ── MODULE SCREENS ──
+  // Which decision aid each tracker follows, named at the foot of the specialty and GIM screens
+  const DA_URL='https://www.thefederation.uk/training/training-certification/decision-aids';
+  const DA_SOURCE={
+    renal:'Renal Medicine 2022 ARCP decision aid',
+    imt:'IMT ARCP decision aid, updated August 2026',
+    respiratory:'Respiratory Medicine 2022 ARCP decision aid, updated December 2026',
+    cardiology:'Cardiology 2022 ARCP decision aid, updated July 2024',
+    gastroenterology:'Gastroenterology 2022 ARCP decision aid, updated July 2026',
+    genitourinary:'Genitourinary Medicine 2022 ARCP decision aid, updated November 2025',
+    endocrinology:'Endocrinology and Diabetes Mellitus 2022 ARCP decision aid, March 2023',
+    geriatric:'Geriatric Medicine 2022 ARCP decision aid',
+    neurology:'Neurology 2022 ARCP decision aid',
+    rheumatology:'Rheumatology 2022 ARCP decision aid',
+    acute_im:'Acute Internal Medicine 2022 ARCP decision aid',
+    palliative:'Palliative Medicine 2022 ARCP decision aid, updated 2023',
+    infectious:'Infectious Diseases (dual with IMS2) 2022 ARCP decision aid',
+    pharmacology:'Clinical Pharmacology and Therapeutics 2022 ARCP decision aid',
+    tropical:'Tropical Medicine (dual with IMS2) 2022 ARCP decision aid'
+  };
+  const DA_GIM='Internal Medicine stage 2 (IMS2) 2022 ARCP decision aid';
+  const daLine=t=>t?`<p class="w-src">Based on the <a href="${DA_URL}" target="_blank" rel="noopener">${safe(t)}</a></p>`:'';
+  // The advanced theme (Cardiology) or pathway (Gastro): a row that opens the chooser
+  function themeRowHTML(){
+    const c=specCfg(), ths=c.themes; if(!ths) return '';
+    const cur=ths.find(t=>t[0]===themeNow());
+    return `<section class="section"><div class="w-list"><button class="w-row" onclick="wAdvTheme()"><span class="w-row-m"><span class="w-row-t">${safe(c.themeTitle||'Advanced training')}</span><span class="w-row-s">${safe(cur?cur[1]:'Not chosen yet')}</span></span><span class="w-row-r">${I('chev',18)}</span></button></div></section>`;
+  }
   function renderSpecScreen(){
     const sp=specCfg(), r=calcReqsWithExtra(specReqs(),specDopsStats());
     O.spec();
+    if(sp.themeReqs && !yearLocked()) prepend(themeRowHTML());   // Gastro: the pathway decides some requirements
     prepend(head({ title:sp.short, color:'var(--c-spec)', kicker:`${currentYear} · ${sp.label}`, big:String(r.pct), unit:'%',
       sub:`${r.met} of ${r.total} requirements met${r.open?` · ${r.open} still open`:''}`,
       tab:secTab('spec'),
@@ -9986,6 +10155,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
         :[['clinic','Clinic',"wSec('clinics','spec')"],sp.procLv?['proc','Procedures',"wSub('imtprocs')"]:['proc','Procedure',"wSec('procedures','spec')"],['book','CPD',"wSec('cpd','spec')"],['file','Summary',"wSummary('spec')"]],
       right:{icon:'sliders',label:'Your profile',on:'openSettings()'} }));
     if(!yearLocked()) append(feedSection('Activity', feed(e=>e.scope==='spec'&&inCurrentYear(e)), `${sp.short} entries in ${currentYear}`));
+    append(daLine(DA_SOURCE[getSpecKey()]));
   }
   function renderGimScreen(){
     const r=calcReqsWithExtra(visibleGimReqs(),gimDopsStats()), d=gimDopsStats();
@@ -9997,6 +10167,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       acts:[['clinic','Clinic',"wSec('clinics','gim')"],['proc','Procedure',"wSec('procedures','gim')"],['book','CPD',"wSec('cpd','gim')"],['file','Summary',"wSummary('gim')"]],
       right:{icon:'sliders',label:'Your profile',on:'openSettings()'} }));
     if(!yearLocked()) append(feedSection('Activity', feed(e=>e.scope==='gim'&&inCurrentYear(e)), `GIM entries in ${currentYear}`));
+    append(daLine(DA_GIM));
   }
   function renderCpdScreen(){
     const list=yearEntries('cpd'), h=hrs(list), n=splitNum(h), ext=gimExternalCpdHours(), sp=specCfg();
@@ -10210,7 +10381,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const signEmail=window.ARCP_FB?.user?.email||'';
     append(`<section class="section"><div class="sec-head"><span class="sec-title">Sign-in</span></div><div class="w-list">
       ${row('user','Sign-in email', signEmail?safe(signEmail):'Not connected yet', 'wChangeEmail()', 'Change')}
-      ${signEmail?row('x','Sign out','Your data stays saved in your account','signOutUser()','Sign out'):''}
+      ${signEmail?row('x','Sign out',`<span id="w-so-sub" class="${o1Pending()?'w-so-warn':''}">${o1SignOutSub()}</span>`,'signOutUser()','Sign out'):''}
     </div></section>`);
     const lb=Number(localStorage.getItem('arcp_v2_last_backup')||0);
     append(`<section class="section"><div class="sec-head"><span class="sec-title">Your data</span></div><div class="w-list">
@@ -10373,12 +10544,78 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
 
   // Returning device: the app opens from local data while Firebase signs in behind it
   if(document.documentElement.classList.contains('o1-trusted')) document.getElementById('auth-gate')?.classList.remove('show');
-  window.forceLiveStatus = function(){
-    const live=!!window.ARCP_FB?.user, txt=live?'● Live':'● Connecting…';
-    const s=document.getElementById('sync'); if(s){ s.textContent=txt; s.style.color=live?'var(--green)':'var(--dim)'; }
-    const f=document.querySelector('.w-foot b'); if(f){ f.textContent=txt; f.classList.toggle('w-wait',!live); }
+  // ── Saving status (Dec 2026) ──
+  // Saved: the account holds everything on this device. Saving: a write is on its way. Offline: Firebase can't be
+  // reached; with changes waiting it says they're kept on this device. Sync error: Firebase refused a write or a read.
+  // Nothing says "saved" unless Firebase confirmed it.
+  const O1_BOOT=Date.now(), SYNC_COL={ok:'var(--green)', saving:'var(--dim)', wait:'var(--dim)', off:'var(--dim)', local:'var(--amber)', err:'var(--amber)'};
+  let o1EverConn=false, o1ReadErr='', o1Shown=null, o1SavingT=null, o1HealT=null;
+  function o1Pending(){ return typeof window.o1Unsent==='function'?window.o1Unsent():0; }
+  function o1When(t){ const d=new Date(t), hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    return d.toDateString()===new Date().toDateString()?hm:`${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}, ${hm}`; }
+  window.o1SyncStatus = function(){
+    const S=window.o1Sync||{}, fb=window.ARCP_FB||{}, unsent=o1Pending();
+    const conn=fb.connected===true && navigator.onLine!==false;
+    if(S.error || o1ReadErr) return { k:'err', t:'Sync error', tip:S.error||o1ReadErr };
+    if(!conn) return (!o1EverConn && navigator.onLine!==false && Date.now()-O1_BOOT<6000) ? { k:'wait', t:'Connecting…' }
+      : unsent ? { k:'local', t:'Saved on this device' } : { k:'off', t:'Offline' };
+    if(!fb.user) return { k:'wait', t:'Connecting…' };
+    return (S.inFlight || unsent) ? { k:'saving', t:'Saving…' } : { k:'ok', t:'Saved' };
   };
-  ['firebase-signed-in','firebase-signed-out'].forEach(ev=>window.addEventListener(ev, ()=>setTimeout(()=>window.forceLiveStatus(),0)));
+  function o1SignOutSub(){ const t=o1Pending(); return t?`Changes since ${o1When(t)} are only on this device`:'Everything is saved to your account'; }
+  function o1SyncPaint(st){
+    o1Shown=st;
+    const s=document.getElementById('sync'); if(s){ s.textContent='● '+st.t; s.style.color=SYNC_COL[st.k]; s.title=st.tip||''; }
+    const f=document.querySelector('.w-foot b'); if(f){ f.textContent='● '+st.t; f.className='w-sync-'+st.k; f.title=st.tip||''; }
+    const a=document.getElementById('w-so-sub'); if(a){ a.textContent=o1SignOutSub(); a.classList.toggle('w-so-warn', !!o1Pending()); }
+  }
+  // A change still waiting while the connection is fine gets sent again: soon normally, once a minute after an error
+  function o1Heal(){
+    clearTimeout(o1HealT);
+    const S=window.o1Sync||{}, fb=window.ARCP_FB||{};
+    if(!o1Pending() || S.inFlight || fb.connected!==true || !fb.user || typeof remoteReady==='undefined' || !remoteReady) return;
+    o1HealT=setTimeout(()=>{ const S2=window.o1Sync||{}; if(o1Pending() && !S2.inFlight && window.ARCP_FB?.connected===true && remoteReady) fbSave(); }, S.error?60000:2500);
+  }
+  window.forceLiveStatus = function(){
+    const st=window.o1SyncStatus();
+    clearTimeout(o1SavingT);
+    // a quick save shouldn't flash "Saving…": show it only if Firebase hasn't confirmed within 0.7 s
+    if(st.k==='saving' && (!o1Shown || o1Shown.k==='ok')) o1SavingT=setTimeout(()=>o1SyncPaint(window.o1SyncStatus()), 700);
+    else o1SyncPaint(st);
+    o1Heal();
+  };
+  ['o1-sync','firebase-signed-in','firebase-signed-out','firebase-load','firebase-no-data','online','offline'].forEach(ev=>window.addEventListener(ev, ()=>setTimeout(()=>window.forceLiveStatus(),0)));
+  window.addEventListener('firebase-connection', e=>{ const c=!!e.detail?.connected; if(window.ARCP_FB) window.ARCP_FB.connected=c; if(c) o1EverConn=true; window.forceLiveStatus(); });
+  window.addEventListener('firebase-sync-error', e=>{ o1ReadErr=String(e.detail?.message||'Firebase didn’t send your records'); window.forceLiveStatus(); });
+  setTimeout(()=>window.forceLiveStatus(), 6100);   // "Connecting…" becomes "Offline" if Firebase never answered
+
+  // ── Sign out (Dec 2026) ──
+  // Signing out clears this device, so it never happens while the device holds changes the account hasn't confirmed:
+  // first it tries to send them; if it can't, it says so and offers a backup.
+  function o1WaitSaved(ms){ return new Promise(res=>{ if(!o1Pending()) return res(true);
+    const done=v=>{ clearTimeout(t); window.removeEventListener('o1-sync',h); res(v); }, h=()=>{ if(!o1Pending()) done(true); }, t=setTimeout(()=>done(!o1Pending()), ms);
+    window.addEventListener('o1-sync',h); }); }
+  async function o1SignOutNow(){
+    try{ await window.ARCP_AUTH.signOutUser(); }
+    catch(e){ console.error('[Outcome1] sign-out failed', e); wToast('Couldn’t sign out. Try again'); }
+  }
+  window.signOutUser = async function(){
+    if(!window.ARCP_AUTH?.signOutUser) return;
+    if(o1Pending() && window.ARCP_FB?.connected===true && navigator.onLine!==false){
+      wToast('Saving your changes…');
+      if(typeof remoteReady!=='undefined' && remoteReady && !(window.o1Sync||{}).inFlight) fbSave();
+      await o1WaitSaved(8000);
+    }
+    const t=o1Pending();
+    if(!t){
+      if(!o1Confirm('Sign out?', ()=>window.signOutUser(), {sub:'Everything is saved to your account. Sign back in on any device with the same email and password.', yes:'Sign out'})) return;
+      return o1SignOutNow();
+    }
+    wAsk({ title:'Changes not saved to your account', cancel:'Stay signed in',
+      sub:`Changes since ${o1When(t)} are only on this device${window.ARCP_FB?.connected===true && navigator.onLine!==false?'':', which is offline'}. Signing out deletes them from here.`,
+      options:[ {label:'Back up first', sub:'Downloads a file with everything on this device', on:()=>wBackup()},
+                {label:'Sign out anyway', sub:'The unsaved changes are lost', danger:true, on:()=>o1SignOutNow()} ]});
+  };
 
   // ARCP date follows when the training year starts: about ten months in, so February starters
   // have their ARCP in December and August starters in June. Only dates the trainee hasn't typed are filled.
@@ -12639,7 +12876,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const n=x=>Object.keys(x||{}).length;
     const ptypes=sp.logbook?.procedures||[], pn=e=>String(normProcName(e.type)||e.type||'');
     const has=re=>ptypes.some(t=>re.test(t)), cnt=re=>pr.filter(e=>re.test(pn(e))).length;
-    const RE={bx:/kidney biopsy/i, temp:/^(temp|non-tunnelled) hd catheter/i, lp:/^lumbar puncture/i, bont:/botulinum/i, tte:/^transthoracic echo/i, tpw:/^temporary pacing wire/i, pcc:/^pericardiocentesis/i, lvp:/^large-volume paracentesis/i, ugi:/gastroscopy/i, lgi:/^(colonoscopy|flexible sigmoidoscopy)/i,
+    const RE={bx:/kidney biopsy/i, temp:/^(temp|non-tunnelled) hd catheter/i, lp:/^lumbar puncture/i, bont:/botulinum/i, tte:/^transthoracic echo/i, tpw:/^temporary pacing wire/i, pcc:/^pericardiocentesis/i, lvp:/^large-volume paracentesis/i, ugi:/gastroscopy|^variceal banding|^haemostasis in gi/i, lgi:/^(colonoscopy|flexible sigmoidoscopy)/i,
       bronch:/^bronchoscopy/i, pleura:/^(pleural aspiration|chest drain|indwelling pleural catheter)/i, drain:/^chest drain and pleurodesis/i,
       dyn:/synacthen|insulin tolerance|water deprivation|ogtt|dexamethasone suppression/i, pump:/^insulin pump/i,
       epley:/dix-hallpike|epley/i, cga:/^comprehensive geriatric assessment/i, pocus:/^point of care ultrasound/i, knee:/^knee aspiration/i,
@@ -12673,7 +12910,7 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
       {id:'knee',cat:'Clinical',icon:'drop',name:'Knee Jerk',tiers:[3,10,25],grades:[B,S,G],unit:'knee aspirations',d:'Knee aspirations logged',v:cnt(RE.knee),show:has(RE.knee)},
       {id:'lab',cat:'Clinical',icon:'pulse',name:'Culture Club',tiers:[5,15,30],grades:[B,S,G],unit:'laboratory sessions',d:'Microscopy and laboratory bench work logged',v:cnt(RE.lab),show:has(RE.lab)},
       {id:'pump2',cat:'Clinical',icon:'drop',name:'Driving Force',tiers:[5,15,30],grades:[B,S,G],unit:'syringe pumps',d:'Syringe pumps set up',v:cnt(RE.pump2),show:has(RE.pump2)},
-      {id:'cryo',cat:'Clinical',icon:'drop',name:'Cold Snap',tiers:[10,50,150],grades:[B,S,G],unit:'cryotherapy treatments',d:'Liquid nitrogen cryotherapy logged',v:cnt(RE.cryo),show:has(RE.cryo)},
+      {id:'cryo',cat:'Clinical',icon:'drop',name:'Cold Snap',tiers:[10,50,150],grades:[B,S,G],unit:'cryotherapy treatments',d:'Cryotherapy logged',v:cnt(RE.cryo),show:has(RE.cryo)},
       {id:'slide',cat:'Clinical',icon:'pulse',name:'Slide Rule',tiers:[10,50,150],grades:[B,S,G],unit:'slides read',d:'Gram stain and dark ground microscopy logged',v:cnt(RE.slide),show:has(RE.slide)},
       {id:'film',cat:'Clinical',icon:'star',name:'Film Buff',tiers:[5,20,50],grades:[B,S,G],unit:'malaria films',d:'Malaria films logged',v:cnt(RE.film),show:has(RE.film)},
       {id:'joint',cat:'Clinical',icon:'line',name:'Joint Venture',tiers:[10,50,150],grades:[B,S,G],unit:'joint injections and aspirations',d:'Joint injections and aspirations logged, large, medium and small',v:cnt(RE.joint),show:has(RE.joint)},
@@ -12811,8 +13048,8 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const g2=imtGroup2();
     append(`<section class="section"><div class="w-rt-tots">
       ${tile(r1(S.ward),g2?'months':'of 24 months','ward care',!g2&&S.ward>=24)}
-      ${tile(S.critWeeks,g2?'weeks':'of 12 weeks','critical care block',!g2&&S.critWeeks>=12,g2?undefined:S.critMcr)}
-      ${tile(r1(S.geri),g2?'months':'of 4 months','geriatrics',!g2&&S.geri>=4,g2?undefined:S.geriMcr)}</div></section>`);
+      ${tile(S.critWeeks,'of 10 weeks','critical care block',S.critWeeks>=10,S.critMcr)}
+      ${tile(r1(S.geri),g2?'months':'of 4 months','geriatrics',!g2&&S.geri>=4,S.geriMcr)}</div></section>`);
     const ys=[...new Set([...YEARS, ...R.map(r=>r.year).filter(Boolean)])].filter(y=>R.some(r=>(r.year||'')===y));
     const loose=R.filter(r=>!r.year || !ys.includes(r.year));
     const my=d=>{ const x=d?new Date(d+'T00:00:00'):null; return x&&!isNaN(x)?x.toLocaleDateString('en-GB',{month:'short',year:'numeric'}):''; };
@@ -12836,9 +13073,9 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     append(`<section class="section"><div class="sec-head"><span class="sec-title">${safe(y)}</span><span class="sec-note">${done.length} done${M.length>done.length?` · ${M.length-done.length} requested`:''}</span></div><div class="w-list">${
       M.length ? M.map(m=>`<button class="w-row" onclick="wEntry('mcrs',${JSON.stringify(m.id)})"><span class="w-tile">${I(m.status==='Requested'?'reset':'check',20)}</span><span class="w-row-m"><span class="w-row-t">${safe(m.consultant||'MCR')}</span><span class="w-row-s">${safe(mcrPost(m).post||'')}${m.status==='Requested'?' · Requested':''}</span></span>${tag(m)}</button>`).join('')
         : `<div class="w-empty">No MCRs logged for ${safe(y)} yet.</div>`}</div></section>
-      ${imtGroup2()?'':`<section class="section"><div class="sec-head"><span class="sec-title">Across IMT</span></div><div class="w-list">
-        <div class="w-row"><span class="w-tile">${I(S.critMcr?'check':'reset',20)}</span><span class="w-row-m"><span class="w-row-t">MCR from critical care</span><span class="w-row-s">${S.critMcr?'Done':'From your ICU or HDU supervisor'}</span></span></div>
-        <div class="w-row"><span class="w-tile">${I(S.geriMcr?'check':'reset',20)}</span><span class="w-row-m"><span class="w-row-t">MCR from a geriatrician</span><span class="w-row-s">${S.geriMcr?'Done':'At some point during IMT'}</span></span></div></div></section>`}`);
+      <section class="section"><div class="sec-head"><span class="sec-title">Across IMT</span></div><div class="w-list">
+        <div class="w-row"><span class="w-tile">${I(S.critMcr?'check':'reset',20)}</span><span class="w-row-m"><span class="w-row-t">MCR from critical care</span><span class="w-row-s">${S.critMcr?'Done':'From a critical care consultant, by the end of IMY2'}</span></span></div>
+        <div class="w-row"><span class="w-tile">${I(S.geriMcr?'check':'reset',20)}</span><span class="w-row-m"><span class="w-row-t">MCR from a geriatrician</span><span class="w-row-s">${S.geriMcr?'Done':'By the end of IMY2'}</span></span></div></div></section>`);
     prepend(head({ title:'MCRs', color:'var(--c-spec)', kicker:`${y} · multiple consultant reports`, big:String(done.length), unit:' of 4',
       sub:needTake?`${take} of 3 from the acute take`:'From consultants who supervised you',
       tab:{label:'Add MCR', on:'wMcrAdd()'}, back:`setTab('${window.__wMcrBack||'rotations'}')`, backLabel:'Back' }));
@@ -12865,26 +13102,30 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const take={ k:'take', auto:1, t:'3 MCRs from the acute take', d:`At least 3 of your ${y} MCRs from consultants who supervised you on the acute take or post-take.`, ...num(rqv(`${y}.imt_mcr_take`),3), go:['Open MCRs','wImtMcrs()'] };
     const tick=(k,t,d,hint,list)=>({ k, t, d, hint, list, on:mine(k) });
     const cips=y=>cipList(y).map(([n,l])=>[n,l]);
+    // critical care: 10 weeks in one block and an MCR from a critical care consultant, by the end of IMY2
+    const icuW=rqv('cum.imt_icu'), icuM=rqv('cum.imt_mcr_icu')>=1, gM=rqv('cum.imt_geri'), gMcr=rqv('cum.imt_mcr_geri')>=1;
+    const icu=d=>({ k:'icu', auto:1, t:'Critical care and its MCR', d, on:icuW>=10 && icuM, pct:Math.round((Math.min(1,icuW/10)+(icuM?1:0))*50), v:`${icuW} of 10 weeks · ${icuM?'MCR done':'no MCR yet'}`, go:['Open rotations',"setTab('rotations')"] });
     if(y==='IMY2') return [
       mrcp,
       { k:'dops', auto:1, t:'Five procedures signed off', d:'Competent to do unsupervised, shown by a summative DOPS.', ...num(dn,dp.length,'signed'), list:dp.map(p=>[p, signed.has(p)?'Signed off':'Not yet']), go:['Open procedures',"wSub('imtprocs')"] },
       take,
-      { k:'acute', auto:1, t:'100 acute take patients', d:'Actively involved, recorded in the notes, with at least 100 patients presenting with acute medical problems this year.', ...num(rqv('IMY2.imt_acute_yr'),100,'patients'), go:AUTO_REQ.imt_acute_yr },
+      { k:'acute', auto:1, t:'200 acute take patients', d:'Actively involved, recorded in the notes, with at least 200 patients presenting with acute medical problems across IMY1 and IMY2.', ...num(rqv('IMY2.imt_acute_y2'),200,'patients'), go:AUTO_REQ.imt_acute_y2 },
+      icu('At least 10 weeks in one block, ICU or HDU, with an MCR from a critical care consultant. If not, expect an outcome 2 with a plan to finish it in IMY3.'),
+      { k:'gmcr', auto:1, t:'MCR from a geriatrician', d:'At least one MCR from a geriatric medicine consultant by the end of IMY2.', on:gMcr, go:['Open MCRs','wImtMcrs()'] },
       { k:'sim', auto:1, t:'Simulation with human factors', d:'Simulation training this year that includes human factors and scenario training.', on:state.req?.['IMY2.spec_sim']===true, go:['Open simulation',"wReqOpen('spec_sim')"] },
       als,
       tick('cips','Clinical CiPs at IMY2 levels','Your ES rates you at level 3 for the acute unselected take, continuity of care and resuscitation, and level 2 for the rest.','Rated by your ES',cips('IMY2')),
       (c=>(c.logged=!c.on && procStatus('Advanced CPR','IMY2').yr>0, c.logged&&(c.on=true), c))(tick('cpr','Part of the CPR team','Taking part in the cardiac arrest team: the IMY2 level for advanced CPR.','Advanced CPR')),
       tick('es','ES report: ready for IMY3','Your educational supervisor confirms you’ll meet the critical progression point and can progress to IMY3 and act as medical registrar.','On your ePortfolio')
     ].map(x=>(x.v=x.v||(x.on?'Done':'Not yet'), x));
-    const icuW=rqv('cum.imt_icu'), icuM=rqv('cum.imt_mcr_icu')>=1, gM=rqv('cum.imt_geri'), gMcr=rqv('cum.imt_mcr_geri')>=1;
     return [
       mrcp,
       take,
       { k:'clinics', auto:1, t:'80 outpatient clinics', d:'At least 80 clinics across IMY1 to IMY3, with 20 in IMY3.', ...num(rqv('cum.imt_clinics'),80,'clinics'), go:AUTO_REQ.imt_clinics },
       { k:'acute', auto:1, t:'500 acute take patients', d:'At least 500 patients presenting with acute medical problems across IMY1 to IMY3, with 100 in IMY3.', ...num(rqv('cum.imt_acute'),500,'patients'), go:AUTO_REQ.imt_acute },
       { k:'ward', auto:1, t:'24 months of ward care', d:'Continuing ward care of acutely unwell medical inpatients, counted from your rotations.', ...num(rqv('cum.imt_ward'),24,'months'), go:['Open rotations',"setTab('rotations')"] },
-      { k:'icu', auto:1, t:'Critical care and its MCR', d:'12 weeks in one block, ICU or HDU, is recommended, with an MCR from your supervisor there.', on:icuW>=12 && icuM, pct:Math.round((Math.min(1,icuW/12)+(icuM?1:0))*50), v:`${icuW} of 12 weeks · ${icuM?'MCR done':'no MCR yet'}`, go:['Open rotations',"setTab('rotations')"] },
-      { k:'geri', auto:1, t:'Geriatrics and its MCR', d:'4 months in a team led by a consultant geriatrician, and an MCR from a geriatrician.', on:gM>=4 && gMcr, pct:Math.round((Math.min(1,gM/4)+(gMcr?1:0))*50), v:`${r1(gM)} of 4 months · ${gMcr?'MCR done':'no MCR yet'}`, go:['Open rotations',"setTab('rotations')"] },
+      icu('At least 10 weeks in one block, ICU or HDU, with an MCR from a critical care consultant. Due by the end of IMY2, so finish it this year if it’s still open.'),
+      { k:'geri', auto:1, t:'Geriatrics and its MCR', d:'4 months in a team led by a consultant geriatrician, and an MCR from a geriatrician (due by the end of IMY2). Below 0.8 WTE, a four-month post needs extra geriatric medicine time.', on:gM>=4 && gMcr, pct:Math.round((Math.min(1,gM/4)+(gMcr?1:0))*50), v:`${r1(gM)} of 4 months · ${gMcr?'MCR done':'no MCR yet'}`, go:['Open rotations',"setTab('rotations')"] },
       { k:'qip', auto:1, t:'Quality improvement project', d:'One project completed with a QIPAT, or an active role in research described in your ES report.', on:state.req?.['milestone.spec_qip']===true, go:['Open QIP',"wReqOpen('spec_qip')"] },
       als,
       tick('cips','Clinical CiPs at IMY3 levels','Your ES rates you at level 4 for resuscitation and the deteriorating patient, and level 3 for the rest (level 2 for an acute specialty-related take).','Rated by your ES',cips('IMY3')),
@@ -12930,6 +13171,9 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   const skillsLv=lv=>lv==='s'||lv==='dsl'||lv==='mt'||lv==='sl'||lv==='tc'||lv==='aw'||lv==='ob'||lv==='obsp';   // levels a tick can meet: skills lab (certified), kept up, a course, awareness, observing
   const skillsTxt=lv=>lv==='mt'?'Maintained this year':lv==='dsl'?'Skills lab certified':lv==='tc'?'Course attended':lv==='aw'?'Covered':lv==='ob'||lv==='obsp'?'Observed':'Skills lab';
   function procChip(st){
+    // Gastro: DOPS this year, until JAG or a sign-off says more (and after JAG, for keeping gastroscopy up)
+    if(st.dn && (st.lv==='n10j' || (st.lv==='n2m' ? st.competent : !st.competent))) return `<span class="w-rt-m ${st.met?'ok':''}">${st.met?I('check',13):''}${Math.min(st.dopsYr,st.dn)} of ${st.dn} DOPS</span>`;
+    if(st.alt && !st.signed) return `<span class="w-rt-m ok">${I('check',13)}${safe(specCfg().procAlt[st.p][0])}</span>`;   // Respiratory: lung function by CbDs
     if(st.reqOnly) return st.byReq?`<span class="w-rt-m ok">${I('check',13)}${safe(st.byTxt?.[0]||'Signed off')}</span>`:st.yr?`<span class="w-rt-m">${st.yr} logged</span>`:'';   // Gastro: JAG
     if(st.lv==='lsf' && !st.signed && st.formYr) return `<span class="w-rt-m ok">${I('check',13)}Formative DOPS</span>`;   // Palliative's syringe pump, ST4 to ST6
     return st.need>1 && !st.competent ? (st.signedN?`<span class="w-rt-m">${st.signedN} of ${st.need} ${st.anyKind?'DOPS':'summative'}</span>`:st.yr?`<span class="w-rt-m">${st.yr} logged</span>`:'')
@@ -12945,23 +13189,30 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
     const cnt=(n,ny)=>n?`${n}${ny&&ny!==n?` (${ny} in ${y})`:ny?` in ${y}`:''}`:'None yet';
     // formative DOPS are shown apart where only summative ones sign it off
     const ev=[['Logged', cnt(st.n, st.yr)],
-      ...(!st.reqOnly && !st.anyKind && (st.formN || st.lv==='lsf') ? [['Formative DOPS', cnt(st.formN, st.formYr)]] : []),
+      ...(st.dn ? [[`DOPS in ${y}`, `${st.dopsYr} of ${st.dn}`]] : []),
+      ...(!st.dn && !st.reqOnly && !st.anyKind && (st.formN || st.lv==='lsf') ? [['Formative DOPS', cnt(st.formN, st.formYr)]] : []),
       st.reqOnly ? ['DOPS logged', String(st.dopsN||0)] : [st.anyKind?'DOPS':'Summative DOPS', st.need>1 ? `${st.signedN} of ${st.need} signed` : st.signed?'Signed off':'Not yet'],
       ...(st.byTxt && (st.byReq||st.reqOnly)?[[st.byTxt[0], st.byReq?st.byTxt[1]:'Not yet']]:[]),
       ...(skillsLv(st.lv)?[[skillsTxt(st.lv)+' in '+y, st.skills?'Done':'Not ticked']]:[])];
-    const cfg=specCfg(), th=(cfg.themes||[]).find(t=>t[0]===state.profile?.advTheme && cfg.themeLv?.[t[0]]?.[name]);
-    const note=[cfg.procDopsNote?.[name], th&&`${th[1]} training: competent unsupervised by the end of ST6, to start year 4`].filter(Boolean).join('. ');
+    const cfg=specCfg(), alt=cfg.procAlt?.[name];
+    if(alt) ev.push([alt[0], st.alt?'Yes':'Not ticked']);
+    const th=(cfg.themes||[]).find(t=>t[0]===themeNow() && cfg.themeLv?.[t[0]]?.[name]);
+    const note=[cfg.procDopsNote?.[name], th&&cfg.themeNote&&`${th[1]} training: ${cfg.themeNote}`].filter(Boolean).join('. ');
     const acts=[{ label:'Log this procedure', primary:true, on:()=>{ setTimeout(()=>{ wQuick('procedures','spec'); const sel=document.getElementById('proc-spec-type');
         if(sel && [...sel.options].some(o=>o.value===name)){ sel.value=name; sel.dispatchEvent(new Event('change',{bubbles:true})); } },0); } }];
     if(!locked && skillsLv(st.lv) && !(st.lv==='mt' && (st.yr||st.signed))) acts.push({ label:st.skills?'Untick':st.lv==='mt'?'Maintained this year':st.lv==='dsl'?'Skills lab certified':st.lv==='tc'?'Course attended':st.lv==='aw'?'Covered this year':st.lv==='ob'||st.lv==='obsp'?'Observed this year':'Skills lab done this year', cls:'w-sus-alt',
       on:()=>{ state.req[`${y}.skills.${slug}`]=!st.skills; saveState(); render(); wToast(st.skills?'Unticked':`${name}: ${skillsTxt(st.lv).toLowerCase()}`); } });
+    // other evidence that signs it off (Respiratory: lung function interpretation shown by CbDs)
+    if(!locked && alt && (st.lv==='u'||st.lv==='m'||st.alt)) acts.push({ label:st.alt?'Untick':alt[0], cls:'w-sus-alt',
+      on:()=>{ const k=`alt.${slug}`; state.req[k]=!st.alt; saveState(); render(); wToast(st.alt?'Unticked':`${name}: ${alt[0].toLowerCase()}`); } });
     // the requirement that signs it off (JAG for gastroscopy, core echo for echo) can be ticked from here too
     const brk=cfg.procByReq?.[name], breq=brk&&specReqs()[brk];
     if(!locked && breq && st.byTxt) acts.push({ label:st.byReq?'Untick':st.byTxt[2]||'Mark as done', cls:'w-sus-alt',
       on:()=>{ setReqVal(brk, breq, !st.byReq); render(); wToast(st.byReq?'Unticked':`${breq.label}: done`); } });
     const cpr=st.lv==='c2'||st.lv==='c3', rk=`road.${y}.cpr`, viaLog=st.lv==='c2' && st.yr>0;
     if(!locked && cpr && !viaLog) acts.push({ label:state.req?.[rk]===true?'Untick':'Mark as done', cls:'w-sus-alt', on:()=>{ state.req[rk]=state.req?.[rk]!==true; saveState(); render(); wToast(state.req[rk]?`${PROC_LV_TXT[st.lv]}: done`:'Unticked'); } });
-    const lvNow=procLvText(st.lv), hint=st.reqOnly ? '' : st.lv==='lsf' ? 'When you log it, set DOPS to Formative.'
+    const lvNow=procLvText(st.lv), hint=st.dn ? 'When you log it, set DOPS to Formative or Summative.' : st.reqOnly ? '' : st.lv==='lsf' ? 'When you log it, set DOPS to Formative.'
+      : st.lv==='m' && st.logKeep && st.competent ? 'Log it this year to show you’re keeping it up.'
       : st.lv==='d'||st.lv==='m'||st.lv==='u'||st.need>1 ? `When you log it, set DOPS to ${st.anyKind?'Formative or Summative':'Summative'}.` : '';
     suSheet({ kicker:`Procedures · ${y}`, title:safe(name), sub:`This year: ${safe(lvNow.charAt(0).toLowerCase()+lvNow.slice(1))}.`,
       body:`<div class="w-rd-v ${st.met?'ok':''}">${I(st.met?'check':'reset',16)}<span>${st.met?`Met for ${safe(y)}`:`Not met yet for ${safe(y)}`}</span></div>
@@ -12974,27 +13225,28 @@ ${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentT
   function renderProcLvScreen(){
     const ps=procNames(); if(!ps.length){ currentTab='home'; return render(); }
     const y=currentYear, rec=new Set(specCfg().procRecommended||[]), all=ps.map(p=>({p, st:procStatus(p,y)})).filter(x=>x.st.lv);
-    const rows=all.filter(x=>!rec.has(x.p)), recRows=all.filter(x=>rec.has(x.p)), met=rows.filter(x=>x.st.met).length;   // Rheumatology's recommended ones aren't counted
+    const rows=all.filter(x=>!rec.has(x.p)), recRows=all.filter(x=>rec.has(x.p));   // Rheumatology's recommended ones aren't counted
+    const counted=rows.filter(x=>themeCounts(specCfg().procTheme?.[x.p])), met=counted.filter(x=>x.st.met).length;   // nor Gastro's pathway-only ones until a pathway is chosen
     const dp=Object.keys(dopsByNow()), dn=dp.filter(p=>procStatus(p,y).competent).length;
     main().innerHTML='';
-    // Cardiology: the advanced theme, which can raise a procedure's levels
-    const ths=specCfg().themes, cur=ths&&ths.find(t=>t[0]===state.profile?.advTheme);
-    const themeRow=ths?`<section class="section"><div class="w-list"><button class="w-row" onclick="wAdvTheme()"><span class="w-row-m"><span class="w-row-t">Advanced training</span><span class="w-row-s">${safe(cur?cur[1]:'Not chosen yet')}</span></span><span class="w-row-r">${I('chev',18)}</span></button></div></section>`:'';
+    // Cardiology: the advanced theme, which can raise a procedure's levels. Gastro: the pathway
+    const themeRow=themeRowHTML();
     const row=({p,st})=>`<button class="w-row" onclick="wProcLv(${safe(JSON.stringify(p))})">${dial({num:false, done:!!st.met, col:'var(--c-spec)', key:`lv.${y}.${procSlug(p)}`})}<span class="w-row-m"><span class="w-row-t">${safe(p)}</span><span class="w-row-s">${safe(procLvText(st.lv))}</span>${procChip(st)?`<span class="w-rt-tags">${procChip(st)}</span>`:''}</span><span class="w-row-r">${I('chev',18)}</span></button>`;
     const open=rows.filter(x=>!x.st.met), done=rows.filter(x=>x.st.met);
     append(themeRow+(open.length?`<section class="section"><div class="sec-head"><span class="sec-title">To do in ${safe(y)}</span><span class="sec-note">${open.length}</span></div><div class="w-list">${open.map(row).join('')}</div></section>`:'')
       +(done.length?`<section class="section"><div class="sec-head"><span class="sec-title">Met</span><span class="sec-note">${done.length}</span></div><div class="w-list">${done.map(row).join('')}</div></section>`:'')
       +(recRows.length?`<section class="section"><div class="sec-head"><span class="sec-title">Recommended</span><span class="sec-note">Not counted</span></div><div class="w-list">${recRows.map(row).join('')}</div></section>`:''));
-    prepend(head({ title:'Procedures', color:'var(--c-spec)', kicker:`${y} · minimum levels`, big:String(met), unit:` of ${rows.length}`,
+    prepend(head({ title:'Procedures', color:'var(--c-spec)', kicker:`${y} · minimum levels`, big:String(met), unit:` of ${counted.length}`,
       sub:`${dn} of ${dp.length} signed off${specCfg().procReqOnly?'':' by DOPS'}`, tab:{ label:'Log a procedure', on:"wQuick('procedures','spec')" },
       back:`setTab('${subBack('imtprocs')}')`, backLabel:subBack('imtprocs')==='home'?'Close':'Back' }));
   }
   SCREENS.imtprocs=renderProcLvScreen; SCREEN_TINT.imtprocs='#C8BFF1';
   window.wAdvTheme=function(){
-    const ths=specCfg().themes; if(!ths || !state.profile) return;
-    const set=v=>{ state.profile.advTheme=v; saveState(); render(); wToast(v?`Advanced training: ${ths.find(t=>t[0]===v)[1]}`:'Advanced training cleared'); };
-    wAsk({ title:'Advanced training', sub:'Two themes need a procedure competent unsupervised by the end of ST6, to start year 4.',
-      options:[...ths.map(([k,l,d])=>({label:safe(l), sub:safe(d), on:()=>set(k)})), {label:'Not chosen yet', sub:'Levels as for every trainee', on:()=>set('')}] });
+    const c=specCfg(), ths=c.themes; if(!ths || !state.profile) return;
+    const title=c.themeTitle||'Advanced training';
+    const set=v=>{ state.profile.advTheme=v; saveState(); render(); wToast(v?`${title}: ${ths.find(t=>t[0]===v)[1]}`:`${title} cleared`); };
+    wAsk({ title, sub:c.themeSub||'',
+      options:[...ths.map(([k,l,d])=>({label:safe(l), sub:safe(d), on:()=>set(k)})), {label:'Not chosen yet', sub:safe(c.themeNone||''), on:()=>set('')}] });
   };
 
   // ═══ IMT: MRCP(UK) sittings ═══
