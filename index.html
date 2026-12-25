@@ -137,6 +137,32 @@ p{margin:0}
 .gr-b{--gr:#C27C3E}.gr-s{--gr:#A9B0BA}.gr-g{--gr:#E1B43A}
 .stamp figcaption{font:800 16px/1.15 var(--font);letter-spacing:-.02em;text-align:center;margin-top:6px}
 
+/* Introducing a new way to see your training: three choices, one home screen */
+.collage.you{height:460px}
+.you .s1{--sw:40%;--l:2%;--t:6%}.you .s2{--sw:26%;--l:14%;--t:37%}.you .s3{--sw:38%;--l:0%;--t:66%}.you .s4{--sw:48%;--l:50%;--t:9%}
+.tag{background:var(--c);color:#1E1E1E;border:3px solid #1E1E1E;border-radius:22px;padding:12px 18px 14px;display:flex;flex-direction:column;gap:3px;box-shadow:0 20px 34px -24px rgba(30,30,30,.5)}
+.tag small{font:700 13.5px/1.1 var(--font);opacity:.72}
+.tag b{font:800 clamp(19px,2.1vw,28px)/1.05 var(--font);letter-spacing:-.035em}
+.home{background:#fff;color:#1E1E1E;border:3px solid #1E1E1E;border-radius:26px;overflow:hidden;box-shadow:0 20px 34px -24px rgba(30,30,30,.5)}
+.home-h{background:var(--c);border-bottom:2px solid #1E1E1E;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font:800 17px/1.1 var(--font);letter-spacing:-.02em}
+.home-b{padding:16px;display:flex;flex-direction:column;gap:12px}
+.home .met{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font:700 15px/1 var(--font)}
+.home .met b{font:800 clamp(40px,4vw,56px)/.9 var(--font);letter-spacing:-.06em}
+.home .bar{display:block;height:12px;border-radius:999px;background:#EFEDE6;border:1.5px solid #1E1E1E;overflow:hidden}
+.home .bar span{display:block;height:100%;background:#1E1E1E}
+.home ul{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.home li{display:flex;align-items:center;gap:10px}
+.home li i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #1E1E1E}
+.home li.ok i{background:var(--lime)}
+.home li span{display:block;height:7px;border-radius:4px;background:#E6E3DA}
+.home .left{align-self:flex-start;font:800 13px/1 var(--font);background:#1E1E1E;color:#F4F3EE;border-radius:999px;padding:6px 10px}
+@media (max-width:900px){
+  .collage.you{height:390px}
+  .you .s1{--sw:46%;--l:0%;--t:2%}.you .s2{--sw:34%;--l:6%;--t:33%}.you .s3{--sw:44%;--l:0%;--t:64%}.you .s4{--sw:50%;--l:50%;--t:20%}
+  .tag{padding:10px 14px 12px;border-radius:18px}.tag small{font-size:12.5px}
+  .home-h{font-size:15px;padding:10px 12px}.home-b{padding:12px;gap:10px}.home .met{font-size:13.5px}
+}
+
 .who{padding:130px var(--gut) 0}
 .who .lede{margin-top:20px}
 .chips{list-style:none;margin:34px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px;max-width:980px}
@@ -207,6 +233,16 @@ footer a:hover{color:var(--text)}
     </div>
     <div class="deck" aria-hidden="true"><div class="card c-salmon"><div class="face"><span class="lab">Logbook</span><span class="val"><b>214</b><small>entries this year</small></span></div></div><div class="card c-lilac"><div class="face"><span class="lab">Renal</span><span class="val"><b>76%</b><small>19 of 25 met</small></span></div></div><div class="card c-peach"><div class="face"><span class="lab">GIM</span><span class="val"><b>64%</b><small>16 of 25 met</small></span></div></div><div class="card c-cyan"><div class="face"><span class="lab">CPD</span><span class="val"><b>38h</b><small>this year</small></span></div></div><div class="card c-lime"><svg class="one" viewBox="148 104 216 284" aria-hidden="true" focusable="false"><path d="M214 196 L268 158 V334" fill="none" stroke="#1E1E1E" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/><path d="M326 150 q3.5 22 25 25 q-21.5 3.5 -25 25 q-3.5 -21.5 -25 -25 q21.5 -3 25 -25z" fill="#1E1E1E"/><path d="M318 226 q2 12 14 14 q-12 2 -14 14 q-2 -12 -14 -14 q12 -2 14 -14z" fill="#1E1E1E"/></svg><div class="face"><span class="lab">ARCP ready</span></div></div></div>
     <ul class="caps" aria-label="What Outcome1 does"><li class="cap"><h3>Log it between patients</h3><p>Clinics, procedures, teaching and CPD in a few taps.</p></li><li class="cap"><h3>Your decision aid ticked off</h3><p>Every requirement for your year with what’s met and what’s left. Most tick themselves from your logbook.</p></li><li class="cap"><h3>GIM, counted for you</h3><p>Acute take, clinics, ward cover and external CPD against the GIM targets.</p></li><li class="cap"><h3>A CPD diary worth keeping</h3><p>Hours and reflections together, ready to save as a PDF.</p></li><li class="cap"><h3>Ready before the panel</h3><p>Walk in ready, not hoping.</p></li></ul>
+  </div>
+</section>
+
+<section class="sec flip" aria-labelledby="h-you">
+  <div class="txt"><h2 id="h-you">Introducing a new way to keep track of your training.</h2><p class="lede">Your programme, your year, your decision aid. Outcome1 builds your home screen around you and shows what’s met and what’s left. It works alongside your ePortfolio, not instead of it.</p></div>
+  <div class="collage you" aria-hidden="true">
+    <div class="slot s1"><div class="tag c-lilac" data-speed="0.08" style="--rot:-5deg"><small>Programme</small><b>Cardiology</b></div></div>
+    <div class="slot s2"><div class="tag c-peach" data-speed="-0.06" style="--rot:4deg"><small>Year</small><b>ST5</b></div></div>
+    <div class="slot s3"><div class="tag c-cyan" data-speed="0.12" style="--rot:-3deg"><small>Decision aid</small><b>Jul 2024</b></div></div>
+    <div class="slot s4"><div class="home" data-speed="-0.1" style="--rot:3deg"><div class="home-h c-lilac"><span>Cardiology</span><span>ST5</span></div><div class="home-b"><p class="met"><b>6</b><span>of 9 met</span></p><span class="bar"><span style="width:67%"></span></span><ul><li class="ok"><i></i><span style="width:78%"></span></li><li class="ok"><i></i><span style="width:62%"></span></li><li class="ok"><i></i><span style="width:70%"></span></li><li><i></i><span style="width:56%"></span></li></ul><span class="left">3 left</span></div></div></div>
   </div>
 </section>
 
